@@ -10,7 +10,7 @@ def test_which_heads_are_used_for_training():
     marks = np.array([DOWN, NOT_DOWN, NOT_DOWN, NO_MARK, NO_MARK, DOWN, DOWN])
     by_hand = np.array([NO_MARK, NO_MARK, NO_MARK, NO_MARK, NO_MARK, NOT_DOWN, NO_MARK])
     seen = np.array([False, False, False, False, False, True, True])
-    score = np.array([0.5, 0.5, 0.95, 0.05, 0.5, 0.5, 0.5])
+    score = np.array([0.5, 0.5, 0.95, 0.01, 0.5, 0.5, 0.5])
 
     is_down, weight, group = put_together(marks, by_hand, seen, score)
     assert group.tolist() == [

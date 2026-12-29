@@ -1,14 +1,17 @@
 """Step 8. Writes the chosen model as ONNX, and compares the full, FP16 and INT8 files.
 
-    uv run python 8_export.py small-1
+    uv run python 8_export.py small-1          (makes the three kinds of file)
+    uv run python 8_export.py small-1 full     (keeps one of them in the folder "model")
 
 The scores are for the validation videos. The files are also tried in a browser: see
 apps/web/scripts/try-model.ts.
 """
 
+import hashlib
 import json
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import onnx
@@ -65,7 +68,45 @@ def save_for_browser(model, out):
     (out / "try.json").write_text(json.dumps(answers))
 
 
+def keep(run: str, kind: str):
+    """Puts the chosen file in the repo, with its hash in the name, its threshold and answers."""
+    content = (RUNS / "onnx" / f"{kind}.onnx").read_bytes()
+    sha256 = hashlib.sha256(content).hexdigest()
+    name = f"looking-down-{sha256[:8]}.onnx"
+    folder = Path(__file__).with_name("model")
+    folder.mkdir(exist_ok=True)
+    for old in folder.glob("looking-down-*.onnx"):
+        old.unlink()
+    (folder / name).write_bytes(content)
+
+    session = ort.InferenceSession(content)
+    squares, is_down, _ = validation()
+    score = session.run(None, {"heads": to_input(squares)})[0]
+    about = {
+        "file": name,
+        "bytes": len(content),
+        "sha256": sha256,
+        "run": run,
+        "threshold": round(matching_threshold(score, is_down), 4),
+    }
+    (folder / "looking-down.json").write_text(json.dumps(about, indent=2) + "\n")
+
+    # The browser test must get these same answers. The heads are the astronauts on NASA's
+    # portrait, and a few boxes that are very large, very small or at the edge.
+    picture = np.asarray(Image.open(NASA).convert("RGB"))
+    heads = counted_heads(find_boxes(picture, "small", ort.InferenceSession(HEAD_MODEL)))[:, :4]
+    odd = [[0, 0, 0.08, 0.1], [0.2, 0.1, 0.8, 0.9], [0.5, 0.5, 0.515, 0.53], [0.95, 0.9, 1, 1]]
+    heads = np.vstack([heads, odd]).round(6)
+    squares = np.stack([cut_out(picture, head) for head in heads])
+    answers = session.run(None, {"heads": to_input(squares)})[0]
+    nasa = {"heads": heads.tolist(), "down": answers.round(5).tolist()}
+    (folder / "nasa-answers.json").write_text(json.dumps(nasa) + "\n")
+    print(about)
+
+
 def main():
+    if len(sys.argv) > 2:
+        return keep(sys.argv[1], sys.argv[2])
     out = RUNS / "onnx"
     out.mkdir(exist_ok=True)
     model = LookingDown()

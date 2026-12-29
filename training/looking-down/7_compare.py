@@ -52,7 +52,7 @@ def frozen(data, squares, options):
         x = [model.network((to_input(p) - model.mean) / model.spread).numpy() for p in parts]
         return np.concatenate(x)
 
-    simple = make_pipeline(StandardScaler(), LogisticRegression(C=0.01, max_iter=2000))
+    simple = make_pipeline(StandardScaler(), LogisticRegression(alpha=100, max_iter=2000))
     share = weight[rows] / weight[rows].mean()
     simple.fit(seen(pictures[rows]), is_down[rows], logisticregression__sample_weight=share)
     return simple.predict_proba(seen(squares))[:, 1], None
@@ -83,16 +83,18 @@ def write_table(mlflow):
         "scores were used to choose the model, so they are not the test. The test is in "
         "[docs/RESULTS.md](../../docs/RESULTS.md).",
         "",
-        "| Date | Model | Seed | Rounds | AUC | Right | 95% range | Found | Correct | Seconds |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Date | Model | Seed | Hand marks | Rounds | AUC | Right | 95% range | Found | Correct "
+        "| Seconds |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for _, run in runs.iterrows():
         m = {key: run[f"metrics.{key}"] for key in ("auc", "right", "right_low", "right_high")}
         found, correct = run["metrics.found"], run["metrics.correct"]
         cells = [
-            f"{run['start_time']:%d %b %Y %H:%M}",
+            f"{run['start_time'].astimezone():%d %b %Y %H:%M}",
             names[run["params.way"]],
             run["params.seed"],
+            "x1" if run.get("params.hand") in (None, "1") else f"x{float(run['params.hand']):g}",
             run["params.rounds"] if run["params.way"] in ("small", "other") else "-",
             f"{m['auc']:.3f}",
             f"{100 * m['right']:.1f}%",
@@ -113,6 +115,7 @@ def main():
     ask.add_argument("way", choices=[*WAYS, "table"])
     ask.add_argument("--seed", type=int, default=0)
     ask.add_argument("--rounds", type=int, default=10)
+    ask.add_argument("--hand", type=float, default=1, help="draw hand-marked heads this much more")
     ask.add_argument("--threads", type=int, default=6)
     options = ask.parse_args()
 
@@ -126,6 +129,8 @@ def main():
 
     torch.set_num_threads(options.threads)
     data = training("checked.npy")
+    data[2][data[3] == "by hand"] *= options.hand
+    name = f"{options.way}-{options.seed}" + (f"-hand{options.hand:g}" if options.hand != 1 else "")
     squares, is_down, videos = validation()
     start = time.time()
     score, model = WAYS[options.way](data, squares, options)
@@ -149,13 +154,13 @@ def main():
 
     mlflow.set_experiment("looking-down")
     groups, counts = np.unique(data[3], return_counts=True)
-    with mlflow.start_run(run_name=f"{options.way}-{options.seed}"):
+    with mlflow.start_run(run_name=name):
         mlflow.log_params(vars(options))
         mlflow.log_params({f"heads {g}": int(n) for g, n in zip(groups, counts, strict=True)})
         mlflow.log_metrics({name: float(value) for name, value in numbers.items()})
     if model is not None:
-        torch.save(model.state_dict(), RUNS / f"{options.way}-{options.seed}.pt")
-    print(options.way, options.seed, {k: round(float(v), 3) for k, v in numbers.items()})
+        torch.save(model.state_dict(), RUNS / f"{name}.pt")
+    print(name, {k: round(float(v), 3) for k, v in numbers.items()})
 
 
 if __name__ == "__main__":
