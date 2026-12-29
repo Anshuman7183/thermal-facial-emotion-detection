@@ -16,14 +16,17 @@ const WARM_UP = 3
 const FRAMES = 20
 const PICTURE = 'e2e/pictures/nasa-sts125-crew.jpg'
 
-const site = new URL(process.argv[2] ?? 'http://localhost:4173')
-/** The page itself is not measured. This one loads nothing that could get in the way. */
-const page = (path: string) => new URL(path, site.origin).href
+const site = new URL(process.argv[2] ?? 'http://localhost:4173').origin
+/** Lets the script into a Vercel preview, which otherwise asks for a login. */
+const secret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
+const pass: Record<string, string> = secret
+  ? { 'x-vercel-protection-bypass': secret, 'x-vercel-skip-toolbar': '1' }
+  : {}
 
 /** The size of one file as it travels, so after compression. */
-function sizeOnTheWay(url: string, cookie: string): Promise<number> {
+function sizeOnTheWay(url: string): Promise<number> {
   const get = url.startsWith('https:') ? getHttps : getHttp
-  const headers = { 'accept-encoding': 'gzip, deflate, br, zstd', cookie }
+  const headers = { 'accept-encoding': 'gzip, deflate, br, zstd', ...pass }
   return new Promise((resolve, reject) => {
     get(url, { headers }, (response) => {
       let bytes = 0
@@ -55,9 +58,8 @@ async function timeInPage(options: {
     })
 
   // A full HD picture, like one frame of a class video.
-  const image = new Image()
-  image.src = `data:image/jpeg;base64,${options.picture}`
-  await image.decode()
+  const bytes = Uint8Array.from(atob(options.picture), (letter) => letter.charCodeAt(0))
+  const image = await createImageBitmap(new Blob([bytes]))
   const canvas = new OffscreenCanvas(1920, 1080)
   canvas.getContext('2d')?.drawImage(image, 0, 0, 1920, 1080)
 
@@ -121,21 +123,20 @@ async function builtFiles(on: Page) {
 
 const picture = await readFile(PICTURE, 'base64')
 const browser = await chromium.launch({ channel: 'chrome' })
-console.log(`Site: ${site.origin}`)
+console.log(`Site: ${site}`)
 console.log(`Computer: ${cpus()[0]?.model.trim() ?? '?'}, ${String(cpus().length)} logical cores`)
 console.log(`Memory: ${(totalmem() / 2 ** 30).toFixed(0)} GB. Chrome ${browser.version()}`)
-console.log(`Date: ${new Date().toISOString().slice(0, 10)}`)
+console.log(`Date: ${new Date().toLocaleDateString('en-GB')}`)
 
 for (const runner of ['webgpu', 'wasm'] as const) {
   // A new context has an empty cache, like a first visit.
-  const context = await browser.newContext()
+  const context = await browser.newContext({ extraHTTPHeaders: pass })
   const tab = await context.newPage()
-  await tab.goto(site.href)
-  await tab.goto(page('/lessons'))
+  // This page loads nothing that could get in the way.
+  await tab.goto(`${site}/lessons`)
   const files = await builtFiles(tab)
-  const cookie = (await context.cookies()).map((c) => `${c.name}=${c.value}`).join('; ')
   const sizes = await Promise.all(
-    [files.model, files.worker, ...files[runner]].map((file) => sizeOnTheWay(page(file), cookie)),
+    [files.model, files.worker, ...files[runner]].map((file) => sizeOnTheWay(site + file)),
   )
   const total = sizes.reduce((sum, bytes) => sum + bytes, 0)
   const result = await tab.evaluate(timeInPage, {

@@ -73,7 +73,11 @@ async function start(runner: Runner): Promise<Engine> {
       : await import('onnxruntime-web/wasm')
   ort.env.wasm.wasmBinary = runtime
   ort.env.wasm.wasmPaths = { mjs: RUNTIME[runner].loader }
-  const session = await ort.InferenceSession.create(model, { executionProviders: [runner] })
+  const session = await ort.InferenceSession.create(model, {
+    executionProviders: [runner],
+    // Errors only. The warnings are about speed, and they fill the console.
+    logSeverityLevel: 3,
+  })
   const started: Engine = {
     runner,
     threads: runner === 'wasm' ? (ort.env.wasm.numThreads ?? 1) : 1,

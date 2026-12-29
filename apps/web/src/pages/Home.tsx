@@ -11,8 +11,8 @@ export function Home() {
           How far away can a camera still see a face?
         </h1>
         <p>
-          This research demo will show a teacher how a class of up to 50 students is following a
-          lesson. It needs two cameras. Move the face to see why.
+          This research demo is made to show a teacher how a class of up to 50 students is following
+          a lesson. It needs two cameras. Move the face to see why.
         </p>
         <DistanceDemo />
       </div>
@@ -24,11 +24,11 @@ export function Home() {
             <dt className="font-display text-3xl font-bold">Normal camera, for the whole class</dt>
             <dd className="mt-3">
               <p>
-                It will count how many students are facing the front, looking down or turned away,
-                as class totals for each minute.
+                It counts how many students are facing the front, and how many are turned away, as
+                class totals for each minute.
               </p>
               <p className="mt-3">
-                <Link to="/class-view">Class view, built in Stage 2</Link>
+                <Link to="/class-view">Open the class view</Link>
               </p>
             </dd>
           </div>
@@ -45,7 +45,8 @@ export function Home() {
           </div>
         </dl>
         <p className="mt-10">
-          Today the site has the demo above and the plan. Neither part works yet.
+          Today the class view works, but nobody has checked its counts by hand yet. The thermal
+          part is not built yet.
         </p>
       </section>
     </>
