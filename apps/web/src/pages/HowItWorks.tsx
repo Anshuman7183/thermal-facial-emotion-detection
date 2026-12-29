@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import { usePageTitle } from '../lib/hooks'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -119,6 +120,10 @@ export function HowItWorks() {
         <p>
           <a href="https://github.com/microsoft/onnxruntime">ONNX Runtime</a> by Microsoft runs the
           model in the browser, under the MIT License.
+        </p>
+        <p>
+          The two sample clips are stock clips from Pexels. The{' '}
+          <Link to="/class-view">class view page</Link> says who made them and how we changed them.
         </p>
       </Section>
     </article>

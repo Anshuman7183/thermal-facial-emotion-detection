@@ -6,9 +6,13 @@
 
 This is a free, non-commercial research demo and portfolio project. It is made to show a teacher how a class of up to 50 students is following a lesson.
 
+![The class view counting a full lecture hall. Every head that was found has the same plain outline and is blurred, and the page shows 42 heads: 31 facing the front, 9 turned away and 2 can't tell.](docs/class-view.png)
+
+*A [stock clip from Pexels](docs/DATA.md#sample-clips-on-the-site). The people in it have nothing to do with this project. The counts have not been checked by hand.*
+
 ## What works today
 
-- **Class view.** From a video or a webcam, it counts how many heads are facing the front, turned away, or can't be told, now and for each minute. It runs inside the browser, and shows class totals only.
+- **Class view.** From a video or a webcam, it counts how many heads are facing the front, turned away, or can't be told, now and for each minute. It runs inside the browser, and shows class totals only. Two sample clips are ready to try.
 - A website with an interactive demo. It shows how many camera pixels land on a face between 1 and 8 metres, and why the project needs two cameras.
 - An API with two addresses: [`/health`](https://thermal-emotion-api.onrender.com/health) and [`/ready`](https://thermal-emotion-api.onrender.com/ready). It sleeps when nobody uses it, so the first answer can take about a minute.
 - Database tables for lesson totals. Nothing can write to them yet.
@@ -95,4 +99,4 @@ The database tests need an empty Postgres database whose name ends in `_test`, w
 
 ## Author
 
-Anshuman Anand Nayak. The code is under the [MIT License](LICENSE). The licence covers the code only. The class view model has its own licences, Apache 2.0 and Meta's DINOv3 License. **Made with DINOv3.** See [DATA.md](docs/DATA.md).
+Anshuman Anand Nayak. The code is under the [MIT License](LICENSE). The licence covers the code only. The sample clips are from Pexels and are not covered. The class view model has its own licences, Apache 2.0 and Meta's DINOv3 License. **Made with DINOv3.** See [DATA.md](docs/DATA.md).

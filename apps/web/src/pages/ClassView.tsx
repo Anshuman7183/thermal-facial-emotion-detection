@@ -5,6 +5,7 @@ import { Picture } from '../components/class/Picture'
 import { SetUp } from '../components/class/SetUp'
 import { headsIn } from '../engine/counting'
 import type { EngineInfo } from '../engine/messages'
+import { SAMPLES } from '../engine/samples'
 import { ClassSession, type Problem, type State } from '../engine/session'
 import { usePageTitle } from '../lib/hooks'
 
@@ -28,6 +29,10 @@ const PROBLEMS: Record<Problem, [title: string, help: string]> = {
   'bad-video': [
     'This video can’t be opened',
     'The file may be damaged, or this browser can’t play its format. An MP4 file with H.264 video works in most browsers.',
+  ],
+  'no-sample': [
+    'The sample clip did not open',
+    'Check the internet connection, then press the button again.',
   ],
   download: [
     'The model did not download',
@@ -224,6 +229,7 @@ export function ClassView() {
 
       <MinuteChart minutes={state.minutes} />
       <ReadWithCare />
+      <AboutSamples />
     </article>
   )
 }
@@ -263,6 +269,25 @@ function Choose({ session, opening }: { session: ClassSession; opening: boolean 
           Use the webcam
         </button>
       </div>
+      <h2 className="mt-8 mb-3 font-sans text-base font-bold">Try a sample</h2>
+      <div className="flex flex-wrap gap-4">
+        {SAMPLES.map((sample) => (
+          <Button
+            key={sample.name}
+            look={other}
+            onClick={() => {
+              void session.openSample(sample)
+            }}
+          >
+            {sample.name}{' '}
+            <span className="font-normal">({(sample.bytes / 1_000_000).toFixed(1)} MB)</span>
+          </Button>
+        ))}
+      </div>
+      <p className="mt-3 text-[0.95rem]">
+        These are stock clips. The people in them have nothing to do with this project.{' '}
+        <a href="#samples">About the clips</a>
+      </p>
     </div>
   )
 }
@@ -326,6 +351,29 @@ function ReadWithCare() {
           can also take something else for a head. A head that it misses is not counted, and it may
           not be blurred either.
         </p>
+      </div>
+    </section>
+  )
+}
+
+function AboutSamples() {
+  return (
+    <section
+      id="samples"
+      className="mt-16 grid gap-x-12 gap-y-5 border-t border-line pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+    >
+      <h2>About the sample clips</h2>
+      <div className="space-y-4">
+        <p>
+          Both are stock clips from Pexels, used under the{' '}
+          <a href="https://www.pexels.com/license/">Pexels License</a>. The people in them have
+          nothing to do with this project, and they do not endorse it.
+        </p>
+        {SAMPLES.map(({ name, title, maker, page, changes, note }) => (
+          <p key={name}>
+            <strong>{name}.</strong> <a href={page}>{title}</a>, by {maker}. {changes} {note}
+          </p>
+        ))}
       </div>
     </section>
   )

@@ -13,12 +13,12 @@ Done:
 - C. Class view page: video or webcam, set-up, counting area, blurred heads, totals now and minute by minute, and a message for each problem.
 - D. Tests: unit tests for every rule, and browser tests at two sizes with the real model on a NASA portrait. One of them records every request while a video runs, and fails if anything is sent.
 - E. Speed and download size, measured on Anshuman's laptop: [RESULTS.md](RESULTS.md).
+- F. Two sample clips from Pexels, chosen by Anshuman: a full lecture hall and a small class. In a few frames checked by eye, about 45 people can be seen in the hall and the page counted 38 to 43, with no false head. In the small class it always found the 5 students, plus the lecturer when in view, and for a moment a bag and a hand.
 - G. Documents and the credits on the How it works page.
 - Head directions checked by eye on NASA pictures of Mission Control (not in the repo): 14, left-side, has the nose pointing to the right edge of the picture, and 10, right-side, to the left edge.
 
 Waiting:
 
-- F. A sample clip. Anshuman chooses one, then a "Try the sample clip" button is added.
 - The other browser tests on the Vercel preview. The four in `privacy.spec.ts` passed there on 30 December 2026 at desktop size: counting a video with the real model, no uploads, the security headers, and an error for a missing model file. The preview asks for a Vercel login, so automatic tests need a bypass key from the project's settings. The key used that day was removed right after. To run them, set `SITE_URL` and `VERCEL_AUTOMATION_BYPASS_SECRET`, then `pnpm e2e`.
 
 Known weak point:

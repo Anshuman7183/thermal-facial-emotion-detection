@@ -101,3 +101,9 @@ Playwright's small browser has no webcam support, so the webcam tests use its fu
 Three passes still missed small heads. In our test clip, where each head is about 20 pixels wide in a full HD frame, they found none of the seven. Large room looks at the whole frame and then at six parts, in 3 columns and 2 rows, so small heads look up to 2.7 times wider to the model.
 Neighbouring parts overlap by about 15%. A box that touches an inner edge of a part is dropped, because the part next to it sees the whole head.
 The cost is about seven times the work of one pass, and more chances to take something else for a head. So Large class stays the default.
+
+## 20. Two sample clips, each with its own set-up (30 Dec 2026)
+
+Most visitors have no video of a class, so the page offers a full lecture hall seen from the back and a small class seen from the board. Together they show both directions of the camera.
+A clip downloads only when its button is pressed. It sets the camera place and the class size, and gives the visitor's own set-up back when it closes.
+We kept the moments when the model is wrong, such as a bag counted as a head, and the page says so.
