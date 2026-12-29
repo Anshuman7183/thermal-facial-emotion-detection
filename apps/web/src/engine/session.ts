@@ -9,17 +9,33 @@ import type { EngineInfo } from './messages'
 import { addFrame, type Minute } from './minutes'
 import { drawPicture } from './picture'
 import type { EngineProblem } from './problems'
-import { boardStep } from './room'
+import { boardStep, PLACES } from './room'
+import type { Sample } from './samples'
 import { READ_EVERY } from './settings'
 
 export type Problem =
-  EngineProblem | 'no-camera' | 'camera-refused' | 'camera-busy' | 'camera-stopped' | 'bad-video'
+  | EngineProblem
+  | 'no-camera'
+  | 'camera-refused'
+  | 'camera-busy'
+  | 'camera-stopped'
+  | 'bad-video'
+  | 'no-sample'
+
+type Source = 'file' | 'webcam' | 'sample'
+
+/** What to say when a picture does not come. */
+const NO_PICTURE: Record<Source, Problem> = {
+  file: 'bad-video',
+  webcam: 'camera-busy',
+  sample: 'no-sample',
+}
 
 export type Phase = 'choose' | 'opening' | 'setup' | 'loading' | 'running' | 'paused'
 
 export interface State {
   phase: Phase
-  source: 'file' | 'webcam' | null
+  source: Source | null
   problem: Problem | null
   /** The video came to its end by itself. */
   ended: boolean
@@ -71,6 +87,8 @@ export class ClassSession {
   private readonly video = document.createElement('video')
   private camera: MediaStream | null = null
   private fileAddress = ''
+  /** The set-up from before a sample clip, which brings its own. It comes back afterwards. */
+  private ownSetUp: Pick<State, 'place' | 'size'> | null = null
 
   /** Goes up at every open, start, pause and stop. Older work then knows that it is out of date. */
   private turn = 0
@@ -86,7 +104,7 @@ export class ClassSession {
   /** The frame that is being read. It is shown once its heads are known, so they can be blurred. */
   private next = document.createElement('canvas')
 
-  /** Webcam only: seconds counted before the last pause, and when counting went on. */
+  /** Webcam and sample: seconds counted before the last pause, and when counting went on. */
   private secondsBefore = 0
   private countingSince = 0
 
@@ -133,6 +151,16 @@ export class ClassSession {
     const turn = this.beginOpening('file')
     this.fileAddress = URL.createObjectURL(file)
     this.video.src = this.fileAddress
+    await this.waitForPicture(turn)
+  }
+
+  /** Downloads a sample clip and plays it again and again, with the right set-up for it. */
+  async openSample({ url, place, size }: Sample) {
+    const turn = this.beginOpening('sample')
+    this.ownSetUp = { place: this.state.place, size: this.state.size }
+    this.set({ place: PLACES.indexOf(place), size })
+    this.video.src = url
+    this.video.loop = true
     await this.waitForPicture(turn)
   }
 
@@ -224,7 +252,7 @@ export class ClassSession {
     })
   }
 
-  private beginOpening(source: 'file' | 'webcam'): number {
+  private beginOpening(source: Source): number {
     this.close(null)
     this.set({ phase: 'opening', source, area: null })
     return this.turn
@@ -241,11 +269,11 @@ export class ClassSession {
     })
     if (turn !== this.turn) return
     if (!opened) {
-      this.close(this.state.source === 'file' ? 'bad-video' : 'camera-busy')
+      this.close(this.state.source && NO_PICTURE[this.state.source])
       return
     }
     this.video.onerror = () => {
-      this.close('bad-video')
+      this.close(this.state.source && NO_PICTURE[this.state.source])
     }
     this.set({ phase: 'setup' })
     void this.preview()
@@ -258,7 +286,7 @@ export class ClassSession {
       this.take(this.shown)
       this.reading = null
       this.draw()
-      if (this.state.source === 'file') return
+      if (this.state.source !== 'webcam') return
       await wait(PREVIEW_EVERY)
     }
   }
@@ -338,18 +366,27 @@ export class ClassSession {
     })
     this.camera = null
     this.video.srcObject = null
-    if (this.fileAddress) {
+    this.video.loop = false
+    if (this.video.hasAttribute('src')) {
       this.video.removeAttribute('src')
       this.video.load()
-      URL.revokeObjectURL(this.fileAddress)
-      this.fileAddress = ''
     }
+    if (this.fileAddress) URL.revokeObjectURL(this.fileAddress)
+    this.fileAddress = ''
     // A canvas without a size holds no picture.
     this.shown.width = 0
     this.next.width = 0
     this.reading = null
     this.draw()
-    this.set({ phase: 'choose', source: null, problem, ended: false, download: null })
+    this.set({
+      phase: 'choose',
+      source: null,
+      problem,
+      ended: false,
+      download: null,
+      ...this.ownSetUp,
+    })
+    this.ownSetUp = null
   }
 
   private dropEngine() {

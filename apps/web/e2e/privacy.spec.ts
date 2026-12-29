@@ -82,7 +82,7 @@ test('the site sends its security rules', async ({ request }) => {
 })
 
 test('a missing model file is an error, not the home page', async ({ request }) => {
-  for (const path of ['/models/missing.onnx', '/assets/missing.wasm']) {
+  for (const path of ['/models/missing.onnx', '/assets/missing.wasm', '/samples/missing.mp4']) {
     const response = await request.get(path)
     expect(response.status()).toBe(404)
     expect(await response.text()).not.toContain('<div id="root">')

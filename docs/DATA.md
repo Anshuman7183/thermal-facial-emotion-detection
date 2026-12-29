@@ -26,6 +26,20 @@ None yet.
 
 It is in `apps/web/e2e/pictures`, as a picture and as two short clips made from it. In one of them the crew is very small, to test the Large room setting. That folder is not part of the site. The seven astronauts are adults who posed for an official portrait. NASA does not endorse this project.
 
+## Sample clips on the site
+
+Both are stock clips, used under the [Pexels License](https://www.pexels.com/license/), read on 30 December 2026. It allows use on a website and changes, and it asks for no credit. We give credit anyway.
+
+| Name on the site | Clip and maker | What we changed |
+| --- | --- | --- |
+| Full lecture hall | [Lecture Hall with Engaged University Students](https://www.pexels.com/video/lecture-hall-with-engaged-university-students-37451040/) by This And No Internet 25 | Only the first 1.5 seconds. Ceiling and nearest row cut off, the slow turn of the camera cancelled out, 1920 by 1080 pixels, half speed, forwards and backwards twice, 11.7 seconds. The clip is in HDR, and we show its values as normal colours |
+| Small class | [Students Listening to the Professor](https://www.pexels.com/video/students-listening-to-the-professor-8198513/) by Yan Krukau | 1280 by 720 pixels and a smaller file, 16.4 seconds |
+
+- **The MIT License of this repo does not cover them.** Pexels does not allow passing on its clips by themselves, so get them from Pexels, not from here.
+- The people in them have nothing to do with this project and do not endorse it. Their heads are blurred on the page unless a visitor turns that off.
+- Pexels describes them as university and college students. Nobody in them looks like a child, but no page states anyone's age.
+- They have no sound, and no information about the camera or the place is left in the files.
+
 ## Software on the site
 
 | Name | Used for | Licence | Link |
