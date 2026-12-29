@@ -1,7 +1,8 @@
 /** The page's side of the worker. It holds one worker, and sends it one frame at a time. */
 import type { Reading } from './counting'
 import type { Runner } from './files'
-import type { EngineInfo, EngineProblem, FromWorker, ReadOptions, ToWorker } from './messages'
+import type { EngineInfo, FromWorker, ReadOptions, ToWorker } from './messages'
+import type { EngineProblem } from './problems'
 
 export class EngineError extends Error {
   constructor(readonly problem: EngineProblem) {
@@ -20,6 +21,7 @@ export class Engine {
 
   private readonly worker: Worker
   private waiting: Waiting | null = null
+  private loading: Promise<unknown> | null = null
 
   constructor() {
     this.worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
@@ -34,8 +36,7 @@ export class Engine {
 
   /** Downloads and starts the model. Leave `runner` out to let the computer decide. */
   async load(runner?: Runner): Promise<void> {
-    if (this.info) return
-    await this.ask({ type: 'load', runner })
+    await (this.loading ??= this.ask({ type: 'load', runner }))
   }
 
   /** Reads one frame. The frame moves to the worker, which drops it as soon as it is read. */

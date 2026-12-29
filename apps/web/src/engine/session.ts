@@ -5,19 +5,15 @@
 import type { Area, ClassSize } from './boxes'
 import type { Reading, Totals } from './counting'
 import { Engine, EngineError } from './engine'
-import type { EngineInfo, EngineProblem } from './messages'
+import type { EngineInfo } from './messages'
 import { addFrame, type Minute } from './minutes'
 import { drawPicture } from './picture'
+import type { EngineProblem } from './problems'
 import { boardStep } from './room'
 import { READ_EVERY } from './settings'
 
 export type Problem =
-  | EngineProblem
-  | 'no-camera'
-  | 'camera-refused'
-  | 'camera-busy'
-  | 'camera-stopped'
-  | 'bad-video'
+  EngineProblem | 'no-camera' | 'camera-refused' | 'camera-busy' | 'camera-stopped' | 'bad-video'
 
 export type Phase = 'choose' | 'opening' | 'setup' | 'loading' | 'running' | 'paused'
 
@@ -78,6 +74,8 @@ export class ClassSession {
 
   /** Goes up at every open, start, pause and stop. Older work then knows that it is out of date. */
   private turn = 0
+  /** Goes up when a video or the webcam closes. */
+  private sitting = 0
   /** The frame that the worker is reading now. */
   private busy: Promise<unknown> = Promise.resolve()
 
@@ -95,6 +93,8 @@ export class ClassSession {
   constructor() {
     this.video.muted = true
     this.video.playsInline = true
+    // Without this, the browser says it is ready before it has a picture, and we would read black.
+    this.video.preload = 'auto'
   }
 
   getState = () => this.state
@@ -107,7 +107,7 @@ export class ClassSession {
   }
 
   /** Where to draw. */
-  showOn = (screen: HTMLCanvasElement | null) => {
+  showOn(screen: HTMLCanvasElement | null) {
     this.screen = screen
     this.draw()
   }
@@ -253,10 +253,8 @@ export class ClassSession {
 
   /** Shows the picture before counting starts, so the camera can be aimed. */
   private async preview() {
-    const { turn } = this
-    // Loading the model takes a new turn, but the preview goes on until the first frame is read.
-    while (this.state.phase === 'setup' || this.state.phase === 'loading') {
-      if (this.turn > turn + 1) return
+    const { sitting } = this
+    while (sitting === this.sitting && ['setup', 'loading'].includes(this.state.phase)) {
       this.take(this.shown)
       this.reading = null
       this.draw()
@@ -331,6 +329,7 @@ export class ClassSession {
 
   private close(problem: Problem | null) {
     this.turn++
+    this.sitting++
     this.video.onloadeddata = null
     this.video.onerror = null
     this.video.pause()
