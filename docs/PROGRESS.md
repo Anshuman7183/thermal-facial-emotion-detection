@@ -2,7 +2,7 @@
 
 Last updated: 29 December 2026
 
-**Now: Stage 1.** Work goes straight to `main` during this stage.
+**Now: Stage 1 is done.** Stage 2 starts only when Anshuman says so.
 
 ## Done
 
@@ -11,22 +11,24 @@ Last updated: 29 December 2026
 - C. API with `/health` and `/ready`, database tables and first migration, Dockerfile, 33 tests.
 - D. Website: five pages, the distance demo and the footer status. 15 unit tests and 30 browser tests (15 at each of two screen sizes).
 - E. CI: web checks, browser tests at two sizes, API tests on a real Postgres, a Docker build that is started and checked, and a secret scan of the whole history.
+- F. Deployed on free plans, and checked live on 29 December 2026:
+  - Website: https://thermal-facial-emotion-detection.vercel.app (Vercel Hobby, Root Directory `apps/web`, `VITE_API_URL` set in Vercel). Every push to `main` goes live.
+  - API: https://thermal-emotion-api.onrender.com (Render free, Singapore, made from `render.yaml` with New > Blueprint). `DATABASE_URL` is set in Render only.
+  - Database: Neon free project `thermal-emotion`, Singapore, Postgres 18, direct connection.
+  - 28 browser tests passed on the live site with the real API (14 at each screen size). The one about a sleeping API runs only in CI, with a stand-in API.
 - G. README, free limits and decisions, up to date for what exists today.
 
 ## Next
 
-- F. Deploy, one step at a time with Anshuman:
-  1. Neon: **done.** Free project `thermal-emotion` in Singapore, Postgres 18 (the version CI tests). A direct connection, with pooling off, was tested and works.
-  2. Render: **done.** Free web service in Singapore, made from `render.yaml` with New > Blueprint: https://thermal-emotion-api.onrender.com. `/ready` says the database is OK, so the first migration ran.
-  3. Vercel: **set up.** Hobby project connected to this repo, Root Directory `apps/web`, with `VITE_API_URL` set to the Render address. The first push after this puts it live.
-  4. `WEB_ORIGIN` with the Vercel address is in `render.yaml`. Still to check: the live footer says the API is awake.
-- Final checks on the live site, then the Stage 1 report. Do not start Stage 2.
+- Stage 2, on its own branch with a draft pull request. See [PLAN.md](PLAN.md).
 
 ## Blocked
 
-- Smart App Control blocks Render's command line tool on this PC because it is not signed, so the Render step is done in the dashboard.
+- Nothing.
 
 ## Good to know
 
 - Preview sites that Vercel makes for pull requests have a different address, so CORS refuses them. Their footer will say the API is waking up, then not answering. The rest of the site works.
+- Smart App Control blocks Render's command line tool on Anshuman's PC, because it is not signed. Use the Render dashboard, or change `render.yaml` and push.
+- Not tested yet: how long the live API really takes to wake after 15 quiet minutes.
 - On Anshuman's PC another program uses port 8000, so the API uses 8010 by default.
