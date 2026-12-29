@@ -14,6 +14,7 @@ PICTURES = DATA / "dataset/SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17
 HEADS = DATA / "heads.npz"
 CUTS = DATA / "cuts"
 MARKS = DATA / "marks"
+SHEETS = DATA / "sheets"
 RUNS = DATA / "runs"
 
 # The same head model as on the site.

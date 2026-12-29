@@ -21,7 +21,7 @@ def test_a_flat_picture_stays_flat_even_past_the_edge():
     for place in (head(0, 0, 60, 60), head(900, 400, 1000, 500), head(300, 100, 320, 125)):
         square = cut_out(picture, place)
         assert square.shape == (CUT_SIZE, CUT_SIZE, 3)
-        assert np.allclose(square, (10, 20, 30))
+        assert (square == (10, 20, 30)).all()
 
 
 def test_left_and_right_top_and_bottom_are_not_mixed_up():
