@@ -81,7 +81,8 @@ export function HowItWorks() {
         </p>
         <p>
           <strong>Nobody has checked the counts yet.</strong> They have not been compared with a
-          hand count, so this site gives no accuracy score.
+          hand count, so this site gives no accuracy score. The model can miss small heads far from
+          the camera, so a total can be much too low.
         </p>
         <p>
           <strong>Looking down is not recognised yet.</strong> A student who looks down at a
