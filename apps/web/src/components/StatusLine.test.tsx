@@ -38,6 +38,13 @@ describe('StatusLine', () => {
     expect(request.mock.calls[0]?.[0]).toBe('http://api.test/ready')
   })
 
+  it('asks the right address when the setting ends in a slash', async () => {
+    request.mockImplementation(ready)
+    render(<StatusLine apiUrl={`${API}/`} />)
+    await wait(0)
+    expect(request.mock.calls[0]?.[0]).toBe('http://api.test/ready')
+  })
+
   it('says waking up when the API is slow, not an error', async () => {
     request.mockImplementation(() => new Promise(() => undefined))
     render(<StatusLine apiUrl={API} />)
