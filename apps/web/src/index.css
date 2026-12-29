@@ -1,0 +1,155 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/big-shoulders/wght.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+
+/* One dark ground, one text colour, one line colour.
+   The thermal colours live in src/lib/face.ts, because only data uses them. */
+@theme {
+  --color-*: initial;
+  --color-ground: #0c0a1a;
+  --color-ink: #efecfb;
+  --color-line: #453f6b;
+
+  --font-display: 'Big Shoulders Variable', 'Arial Narrow', sans-serif;
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    color-scheme: dark;
+    font-size: 106.25%;
+    line-height: 1.55;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 850;
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: clamp(3rem, 1.9rem + 4.6vw, 5.75rem);
+  }
+
+  h2 {
+    font-size: clamp(2rem, 1.6rem + 1.6vw, 3rem);
+  }
+
+  p,
+  li {
+    max-width: 62ch;
+    text-wrap: pretty;
+  }
+
+  main a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  main a:hover {
+    text-decoration-thickness: 3px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 4px;
+  }
+
+  main:focus {
+    outline: none;
+  }
+}
+
+/* The space between the page edge and the content. */
+@utility gutter {
+  --gutter: clamp(1rem, 4vw, 4.5rem);
+  padding-inline: var(--gutter);
+}
+
+/* Reach the edge of the page: both edges on a phone, the right edge on a wide screen. */
+@utility bleed {
+  margin-inline: calc(-1 * var(--gutter));
+
+  @variant lg {
+    margin-left: 0;
+  }
+}
+
+/* The distance slider is drawn as a ruler. The thumb is the face, moving along it. */
+.ruler {
+  --thumb: 2rem;
+  position: relative;
+  padding-bottom: 2.25rem;
+}
+
+.ruler input {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 3.5rem;
+  margin: 0;
+  background: linear-gradient(var(--color-ink), var(--color-ink)) center / 100% 2px no-repeat;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.ruler input:focus-visible {
+  outline: none;
+}
+
+.ruler input:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 4px;
+}
+
+.ruler input:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 4px;
+}
+
+.ruler input:active {
+  cursor: grabbing;
+}
+
+.ruler input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+
+.ruler input::-moz-range-thumb {
+  width: var(--thumb);
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+
+.ruler-mark {
+  position: absolute;
+  top: 3.25rem;
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.ruler-mark::before {
+  content: '';
+  display: block;
+  width: 2px;
+  height: 0.6rem;
+  margin: 0 auto 0.35rem;
+  background: var(--color-ink);
+}
