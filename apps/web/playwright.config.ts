@@ -14,9 +14,10 @@ export default defineConfig({
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
-    // The tests answer this address themselves, so no real API is needed.
+    // The security rules allow only the real API address. The tests answer it themselves, so
+    // they never wake the real API.
     command: `pnpm build && pnpm preview --port ${String(port)} --strictPort`,
-    env: { VITE_API_URL: 'http://api.test' },
+    env: { VITE_API_URL: 'https://thermal-emotion-api.onrender.com' },
     port,
   },
 })
