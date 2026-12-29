@@ -2,7 +2,9 @@
 
 Last updated: 30 December 2026
 
-**Now: Stage 2 is done and live.** [Pull request 1](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/1) was merged into `main` on 30 December 2026. The next stage waits for Anshuman.
+**Now: Stage 2 is done and live.** [Pull request 1](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/1) was merged into `main` on 30 December 2026. 
+
+**Being built: Stage 2B, looking down,** on the branch `stage-2b-looking-down`.
 
 ## Stage 2: class view, done
 
@@ -52,7 +54,7 @@ Not tested:
 
 ## Next
 
-- Stage 2B, looking down and a hand check of the counts, only when Anshuman says so. See [PLAN.md](PLAN.md).
+- Stage 2B, looking down and a hand check of the counts. See [PLAN.md](PLAN.md).
 
 ## Blocked
 
