@@ -16,12 +16,15 @@ const RETRY_EVERY = 5_000
 const GIVE_UP_AFTER = 180_000
 const REQUEST_LIMIT = 30_000
 
+/** `https://api.example/` and `https://api.example` must both ask `https://api.example/ready`. */
+const withoutEndSlash = (address: string) => address.replace(/\/+$/, '')
+
 async function askOnce(
   apiUrl: string,
   signal: AbortSignal,
 ): Promise<'awake' | 'database-down' | 'no-answer'> {
   try {
-    const response = await fetch(`${apiUrl}/ready`, {
+    const response = await fetch(`${withoutEndSlash(apiUrl)}/ready`, {
       signal: AbortSignal.any([signal, AbortSignal.timeout(REQUEST_LIMIT)]),
     })
     const body = (await response.json()) as { database?: unknown } | null
