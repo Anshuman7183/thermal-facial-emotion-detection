@@ -73,3 +73,30 @@ def passes_rule(scores: dict[str, float]) -> bool:
         and scores["found"] >= 0.65
         and scores["right"] > scores["always_guess"]
     )
+
+
+def agreement(first: list[str], second: list[str]) -> dict[str, float]:
+    """How often the same head got the same mark twice, for all marks and for "down" or not."""
+    same = [a == b for a, b in zip(first, second, strict=True)]
+    same_down = [(a == "d") == (b == "d") for a, b in zip(first, second, strict=True)]
+    return {
+        "heads": len(same),
+        "same": share(sum(same), len(same)),
+        "same_down": share(sum(same_down), len(same_down)),
+    }
+
+
+def heads_found(partner: list[int], wrong: set[int], boxes: int, missed: int) -> dict[str, int]:
+    """Counts found, missed and false heads for one class size.
+
+    All class sizes together gave `boxes` boxes. The marker clicked the `wrong` ones and `missed`
+    heads without a box. `partner` says, for each box of this one size, which of them it is.
+    """
+    true_heads = set(range(boxes)) - wrong
+    found = len(true_heads & set(partner))
+    return {
+        "heads": len(true_heads) + missed,
+        "found": found,
+        "missed": len(true_heads) + missed - found,
+        "false": len(partner) - found,  # Boxes on something else, and second boxes on one head.
+    }
