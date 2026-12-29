@@ -36,6 +36,11 @@ def to_input(squares: np.ndarray) -> torch.Tensor:
     return torch.from_numpy(np.ascontiguousarray(squares)).permute(0, 3, 1, 2).float() / 255
 
 
+def fast(tensor_or_model):
+    """The same numbers in another order in memory. A step then takes about a third less time."""
+    return tensor_or_model.to(memory_format=torch.channels_last)
+
+
 def change(x: torch.Tensor, random: torch.Generator) -> torch.Tensor:
     """Makes each picture a little different every time, like other rooms and cameras would."""
 
@@ -78,7 +83,7 @@ def train(squares, is_down, weight, *, seed, name=SMALL, rounds=10, per_round=64
     """
     torch.manual_seed(seed)
     random = torch.Generator().manual_seed(seed)
-    model = LookingDown(name)
+    model = fast(LookingDown(name))
     average = copy.deepcopy(model).eval()
     steps = rounds * per_round // BATCH
     improve = torch.optim.AdamW(model.parameters(), lr=rate, weight_decay=0.02)
@@ -92,7 +97,7 @@ def train(squares, is_down, weight, *, seed, name=SMALL, rounds=10, per_round=64
         chosen = torch.multinomial(chance, BATCH, replacement=True, generator=random)
         x = change(to_input(squares[chosen.numpy()]), random)
         model.train()
-        loss = functional.binary_cross_entropy_with_logits(model.logits(x), target[chosen])
+        loss = functional.binary_cross_entropy_with_logits(model.logits(fast(x)), target[chosen])
         improve.zero_grad()
         loss.backward()
         improve.step()
@@ -112,5 +117,7 @@ def train(squares, is_down, weight, *, seed, name=SMALL, rounds=10, per_round=64
 @torch.inference_mode()
 def answer(model, squares, batch: int = 256) -> np.ndarray:
     """How likely it is that each head looks down, from 0 to 1."""
-    parts = [model(to_input(squares[i : i + batch])).numpy() for i in range(0, len(squares), batch)]
+    parts = [
+        model(fast(to_input(squares[i : i + batch]))).numpy() for i in range(0, len(squares), batch)
+    ]
     return np.concatenate(parts)

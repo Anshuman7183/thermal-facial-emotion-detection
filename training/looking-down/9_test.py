@@ -108,7 +108,7 @@ def main(folder: Path = MARKS):
     text = [
         f"Test of {date.today():%d %B %Y}, with the code and the model of commit `{commit}`.",
         f"{len(mark)} heads from {len(set(video))} videos. {(~told).sum()} could not be told, so "
-        f"the numbers below are for {told.sum()} heads.",
+        f"the numbers below are for {told.sum()} heads. The heads were found with Large class.",
         "\n### Looking down\n",
         table(
             ["", "Result", "95% range"],
