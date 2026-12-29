@@ -23,11 +23,16 @@ from onnxruntime.quantization import (
     quantize_static,
 )
 from onnxruntime.quantization.shape_inference import quant_pre_process
+from PIL import Image
 
+from lib.cutout import cut_out
 from lib.dataset import training, validation
+from lib.heads import counted_heads, find_boxes
 from lib.model import LookingDown
 from lib.scoring import auc, down_scores, matching_threshold
-from lib.settings import RUNS
+from lib.settings import HEAD_MODEL, REPO, RUNS
+
+NASA = REPO / "apps/web/e2e/pictures/nasa-sts125-crew.jpg"
 
 
 class Examples(CalibrationDataReader):
@@ -45,6 +50,19 @@ class Examples(CalibrationDataReader):
 
 def to_input(squares) -> np.ndarray:
     return np.asarray(squares).transpose(0, 3, 1, 2).astype(np.float32) / 255
+
+
+def save_for_browser(model, out):
+    """40 heads from a free NASA picture, and the right answers. The browser must give the same."""
+    picture = np.asarray(Image.open(NASA).convert("RGB"))
+    heads = counted_heads(find_boxes(picture, "small", ort.InferenceSession(HEAD_MODEL)))
+    squares = np.stack([cut_out(picture, heads[i % len(heads)]) for i in range(40)])
+    squares[20:] = squares[20:] // 2  # The second half is darker, so not all answers are the same.
+    x = squares.transpose(0, 3, 1, 2)
+    (out / "try.bin").write_bytes(x.tobytes())
+    with torch.inference_mode():
+        answers = model(torch.from_numpy(x.astype(np.float32) / 255)).tolist()
+    (out / "try.json").write_text(json.dumps(answers))
 
 
 def main():
@@ -89,6 +107,7 @@ def main():
         wanted = model(torch.from_numpy(x)).numpy()
     threshold = matching_threshold(wanted, is_down)
     print("threshold", round(threshold, 4), "heads", len(x))
+    save_for_browser(model, out)
     options = ort.SessionOptions()
     options.intra_op_num_threads = 4
     for name in ("full", "fp16", "int8-dynamic", "int8-static"):
