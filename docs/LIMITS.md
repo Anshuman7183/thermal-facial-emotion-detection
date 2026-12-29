@@ -39,6 +39,6 @@ Read from the official pages on **29 December 2026**. Limits change, so read the
 
 ## Not confirmed on the pages read
 
-- Whether Render or Vercel ever asks for a card at sign-up. If either one does, stop.
+- Whether Render or Vercel ever asks a new account for a card at sign-up. Neither asked for one here, on accounts that already existed. If either one does, stop.
 - Whether Render's own health check counts as traffic that keeps a free service awake.
 - The exact wording of Vercel's non-commercial rule for Hobby. This project is non-commercial either way.

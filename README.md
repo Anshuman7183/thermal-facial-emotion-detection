@@ -1,13 +1,15 @@
 # Thermal Facial Emotion Detection
 
-**Status: in progress.** Stage 1 of 8. The site, API and database are being set up. The two main features are not built yet.
+**Live site:** https://thermal-facial-emotion-detection.vercel.app
+
+**Status: in progress.** Stage 1 of 8 is done: the site, API and database are live. The two main features are not built yet.
 
 This is a free, non-commercial research demo and portfolio project. The finished site will show a teacher how a class of up to 50 students is following a lesson.
 
 ## What works today
 
 - A website with an interactive demo. It shows how many camera pixels land on a face between 1 and 8 metres, and why the project needs two cameras.
-- An API with two addresses: `/health` and `/ready`.
+- An API with two addresses: [`/health`](https://thermal-emotion-api.onrender.com/health) and [`/ready`](https://thermal-emotion-api.onrender.com/ready). It sleeps when nobody uses it, so the first answer can take about a minute.
 - Database tables for lesson totals. Nothing can write to them yet.
 
 ## What is planned
