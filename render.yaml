@@ -1,0 +1,15 @@
+# Render reads this file to create and update the API. Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: thermal-emotion-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: services/api
+    healthCheckPath: /health
+    # Deploy only after the GitHub checks pass.
+    autoDeployTrigger: checksPass
+    envVars:
+      # Pasted into the Render dashboard by hand. Never written here.
+      - key: DATABASE_URL
+        sync: false

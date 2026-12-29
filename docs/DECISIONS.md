@@ -24,10 +24,25 @@ If a second package appears, this is the place to change it.
 
 ## 5. TypeScript 6.0, not 7.1 (29 Dec 2026)
 
-typescript-eslint 8.79 accepts TypeScript below 6.1 only. TypeScript 6.0.3 is the newest version that the type checker, the linter and the editor all support.
+typescript-eslint accepts TypeScript below 6.1 only. TypeScript 6.0.3 is the newest version that the type checker, the linter and the editor all support.
 Move up when typescript-eslint does.
 
 ## 6. Node 24 on the PC, Node 26 in CI and on Vercel (29 Dec 2026)
 
 Node 26 is the current LTS and Vercel's default. The PC has Node 24, which is also an LTS line, and other projects on it depend on that.
 Node only builds the site and never runs in production, so both are allowed and both are tested.
+
+## 7. Migrations run when the API starts (29 Dec 2026)
+
+Render's free plan has no separate step before a deploy, so the API updates the tables itself as it starts.
+If the database can't be reached, it logs that and starts anyway. `/ready` then says `unreachable` or `needs_migration`.
+If a migration is itself broken, the API stops, so Render cancels the deploy and keeps the old version.
+
+## 8. One database address, without Neon's pooler (29 Dec 2026)
+
+Neon advises a direct connection for migrations. The API runs as one small instance with at most two connections, so it does not need a pooler either.
+One `DATABASE_URL` is simpler than two. If the API ever runs as many instances, add the pooled address for normal use.
+
+## 9. Local tools run as Python modules (29 Dec 2026)
+
+Smart App Control blocks the small launcher files that uv makes for pytest and pyright. `python -m pytest` and `python -m pyright` run the same tools through Python and are not blocked.
