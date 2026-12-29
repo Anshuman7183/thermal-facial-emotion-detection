@@ -30,6 +30,7 @@ uv run python 6_other_videos.py checked.npy    # Checks the unmarked heads
 
 uv run python 7_compare.py small               # Also: guess, frozen, other
 uv run python 8_export.py small-0              # Writes the ONNX files and compares them
+uv run python 8_export.py small-0 full         # Keeps the chosen one in the folder "model"
 uv run python 9_test.py                        # Once, on a frozen model
 ```
 

@@ -8,7 +8,7 @@ from .marks import DOWN, NO_MARK, NOT_DOWN
 from .settings import CUTS, MARKS
 
 LETTERS = {"d": DOWN, "n": NOT_DOWN, "x": NO_MARK}
-CLEARLY_NOT_DOWN = 0.15  # An unmarked head counts as "not down" only below this score.
+CLEARLY_NOT_DOWN = 0.05  # An unmarked head counts as "not down" only below this score.
 MAYBE_DOWN = (
     0.5  # A head that the dataset calls "turned" can be down too. Above this score it is left out.
 )
