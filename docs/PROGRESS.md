@@ -16,15 +16,14 @@ Last updated: 29 December 2026
 ## Next
 
 - F. Deploy, one step at a time with Anshuman:
-  1. Neon: **done.** Free project `thermal-emotion` in Singapore, Postgres 18 (the version CI tests). A direct connection, with pooling off, was tested and works. It has no tables yet; the API creates them when it first starts.
-  2. Render: New > Blueprint, from `render.yaml`. Paste the connection string there as `DATABASE_URL`.
-  3. Vercel: import the repo, Root Directory `apps/web`, and set `VITE_API_URL` to the Render address.
-  4. Add `WEB_ORIGIN` with the Vercel address to `render.yaml`. It is not a secret.
+  1. Neon: **done.** Free project `thermal-emotion` in Singapore, Postgres 18 (the version CI tests). A direct connection, with pooling off, was tested and works.
+  2. Render: **done.** Free web service in Singapore, made from `render.yaml` with New > Blueprint: https://thermal-emotion-api.onrender.com. `/ready` says the database is OK, so the first migration ran.
+  3. Vercel: **set up.** Hobby project connected to this repo, Root Directory `apps/web`, with `VITE_API_URL` set to the Render address. The first push after this puts it live.
+  4. `WEB_ORIGIN` with the Vercel address is in `render.yaml`. Still to check: the live footer says the API is awake.
 - Final checks on the live site, then the Stage 1 report. Do not start Stage 2.
 
 ## Blocked
 
-- F needs Anshuman to sign in to Render and Vercel.
 - Smart App Control blocks Render's command line tool on this PC because it is not signed, so the Render step is done in the dashboard.
 
 ## Good to know
