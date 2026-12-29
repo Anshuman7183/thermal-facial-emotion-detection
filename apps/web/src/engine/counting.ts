@@ -10,13 +10,7 @@ import {
   type Box,
 } from './boxes'
 import { stepsApart } from './room'
-import {
-  DIRECTION_OVERLAP,
-  DIRECTION_SCORE,
-  FACE_SCORE,
-  FRONT_STEPS,
-  HEAD_SCORE,
-} from './settings'
+import { DIRECTION_OVERLAP, DIRECTION_SCORE, FACE_SCORE, FRONT_STEPS, HEAD_SCORE } from './settings'
 
 export interface Totals {
   front: number
