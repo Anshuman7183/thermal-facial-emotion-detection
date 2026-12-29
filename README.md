@@ -6,9 +6,9 @@
 
 This is a free, non-commercial research demo and portfolio project. It is made to show a teacher how a class of up to 50 students is following a lesson.
 
-![The class view counting a full lecture hall. Every head that was found has the same plain outline and is blurred, and the page shows 42 heads: 31 facing the front, 9 turned away and 2 can't tell.](docs/class-view.png)
+![The class view counting a full lecture hall. Every head that was found has the same plain outline, all heads are blurred, and the page shows 42 heads: 30 facing the front, 11 turned away and 1 can't tell.](docs/class-view.png)
 
-*A [stock clip from Pexels](docs/DATA.md#sample-clips-on-the-site). The people in it have nothing to do with this project. The counts have not been checked by hand.*
+*A [stock clip from Pexels](docs/DATA.md#sample-clips-on-the-site). The people in it have nothing to do with this project. The counts have not been checked by hand. The page blurs only the heads it finds. It missed two at the bottom edge, so we blurred those in this picture ourselves.*
 
 ## What works today
 

@@ -36,7 +36,7 @@ Both are stock clips, used under the [Pexels License](https://www.pexels.com/lic
 | Small class | [Students Listening to the Professor](https://www.pexels.com/video/students-listening-to-the-professor-8198513/) by Yan Krukau | 1280 by 720 pixels and a smaller file, 16.4 seconds |
 
 - **The MIT License of this repo does not cover them.** Pexels does not allow passing on its clips by themselves, so get them from Pexels, not from here.
-- The people in them have nothing to do with this project and do not endorse it. Their heads are blurred on the page unless a visitor turns that off.
+- The people in them have nothing to do with this project and do not endorse it. The heads that the model finds are blurred on the page, unless a visitor turns that off. A head that it misses is not blurred.
 - Pexels describes them as university and college students. Nobody in them looks like a child, but no page states anyone's age.
 - They have no sound, and no information about the camera or the place is left in the files.
 
