@@ -13,7 +13,7 @@ Thermal Facial Emotion Detection is a free, non-commercial research demo by Ansh
 5. **Class totals only.** Never store, show or export a label, score, name or ID for one student in the class view.
 6. **No images leave the browser.** Never save or upload video frames, face crops or face measurements.
 7. **No dataset pictures** in the repo or on the site, because they show real people. List every dataset and model, with its licence and link, in `docs/DATA.md` before using it.
-8. **Secrets** live only in each service's own settings and in a local `.env` file that Git ignores. Never print, log or commit one. Anshuman pastes keys in personally.
+8. **Secrets** live only in each service's own settings and in a local `.env` file that Git ignores. Never print, log or commit one, or put one on a command line. Anshuman pastes keys in personally, with one exception: for the Stage 1 deployment, Claude may move the database key from Neon to Render, keeping it in memory only.
 9. **Keep it simple enough to explain in an interview.** Add a package only when it is needed. Write each big decision in `docs/DECISIONS.md` in 3 to 5 lines.
 10. **Windows.** Give PowerShell commands. Smart App Control is on and may block unsigned tools. Never ask to turn it off. Run a blocked check in GitHub Actions instead.
 11. **Branches.** Stage 1 goes straight to `main`. From Stage 2, use one branch for each stage, open a draft pull request at the start, and merge only when Anshuman says "merge".

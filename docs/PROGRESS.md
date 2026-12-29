@@ -16,7 +16,7 @@ Last updated: 29 December 2026
 ## Next
 
 - F. Deploy, one step at a time with Anshuman:
-  1. Neon: free project in Singapore, Postgres 18 (the version CI tests). Copy the connection string with connection pooling turned off.
+  1. Neon: **done.** Free project `thermal-emotion` in Singapore, Postgres 18 (the version CI tests). A direct connection, with pooling off, was tested and works. It has no tables yet; the API creates them when it first starts.
   2. Render: New > Blueprint, from `render.yaml`. Paste the connection string there as `DATABASE_URL`.
   3. Vercel: import the repo, Root Directory `apps/web`, and set `VITE_API_URL` to the Render address.
   4. Add `WEB_ORIGIN` with the Vercel address to `render.yaml`. It is not a secret.
@@ -24,7 +24,8 @@ Last updated: 29 December 2026
 
 ## Blocked
 
-- F needs Anshuman to sign in to Neon, Render and Vercel.
+- F needs Anshuman to sign in to Render and Vercel.
+- Smart App Control blocks Render's command line tool on this PC because it is not signed, so the Render step is done in the dashboard.
 
 ## Good to know
 
