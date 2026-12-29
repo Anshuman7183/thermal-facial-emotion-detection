@@ -46,3 +46,19 @@ One `DATABASE_URL` is simpler than two. If the API ever runs as many instances, 
 ## 9. Local tools run as Python modules (29 Dec 2026)
 
 Smart App Control blocks the small launcher files that uv makes for pytest and pyright. `python -m pytest` and `python -m pyright` run the same tools through Python and are not blocked.
+
+## 10. The demo face is calculated, not drawn by hand (29 Dec 2026)
+
+`apps/web/src/lib/face.ts` builds the face from ellipses and soft spots, so no real person or AI-made portrait is needed.
+`sensor.ts` then averages it into camera pixels, the way a real sensor does. The number on the page and the blocks in the picture come from the same formula.
+Camera pixels smaller than a screen pixel are not calculated, because a screen can't show them.
+
+## 11. The status line asks once, then stops (29 Dec 2026)
+
+The footer asks `/ready` until the API and database are awake, for at most three minutes. After that it never asks again, so an open tab can't use up Render's free hours.
+While Render starts, every failure means "waking up", because the browser can't tell a sleeping API from a missing one.
+
+## 12. Two fonts, hosted by us (29 Dec 2026)
+
+Big Shoulders is tall and narrow, so large readings stay compact, like numbers on an instrument. Atkinson Hyperlegible Next was made for people with low vision, so similar letters and numbers look different.
+Both come from npm packages and are served from our own site, so no visitor data goes to a font service.
