@@ -6,6 +6,8 @@ export const API_STATUS = 'https://thermal-emotion-api.onrender.com/ready'
 export const CREW_PICTURE = 'e2e/pictures/nasa-sts125-crew.jpg'
 export const CREW_CLIP = 'e2e/pictures/nasa-sts125-crew.webm'
 export const CREW = 7
+/** The same crew, made so small that each head is about 20 pixels wide in a full HD frame. */
+export const FAR_CREW_CLIP = 'e2e/pictures/nasa-sts125-crew-far.webm'
 
 /** The tests answer for the API, so they never wake the real one. */
 export async function answerForApi(page: Page) {

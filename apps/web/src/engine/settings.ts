@@ -21,9 +21,12 @@ export const FRONT_STEPS = 1
 /** Anything that might be a head is blurred, even when the model is too unsure to count it. */
 export const BLUR_SCORE = 0.15
 
-/** Large class: the left and the right part each cover this much of the width. */
-export const PART_WIDTH = 0.54
-/** A box this close to the inner edge of a part was probably cut in half, in model pixels. */
+/** Large class: two parts side by side, each this share of the width. They overlap a little. */
+export const LARGE_PART_WIDTH = 0.54
+/** Large room: six parts, in 3 columns and 2 rows. Neighbours overlap by about 15% of a part. */
+export const ROOM_PART_WIDTH = 0.37
+export const ROOM_PART_HEIGHT = 0.54
+/** A box this close to an inner edge of a part was probably cut in half, in model pixels. */
 export const CUT_MARGIN = 2
 
 /** Read one frame every 2 seconds, or slower when the computer can't keep up. */

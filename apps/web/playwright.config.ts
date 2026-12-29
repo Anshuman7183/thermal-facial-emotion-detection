@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
-const port = 4173
+// Not Vite's usual 4173, so the tests can run while another preview is open.
+const port = 4273
 /** Set this to test a site that is already online, such as a Vercel preview. */
 const site = process.env.SITE_URL
 /** Lets the tests into a Vercel preview, which otherwise asks for a login. */

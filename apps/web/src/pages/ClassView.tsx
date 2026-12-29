@@ -190,7 +190,7 @@ export function ClassView() {
                 </>
               )}
               The model runs on {engineName(state.engine)}. The picture changes each time a frame is
-              read, about every 2 seconds.
+              read: every 2 seconds, or slower.
             </p>
           )}
         </div>
@@ -321,9 +321,10 @@ function ReadWithCare() {
           notebook can be counted as turned away or can’t tell, even while taking notes.
         </p>
         <p>
-          <strong>The total can be much too low.</strong> The model can miss heads that are small,
-          hidden or in the dark, such as the back rows of a wide picture. A head that it misses is
-          not counted, and it may not be blurred either.
+          <strong>The total can be too low or too high.</strong> The model can miss heads that are
+          small, hidden or in the dark. Choose Large room when students are far from the camera. It
+          can also take something else for a head. A head that it misses is not counted, and it may
+          not be blurred either.
         </p>
       </div>
     </section>

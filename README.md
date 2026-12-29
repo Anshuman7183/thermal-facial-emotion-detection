@@ -30,12 +30,12 @@ flowchart LR
   api --> db[("Database<br/>Postgres on Neon")]
 ```
 
-The model runs in a Web Worker with ONNX Runtime, on the graphics card (WebGPU) when there is one and with WebAssembly when there isn't. On the laptop we measured, a frame of a large class took a median of 0.45 to 0.65 seconds with WebGPU and 0.59 to 1.01 seconds with WebAssembly ([how it was measured](docs/RESULTS.md)). The site keeps working while the API is asleep.
+The model runs in a Web Worker with ONNX Runtime, on the graphics card (WebGPU) when there is one and with WebAssembly when there isn't. On the laptop we measured, plugged in, a frame of a large class took a median of 0.36 seconds with WebGPU and 0.60 seconds with WebAssembly ([how it was measured](docs/RESULTS.md)). The site keeps working while the API is asleep.
 
 ## Known limits
 
 - **The counts have not been checked against a hand count yet**, so there is no accuracy score.
-- The model can miss heads that are small, hidden or in the dark, so a total can be much too low.
+- The model can miss heads that are small, hidden or in the dark, and it can take something else for a head. The Large room setting finds more of the small ones, but it is slower.
 - A student who looks down at a notebook can be counted as turned away or can't tell.
 - Facing the front does not prove that a student understands, and turned away does not prove that they don't.
 

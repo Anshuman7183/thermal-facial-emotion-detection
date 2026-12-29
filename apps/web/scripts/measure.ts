@@ -10,6 +10,7 @@ import { get as getHttps } from 'node:https'
 import { cpus, totalmem } from 'node:os'
 import { readFile } from 'node:fs/promises'
 import { chromium, type Page } from '@playwright/test'
+import type { ClassSize } from '../src/engine/boxes.ts'
 import type { FromWorker, ToWorker } from '../src/engine/messages.ts'
 
 const WARM_UP = 3
@@ -68,8 +69,8 @@ async function timeInPage(options: {
   const load = performance.now() - start
   if (ready.type !== 'ready') throw new Error('The model did not load')
 
-  const times: Record<'small' | 'large', number[]> = { small: [], large: [] }
-  for (const size of ['small', 'large'] as const) {
+  const times: Record<ClassSize, number[]> = { small: [], large: [], room: [] }
+  for (const size of ['small', 'large', 'room'] as const) {
     for (let i = 0; i < options.warmUp + options.frames; i++) {
       const from = performance.now()
       const frame = await createImageBitmap(canvas)
