@@ -24,7 +24,7 @@ None yet.
 | --- | --- | --- | --- |
 | STS125-S-002, the crew portrait of STS-125 (2007). Courtesy of NASA | Browser tests and speed measurements only | [NASA's media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/): NASA pictures are generally not under copyright in the United States | [NASA picture](https://images.nasa.gov/details/STS125-S-002) |
 
-It is in `apps/web/e2e/pictures`, as a picture and as a short clip made from it. That folder is not part of the site. The seven astronauts are adults who posed for an official portrait. NASA does not endorse this project.
+It is in `apps/web/e2e/pictures`, as a picture and as two short clips made from it. In one of them the crew is very small, to test the Large room setting. That folder is not part of the site. The seven astronauts are adults who posed for an official portrait. NASA does not endorse this project.
 
 ## Software on the site
 

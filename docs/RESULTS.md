@@ -9,29 +9,37 @@ Measured on **30 December 2026** with [measure.ts](../apps/web/scripts/measure.t
 - **Computer:** laptop with an Intel Core Ultra 5 225H (14 logical cores), built-in Intel graphics and 16 GB of memory, Windows 11
 - **Browser:** Chrome 159.0.8154.113, without a visible window
 
-**On the Vercel preview.** The laptop was plugged in when checked right after the run.
+### Time per frame
+
+Plugged in, with the finished build served from the same laptop:
 
 | | Graphics card (WebGPU) | Processor (WebAssembly, 4 threads) |
 | --- | --- | --- |
-| Small class, 1 pass, time per frame | **126 ms** (117 to 135) | **178 ms** (149 to 541) |
-| Large class, 3 passes, time per frame | **452 ms** (389 to 657) | **591 ms** (462 to 762) |
-| Getting ready, with the internet download | 8.0 s | 1.9 s |
+| Small class, 1 look | **127 ms** (111 to 160) | **212 ms** (144 to 291) |
+| Large class, 3 looks | **359 ms** (333 to 445) | **604 ms** (467 to 819) |
+| Large room, 7 looks | **833 ms** (773 to 957) | **1371 ms** (1087 to 3696) |
+
+Each number is the median of 20 frames after 3 warm-up frames, with the fastest and slowest in brackets. It covers everything for one full HD frame: copying it, running the model and counting. Other programs were open, and the processor was about a quarter busy right after the run.
+
+The same laptop gave other numbers in two earlier runs that day, before Large room existed:
+
+| | Small class, WebGPU | Large class, WebGPU | Small class, WebAssembly | Large class, WebAssembly |
+| --- | --- | --- | --- | --- |
+| On battery | 227 ms | 648 ms | 351 ms | 1012 ms |
+| Plugged in, site on the Vercel preview | 126 ms | 452 ms | 178 ms | 591 ms |
+
+So speed on one computer can differ by almost two times. Battery power is the likely reason, but this was not tested on its own. In all of these runs, the median time stayed under the 2 seconds between two frames.
+
+### Download and start
+
+Measured on the Vercel preview, over the laptop's own internet connection, one time each:
+
+| | Graphics card (WebGPU) | Processor (WebAssembly) |
+| --- | --- | --- |
 | Download on a first visit, compressed | 19.7 MB | 16.7 MB |
+| Getting ready, with that download | 8.0 s | 1.9 s |
 
-**The same build served from the laptop itself, on battery power.**
-
-| | Graphics card (WebGPU) | Processor (WebAssembly, 4 threads) |
-| --- | --- | --- |
-| Small class, 1 pass, time per frame | **227 ms** (209 to 255) | **351 ms** (336 to 560) |
-| Large class, 3 passes, time per frame | **648 ms** (622 to 679) | **1012 ms** (987 to 1405) |
-| Getting ready, without an internet download | 8.9 s | 2.7 s |
-| Download on a first visit, compressed | 20.5 MB | 17.1 MB |
-
-- **Time per frame** is the median of 20 frames after 3 warm-up frames, with the fastest and slowest in brackets. It covers everything for one full HD frame: copying it, running the model and counting.
-- **The two runs differ a lot.** The model runs on the laptop both times, so the website is not the reason. Power is the likely one, but this was not tested on its own.
-- **Getting ready** is one measurement: loading the files, starting the model and the first run. It depends on the internet connection.
-- **Download** covers the model, ONNX Runtime and the worker.
-- The page reads one frame every 2 seconds, so both ways keep up on this computer.
+The download covers the model, ONNX Runtime and the worker.
 
 ## Class view: is it right?
 

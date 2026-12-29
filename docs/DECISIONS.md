@@ -73,7 +73,7 @@ The cost is that we did not train it and have no score for it. Stage 2B checks i
 
 The model always sees 640 by 640 pixels, so a head at the back of a wide picture becomes very small. We look at the whole frame, then at its left and right parts, which makes heads almost twice as wide in the model's view.
 A head cut by the inner edge of a part is dropped, and a head seen twice is counted once.
-The cost is about three times the work for each frame, so a small class uses one pass. See [RESULTS.md](RESULTS.md).
+The cost is about three times the work for each frame, so a small class uses one pass. See [RESULTS.md](RESULTS.md). Decision 19 adds a third size.
 
 ## 15. The class view runs in a Web Worker, on the graphics card if there is one (30 Dec 2026)
 
@@ -95,3 +95,9 @@ The counting happens inside the worker, which sends out only totals and head pos
 
 The tests run the real model on a real picture, because a drawing would not prove much. The picture is an official portrait of seven astronauts, free of copyright in the United States, and it is not part of the site.
 Playwright's small browser has no webcam support, so the webcam tests use its full Chromium with a fake camera.
+
+## 19. Seven passes for a large room (30 Dec 2026)
+
+Three passes still missed small heads. In our test clip, where each head is about 20 pixels wide in a full HD frame, they found none of the seven. Large room looks at the whole frame and then at six parts, in 3 columns and 2 rows, so small heads look up to 2.7 times wider to the model.
+Neighbouring parts overlap by about 15%. A box that touches an inner edge of a part is dropped, because the part next to it sees the whole head.
+The cost is about seven times the work of one pass, and more chances to take something else for a head. So Large class stays the default.

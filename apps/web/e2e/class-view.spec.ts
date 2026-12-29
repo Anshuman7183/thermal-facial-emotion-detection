@@ -1,7 +1,15 @@
 /** These tests run the real model, on a clip made from a NASA crew portrait. */
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { answerForApi, brightness, CREW, expectTotals, openClip, startCounting } from './helpers'
+import {
+  answerForApi,
+  brightness,
+  CREW,
+  expectTotals,
+  FAR_CREW_CLIP,
+  openClip,
+  startCounting,
+} from './helpers'
 
 const ALL_FRONT = { front: CREW, away: 0, unsure: 0 }
 
@@ -59,6 +67,19 @@ test('from the back wall, someone who faces the camera is turned away', async ({
   await page.getByRole('radio', { name: /Small class/ }).check({ force: true })
   await startCounting(page)
   await expectTotals(page, { front: 0, away: CREW, unsure: 0 })
+})
+
+test('Large room finds small heads that Large class misses', async ({ page }) => {
+  await openClip(page, FAR_CREW_CLIP)
+  await page.getByRole('radio', { name: /Large room/ }).check({ force: true })
+  await startCounting(page)
+  const heads = async () => Number(await page.getByTestId('heads').textContent())
+  // At least, because at this size the model can take the badges on a space suit for a head.
+  await expect.poll(heads, { timeout: 45_000 }).toBeGreaterThanOrEqual(CREW)
+  // The size can be changed while counting.
+  await page.getByText('Change the set-up').click()
+  await page.getByRole('radio', { name: /Large class/ }).check({ force: true })
+  await expect.poll(heads, { timeout: 30_000 }).toBeLessThan(CREW)
 })
 
 test('the counting area works with the keyboard', async ({ page }) => {

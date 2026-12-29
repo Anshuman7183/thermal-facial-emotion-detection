@@ -9,7 +9,7 @@ Last updated: 30 December 2026
 Done:
 
 - A. Small fixes: a slash at the end of `VITE_API_URL`, security headers, the same headers in `vite preview`, and an error for a missing model file.
-- B. Engine in `apps/web/src/engine`: a Web Worker, WebGPU then WebAssembly, one or three passes, the counting rules, and 8 camera places. Every threshold is in `settings.ts`.
+- B. Engine in `apps/web/src/engine`: a Web Worker, WebGPU then WebAssembly, one, three or seven passes, the counting rules, and 8 camera places. Every threshold is in `settings.ts`.
 - C. Class view page: video or webcam, set-up, counting area, blurred heads, totals now and minute by minute, and a message for each problem.
 - D. Tests: unit tests for every rule, and browser tests at two sizes with the real model on a NASA portrait. One of them records every request while a video runs, and fails if anything is sent.
 - E. Speed and download size, measured on Anshuman's laptop: [RESULTS.md](RESULTS.md).
@@ -23,7 +23,8 @@ Waiting:
 
 Known weak point:
 
-- Small heads. In a wide, dark NASA picture of a control room (41g-90111, not in the repo) about 20 people can be seen, and the large class setting counted 7. In closer pictures it found most people. Stage 2B should test this first. More passes, or a lower limit for a head, may help.
+- Small heads. In a wide, dark NASA picture of a control room (41g-90111, not in the repo) a little over 20 people can be seen. Large class counted 7, and Large room counted 22. This is one picture, not a score.
+- False heads. In the test clip with a very small crew, the model can take the badges on a space suit for a head. More looks give more chances for that. Stage 2B should test both.
 
 Not tested:
 

@@ -43,8 +43,9 @@ export function HowItWorks() {
           <li>Every 2 seconds, or slower on a slow computer, the page takes one frame.</li>
           <li>
             A model inside your browser finds the heads, and which way each one is turned: one of 8
-            directions. For a large class it looks three times, at the whole frame and then at the
-            left and right parts, because heads at the back are small.
+            directions. Heads far from the camera are small, so it can look more than once: three
+            times for a large class, at the whole frame and then at its left and right parts, and
+            seven times for a large room, at the whole frame and then at six parts.
           </li>
           <li>
             You say where the camera stands. A head turned to the board, or one step of 45 degrees
@@ -82,7 +83,7 @@ export function HowItWorks() {
         <p>
           <strong>Nobody has checked the counts yet.</strong> They have not been compared with a
           hand count, so this site gives no accuracy score. The model can miss small heads far from
-          the camera, so a total can be much too low.
+          the camera, and it can take something else for a head.
         </p>
         <p>
           <strong>Looking down is not recognised yet.</strong> A student who looks down at a

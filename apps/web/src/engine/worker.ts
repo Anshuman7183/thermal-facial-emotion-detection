@@ -113,9 +113,9 @@ function fillValues(frame: ImageBitmap, part: Part) {
   picture.drawImage(
     frame,
     part.left * frame.width,
-    0,
-    part.width * frame.width,
-    frame.height,
+    part.top * frame.height,
+    (part.right - part.left) * frame.width,
+    (part.bottom - part.top) * frame.height,
     0,
     0,
     MODEL_SIZE,

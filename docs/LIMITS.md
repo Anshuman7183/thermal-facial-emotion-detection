@@ -45,7 +45,7 @@ Read from the official pages on **29 December 2026**, and the class view part on
 | Browser | Needs WebAssembly. Uses WebGPU when the browser and computer have it | [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/) |
 | Processor | ONNX Runtime uses half of the processor's cores, and 4 at most | [Flags](https://onnxruntime.ai/docs/tutorials/web/env-flags-and-session-options.html) |
 | Speed | One frame every 2 seconds, or slower | [settings.ts](../apps/web/src/engine/settings.ts) |
-| Class size | Made for up to 50 students, but not tested with a real class yet. Small heads at the back can be missed | [PROGRESS.md](PROGRESS.md) |
+| Class size | Made for up to 50 students, but not tested with a real class yet. Small heads can be missed, and Large room finds more of them than Large class | [PROGRESS.md](PROGRESS.md) |
 | Vercel previews | They ask for a Vercel login. Hobby allows one shareable link for the whole account | [Shareable links](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/sharable-links) |
 
 ## Not confirmed on the pages read

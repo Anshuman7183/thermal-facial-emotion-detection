@@ -1,5 +1,12 @@
 /** Turns the raw numbers from the model into boxes on the picture. */
-import { BLUR_SCORE, CUT_MARGIN, PART_WIDTH, SAME_BOX_OVERLAP } from './settings'
+import {
+  BLUR_SCORE,
+  CUT_MARGIN,
+  LARGE_PART_WIDTH,
+  ROOM_PART_HEIGHT,
+  ROOM_PART_WIDTH,
+  SAME_BOX_OVERLAP,
+} from './settings'
 
 /** The model sees a square picture of this many pixels. */
 export const MODEL_SIZE = 640
@@ -25,26 +32,33 @@ export interface Box extends Area {
   score: number
 }
 
-/** A part of the picture that the model looks at in one pass. */
-export interface Part {
-  left: number
-  width: number
-  /** The inner edge, where a head may be cut in half. */
-  cut?: 'left' | 'right'
+/** The part of the picture that the model looks at in one pass. */
+export type Part = Area
+
+export type ClassSize = 'small' | 'large' | 'room'
+
+const WHOLE: Part = { left: 0, top: 0, right: 1, bottom: 1 }
+
+/** Parts of the same size that cover the picture, from edge to edge. */
+function grid(columns: number, rows: number, width: number, height: number): Part[] {
+  /** Where part number `i` of `count` starts and ends. The first and last touch the real edges. */
+  const place = (i: number, count: number, length: number): [number, number] => {
+    if (i === count - 1) return [1 - length, 1]
+    const start = (i * (1 - length)) / (count - 1)
+    return [start, start + length]
+  }
+  return Array.from({ length: columns * rows }, (_, i) => {
+    const [left, right] = place(i % columns, columns, width)
+    const [top, bottom] = place(Math.floor(i / columns), rows, height)
+    return { left, top, right, bottom }
+  })
 }
 
-export type ClassSize = 'small' | 'large'
-
-const WHOLE: Part = { left: 0, width: 1 }
-
-/** Small class: one pass. Large class: the whole picture, then a closer look at each side. */
+/** How often the model looks at one frame: once, three times or seven times. */
 export const PARTS: Record<ClassSize, Part[]> = {
   small: [WHOLE],
-  large: [
-    WHOLE,
-    { left: 0, width: PART_WIDTH, cut: 'right' },
-    { left: 1 - PART_WIDTH, width: PART_WIDTH, cut: 'left' },
-  ],
+  large: [WHOLE, ...grid(2, 1, LARGE_PART_WIDTH, 1)],
+  room: [WHOLE, ...grid(3, 2, ROOM_PART_WIDTH, ROOM_PART_HEIGHT)],
 }
 
 /**
@@ -61,18 +75,27 @@ export function keepHeadsAndFaces(output: Float32Array): Float32Array[] {
   return rows
 }
 
-/** Moves the rows of one pass onto the whole picture. Heads cut in half at the inner edge go. */
+/**
+ * Moves the rows of one pass onto the whole picture.
+ * A box that touches an inner edge of the part may be half a head, so it goes. Another pass sees
+ * the whole head. At a real edge of the picture there is no other pass, so the box stays.
+ */
 export function toBoxes(rows: Float32Array[], part: Part): Box[] {
   const boxes: Box[] = []
+  const [first, last] = [CUT_MARGIN, MODEL_SIZE - CUT_MARGIN]
+  const width = part.right - part.left
+  const height = part.bottom - part.top
   for (const [x1 = 0, y1 = 0, x2 = 0, y2 = 0, score = 0, kind = 0] of rows) {
     if (score < BLUR_SCORE) continue
-    if (part.cut === 'right' && x2 >= MODEL_SIZE - CUT_MARGIN) continue
-    if (part.cut === 'left' && x1 <= CUT_MARGIN) continue
+    if (part.left > 0 && x1 <= first) continue
+    if (part.top > 0 && y1 <= first) continue
+    if (part.right < 1 && x2 >= last) continue
+    if (part.bottom < 1 && y2 >= last) continue
     boxes.push({
-      left: part.left + (x1 / MODEL_SIZE) * part.width,
-      right: part.left + (x2 / MODEL_SIZE) * part.width,
-      top: y1 / MODEL_SIZE,
-      bottom: y2 / MODEL_SIZE,
+      left: part.left + (x1 / MODEL_SIZE) * width,
+      right: part.left + (x2 / MODEL_SIZE) * width,
+      top: part.top + (y1 / MODEL_SIZE) * height,
+      bottom: part.top + (y2 / MODEL_SIZE) * height,
       score,
       kind,
     })

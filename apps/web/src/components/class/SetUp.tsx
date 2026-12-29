@@ -3,8 +3,9 @@ import type { ClassSession, State } from '../../engine/session'
 import { RoomPlan } from './RoomPlan'
 
 const SIZES: [ClassSize, string, string][] = [
-  ['small', 'Small class', 'One look at each frame. Faster.'],
+  ['small', 'Small class', 'One look at each frame. The fastest.'],
   ['large', 'Large class', 'Three looks. Finds more of the small heads at the back.'],
+  ['room', 'Large room', 'Seven looks. Slower, for students who are far from the camera.'],
 ]
 
 const FIRST_AREA: Area = { left: 0.1, top: 0.1, right: 0.9, bottom: 0.9 }
@@ -39,11 +40,11 @@ export function SetUp({ session, state }: { session: ClassSession; state: State 
 
       <fieldset>
         <legend className="mb-2 font-bold">How big is the class?</legend>
-        <div className="grid max-w-md grid-cols-2 border-2 border-ink">
+        <div className="max-w-md border-2 border-ink">
           {SIZES.map(([size, name, text]) => (
             <label
               key={size}
-              className="cursor-pointer px-3 py-2 leading-snug has-checked:bg-ink has-checked:text-ground has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-ink"
+              className="block cursor-pointer px-3 py-2 leading-snug has-checked:bg-ink has-checked:text-ground has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-ink"
             >
               <input
                 type="radio"
