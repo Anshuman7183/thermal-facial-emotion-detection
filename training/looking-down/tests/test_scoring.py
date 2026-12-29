@@ -1,7 +1,15 @@
 import numpy as np
 import pytest
 
-from lib.scoring import auc, down_scores, matching_threshold, passes_rule, range_over_videos
+from lib.scoring import (
+    agreement,
+    auc,
+    down_scores,
+    heads_found,
+    matching_threshold,
+    passes_rule,
+    range_over_videos,
+)
 
 
 def test_down_scores():
@@ -48,3 +56,14 @@ def test_range_is_drawn_from_whole_videos():
 def test_the_rule(correct, found, right, passed):
     scores = {"correct": correct, "found": found, "right": right, "always_guess": 0.7}
     assert passes_rule(scores) is passed
+
+
+def test_agreement_with_oneself():
+    result = agreement(["d", "f", "a", "c"], ["d", "a", "a", "d"])
+    assert result == {"heads": 4, "same": 0.5, "same_down": 0.75}
+
+
+def test_heads_found_missed_and_false():
+    # Six boxes in all, number 5 is not a head, and one head has no box.
+    result = heads_found(partner=[0, 1, 2, 2, 5], wrong={5}, boxes=6, missed=1)
+    assert result == {"heads": 6, "found": 3, "missed": 3, "false": 2}

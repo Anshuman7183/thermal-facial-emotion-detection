@@ -9,13 +9,13 @@ from PIL import Image
 from lib.cutout import cut_out
 from lib.heads import LEFT, RIGHT, counted_heads
 from lib.marks import NO_MARK, marks_for_heads, read_marks
-from lib.settings import CUTS, HEADS, PICTURES, SMALLEST_HEAD
+from lib.settings import CUT_SIZE, CUTS, HEADS, PICTURES, SMALLEST_HEAD
 from lib.split import VALIDATION, side_of, video_of
 
 FOR_VALIDATION = 67  # From each of the 6 videos, so 402.
 FOR_MARKING = 16  # By chance from each training video.
 FOR_MARKING_NO_VIDEO = 200  # By chance from the pictures without a video number.
-UNMARKED = 10  # From each training picture: heads that the dataset has no mark for.
+UNMARKED = 6  # From each training picture: heads that the dataset has no mark for.
 
 
 def heads_of(job):
@@ -88,8 +88,15 @@ def main():
             for name in pictures:
                 t = table[table["picture"] == name]
                 work.append((name, np.column_stack([t["left"], t["top"], t["right"], t["bottom"]])))
-            squares = [square for part in pool.imap(cut, work, chunksize=8) for square in part]
-            np.save(CUTS / f"{side}.npy", np.stack(squares))
+            # Written piece by piece, because all of them together need a lot of memory.
+            shape = (len(table), CUT_SIZE, CUT_SIZE, 3)
+            squares = np.lib.format.open_memmap(CUTS / f"{side}.npy", "w+", np.uint8, shape)
+            done = 0
+            for part in pool.imap(cut, work, chunksize=8):
+                squares[done : done + len(part)] = part
+                done += len(part)
+            assert done == len(table)
+            squares.flush()
             np.save(CUTS / f"{side}-table.npy", table)
         assert set(np.unique(np.load(CUTS / "validation-table.npy")["video"])) == VALIDATION
 
