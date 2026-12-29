@@ -9,7 +9,9 @@ from .settings import CUTS, MARKS
 
 LETTERS = {"d": DOWN, "n": NOT_DOWN, "x": NO_MARK}
 CLEARLY_NOT_DOWN = 0.15  # An unmarked head counts as "not down" only below this score.
-CLEARLY_DOWN = 0.85  # A head that the dataset calls "turned" is left out above this score.
+MAYBE_DOWN = (
+    0.5  # A head that the dataset calls "turned" can be down too. Above this score it is left out.
+)
 
 # How much of the training each group gets. A group's heads share it equally.
 SHARES = {"by hand": 0.4, "bow": 0.25, "turned": 0.15, "unmarked": 0.2}
@@ -40,7 +42,7 @@ def put_together(dataset, by_hand, seen, score=None):
     group[dataset == NOT_DOWN] = "turned"
     if score is not None:
         group[(dataset == NO_MARK) & (score < CLEARLY_NOT_DOWN)] = "unmarked"
-        group[(dataset == NOT_DOWN) & (score > CLEARLY_DOWN)] = "not used"
+        group[(dataset == NOT_DOWN) & (score > MAYBE_DOWN)] = "not used"
     group[seen] = np.where(by_hand[seen] == NO_MARK, "not used", "by hand")
 
     is_down = np.where(seen, by_hand, dataset) == DOWN

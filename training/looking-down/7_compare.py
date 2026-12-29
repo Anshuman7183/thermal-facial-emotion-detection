@@ -1,6 +1,7 @@
 """Step 7. Trains one way of answering, and scores it on the validation videos.
 
     uv run python 7_compare.py guess | frozen | small | other     [--seed 0] [--rounds 10]
+    uv run python 7_compare.py table                              (writes RUNS.md)
 
 MLflow keeps the settings and scores of every run on this computer, with no pictures.
 See them with: uv run mlflow ui --backend-store-uri sqlite:///<data folder>/runs/mlflow.db
@@ -9,6 +10,7 @@ See them with: uv run mlflow ui --backend-store-uri sqlite:///<data folder>/runs
 import argparse
 import os
 import time
+from pathlib import Path
 
 import numpy as np
 
@@ -65,12 +67,50 @@ def fine_tuned(data, squares, options):
     return answer(model, squares), model
 
 
+def write_table(mlflow):
+    """All runs in one table, for the repo. It holds settings and scores, and no pictures."""
+    names = {
+        "guess": "Always the most common answer",
+        "frozen": "Simple classifier on frozen MobileNetV3-small features",
+        "small": "Fine-tuned MobileNetV3-small",
+        "other": "Fine-tuned MobileNetV4-conv-small",
+    }
+    runs = mlflow.search_runs(experiment_names=["looking-down"], order_by=["start_time"])
+    lines = [
+        "# Runs on the validation videos",
+        "",
+        "Written by `7_compare.py table` from MLflow. The marks were made by Claude, an AI. These "
+        "scores were used to choose the model, so they are not the test. The test is in "
+        "[docs/RESULTS.md](../../docs/RESULTS.md).",
+        "",
+        "| Date | Model | Seed | Rounds | AUC | Right | 95% range | Found | Correct | Seconds |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for _, run in runs.iterrows():
+        m = {key: run[f"metrics.{key}"] for key in ("auc", "right", "right_low", "right_high")}
+        found, correct = run["metrics.found"], run["metrics.correct"]
+        cells = [
+            f"{run['start_time']:%d %b %Y %H:%M}",
+            names[run["params.way"]],
+            run["params.seed"],
+            run["params.rounds"] if run["params.way"] in ("small", "other") else "-",
+            f"{m['auc']:.3f}",
+            f"{100 * m['right']:.1f}%",
+            f"{100 * m['right_low']:.0f} to {100 * m['right_high']:.0f}%",
+            f"{100 * found:.0f}%",
+            "-" if np.isnan(correct) else f"{100 * correct:.0f}%",
+            f"{run['metrics.seconds']:.0f}",
+        ]
+        lines.append("| " + " | ".join(cells) + " |")
+    Path(__file__).with_name("RUNS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 WAYS = {"guess": guess, "frozen": frozen, "small": fine_tuned, "other": fine_tuned}
 
 
 def main():
     ask = argparse.ArgumentParser()
-    ask.add_argument("way", choices=WAYS)
+    ask.add_argument("way", choices=[*WAYS, "table"])
     ask.add_argument("--seed", type=int, default=0)
     ask.add_argument("--rounds", type=int, default=10)
     ask.add_argument("--threads", type=int, default=6)
@@ -78,6 +118,11 @@ def main():
 
     import mlflow
     import torch
+
+    RUNS.mkdir(parents=True, exist_ok=True)
+    mlflow.set_tracking_uri(f"sqlite:///{(RUNS / 'mlflow.db').as_posix()}")
+    if options.way == "table":
+        return write_table(mlflow)
 
     torch.set_num_threads(options.threads)
     data = training("checked.npy")
@@ -102,8 +147,6 @@ def main():
         "seconds": seconds,
     }
 
-    RUNS.mkdir(parents=True, exist_ok=True)
-    mlflow.set_tracking_uri(f"sqlite:///{(RUNS / 'mlflow.db').as_posix()}")
     mlflow.set_experiment("looking-down")
     groups, counts = np.unique(data[3], return_counts=True)
     with mlflow.start_run(run_name=f"{options.way}-{options.seed}"):
