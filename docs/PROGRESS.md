@@ -21,9 +21,13 @@ Waiting:
 - F. A sample clip. Anshuman chooses one, then a "Try the sample clip" button is added.
 - The browser tests on the Vercel preview. The preview asks for a Vercel login, so automatic tests need a bypass key from the project's settings. To run them, set `SITE_URL` and `VERCEL_AUTOMATION_BYPASS_SECRET`, then `pnpm e2e`.
 
+Known weak point:
+
+- Small heads. In a wide, dark NASA picture of a control room (41g-90111, not in the repo) about 20 people can be seen, and the large class setting counted 7. In closer pictures it found most people. Stage 2B should test this first. More passes, or a lower limit for a head, may help.
+
 Not tested:
 
-- A real class. The largest group so far is 7 people, and no count has been compared with a hand count.
+- A real class. The browser tests use 7 people, and no count has been properly compared with a hand count.
 - A real webcam, Firefox, Safari and a real phone. The webcam tests use a fake camera.
 - A real "not enough memory" error. Only the message for it is tested.
 - WebGPU in CI, because GitHub's computers have no graphics card. It was checked by hand on Anshuman's laptop, and gave the same counts as WebAssembly.

@@ -35,6 +35,7 @@ The model runs in a Web Worker with ONNX Runtime, on the graphics card (WebGPU) 
 ## Known limits
 
 - **The counts have not been checked against a hand count yet**, so there is no accuracy score.
+- The model can miss heads that are small, hidden or in the dark, so a total can be much too low.
 - A student who looks down at a notebook can be counted as turned away or can't tell.
 - Facing the front does not prove that a student understands, and turned away does not prove that they don't.
 

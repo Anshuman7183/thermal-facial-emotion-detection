@@ -321,8 +321,9 @@ function ReadWithCare() {
           notebook can be counted as turned away or can’t tell, even while taking notes.
         </p>
         <p>
-          <strong>Only heads that the model finds are blurred and counted.</strong> It can miss a
-          head that is very small, hidden or in the dark.
+          <strong>The total can be much too low.</strong> The model can miss heads that are small,
+          hidden or in the dark, such as the back rows of a wide picture. A head that it misses is
+          not counted, and it may not be blurred either.
         </p>
       </div>
     </section>
