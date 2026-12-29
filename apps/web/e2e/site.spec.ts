@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { answerForApi, API_STATUS } from './helpers'
 
 const PAGES = [
   ['/', 'How far away can a camera still see a face?', 'Home'],
@@ -13,12 +14,7 @@ const slider = (page: Page) => page.getByRole('slider', { name: /Distance from t
 const pixels = (page: Page) => page.getByTestId('pixels')
 
 test.beforeEach(async ({ page }) => {
-  await page.route('http://api.test/ready', (route) =>
-    route.fulfill({
-      json: { status: 'ready', database: 'ok' },
-      headers: { 'access-control-allow-origin': '*' },
-    }),
-  )
+  await answerForApi(page)
 })
 
 for (const [path, heading, name] of PAGES) {
@@ -156,7 +152,7 @@ test('the face stays still for visitors who asked for less movement', async ({ p
 })
 
 test('the site works while the API is asleep', async ({ page }) => {
-  await page.route('http://api.test/ready', (route) => route.abort())
+  await page.route(API_STATUS, (route) => route.abort())
   await page.goto('/')
   await expect(page.getByRole('status')).toHaveText(
     'API and database waking up, this can take a minute',

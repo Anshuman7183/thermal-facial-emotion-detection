@@ -1,10 +1,39 @@
 # Progress
 
-Last updated: 29 December 2026
+Last updated: 30 December 2026
 
-**Now: Stage 1 is done.** Stage 2 starts only when Anshuman says so.
+**Now: Stage 2 is built on the branch `stage-2-class-view`** ([pull request 1](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/1)). It waits for Anshuman to try the Vercel preview and say "merge".
 
-## Done
+## Stage 2: class view
+
+Done:
+
+- A. Small fixes: a slash at the end of `VITE_API_URL`, security headers, the same headers in `vite preview`, and an error for a missing model file.
+- B. Engine in `apps/web/src/engine`: a Web Worker, WebGPU then WebAssembly, one, three or seven passes, the counting rules, and 8 camera places. Every threshold is in `settings.ts`.
+- C. Class view page: video or webcam, set-up, counting area, blurred heads, totals now and minute by minute, and a message for each problem.
+- D. Tests: unit tests for every rule, and browser tests at two sizes with the real model on a NASA portrait. One of them records every request while a video runs, and fails if anything is sent.
+- E. Speed and download size, measured on Anshuman's laptop: [RESULTS.md](RESULTS.md).
+- F. Two sample clips from Pexels, chosen by Anshuman: a full lecture hall and a small class. In a few frames checked by eye, about 45 people can be seen in the hall and the page counted 38 to 43, with no false head. In the small class it always found the 5 students, plus the lecturer when in view, and for a moment a bag and a hand.
+- G. Documents and the credits on the How it works page.
+- Head directions checked by eye on NASA pictures of Mission Control (not in the repo): 14, left-side, has the nose pointing to the right edge of the picture, and 10, right-side, to the left edge.
+
+Waiting:
+
+- The other browser tests on the Vercel preview. The four in `privacy.spec.ts` passed there on 30 December 2026 at desktop size: counting a video with the real model, no uploads, the security headers, and an error for a missing model file. The preview asks for a Vercel login, so automatic tests need a bypass key from the project's settings. The key used that day was removed right after. To run them, set `SITE_URL` and `VERCEL_AUTOMATION_BYPASS_SECRET`, then `pnpm e2e`.
+
+Known weak point:
+
+- Small heads. In a wide, dark NASA picture of a control room (41g-90111, not in the repo) a little over 20 people can be seen. Large class counted 7, and Large room counted 22. This is one picture, not a score.
+- False heads. In the test clip with a very small crew, the model can take the badges on a space suit for a head. More looks give more chances for that. Stage 2B should test both.
+
+Not tested:
+
+- A real class. The browser tests use 7 people, and no count has been properly compared with a hand count.
+- A real webcam, Firefox, Safari and a real phone. The webcam tests use a fake camera.
+- A real "not enough memory" error. Only the message for it is tested.
+- WebGPU in CI, because GitHub's computers have no graphics card. It was checked by hand on Anshuman's laptop, and gave the same counts as WebAssembly.
+
+## Stage 1: done
 
 - A. Tools: Git, Node 24, pnpm, Python 3.12, uv and gitleaks all run on the PC.
 - B. Project structure, rules, plan, decisions and free limits.
@@ -20,7 +49,7 @@ Last updated: 29 December 2026
 
 ## Next
 
-- Stage 2, on its own branch with a draft pull request. See [PLAN.md](PLAN.md).
+- After the merge: Stage 2B, only when Anshuman says so. See [PLAN.md](PLAN.md).
 
 ## Blocked
 
