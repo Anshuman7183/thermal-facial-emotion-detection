@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Marking heads</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 14px 20px; background: #15131f; color: #f1eefb; font: 17px/1.4 system-ui, sans-serif; }
+      header { display: flex; gap: 24px; align-items: baseline; margin-bottom: 10px; }
+      h1 { font-size: 20px; margin: 0; }
+      #count { font-variant-numeric: tabular-nums; }
+      #saved { color: #9fe3b0; }
+      #saved.bad { color: #ffb0a0; font-weight: 700; }
+      main { display: flex; gap: 20px; align-items: flex-start; }
+      #close { width: 440px; height: 440px; border: 2px solid #ffd84a; background: #000; }
+      #left { width: 440px; flex: none; }
+      #place { position: relative; flex: 1; min-width: 0; }
+      canvas { display: block; width: 100%; background: #000; }
+      #board { background: #2b2740; padding: 8px 12px; margin: 0 0 10px; }
+      #board b { font-size: 24px; vertical-align: -3px; margin-right: 6px; }
+      .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; width: 440px; }
+      button { font: inherit; text-align: left; padding: 9px 12px; background: #2b2740; color: inherit; border: 2px solid #4b4570; cursor: pointer; }
+      button:hover, button:focus-visible { border-color: #ffd84a; }
+      button.now { background: #5a4d9c; border-color: #ffd84a; }
+      kbd { display: inline-block; min-width: 26px; text-align: center; background: #f1eefb; color: #15131f; font-weight: 700; margin-right: 8px; }
+      #lens { position: absolute; display: none; width: 260px; height: 260px; border: 2px solid #fff; pointer-events: none; }
+      p { margin: 8px 0; }
+      #roomHelp { display: flex; gap: 20px; align-items: center; margin-bottom: 10px; }
+      #roomHelp p { margin: 0; }
+      #roomHelp button { flex: none; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1 id="title">Loading</h1>
+      <span id="count"></span>
+      <span id="saved" role="status"></span>
+    </header>
+    <p id="board"></p>
+    <div id="roomHelp" hidden>
+      <p>
+        Click a yellow box that is <strong>not a head</strong>, or the second box on one head. It turns red.
+        Then click every head that has <strong>no box</strong>. It gets a blue dot. Click again to undo.
+        Count every head you can really see, also if part of it is hidden.
+      </p>
+      <button id="next"><kbd>Enter</kbd>This picture is finished</button>
+    </div>
+    <main>
+      <div id="left">
+        <canvas id="close" width="520" height="520"></canvas>
+        <div class="keys" id="keys">
+          <button data-key="f"><kbd>F</kbd>Facing the front</button>
+          <button data-key="d"><kbd>D</kbd>Looking down</button>
+          <button data-key="a"><kbd>A</kbd>Turned away</button>
+          <button data-key="c"><kbd>C</kbd>Can’t tell</button>
+        </div>
+        <p>Looking down wins over the others. Facing the front goes up to about 45 degrees to one side. Not a head? Press C. <kbd>⌫</kbd>Backspace goes back.</p>
+      </div>
+      <div id="place">
+        <canvas id="picture"></canvas>
+        <canvas id="lens" width="260" height="260"></canvas>
+      </div>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const BOARD = {
+        0: ['↓', 'The board is behind the camera. Facing the front means: towards you.'],
+        1: ['↙', 'The board is behind the camera, to the left. Facing the front means: towards you and to the left.'],
+        3: ['↖', 'The board is on the left, further away than the students. Facing the front means: away from you and to the left.'],
+        4: ['↑', 'The board is at the far side. Facing the front means: you see the back of the head.'],
+        7: ['↘', 'The board is behind the camera, to the right. Facing the front means: towards you and to the right.'],
+      }
+      const pen = $('picture').getContext('2d')
+      const closePen = $('close').getContext('2d')
+      const lens = $('lens').getContext('2d')
+      let todo, marks, at, image = null
+
+      const total = () => todo.heads.length + todo.rooms.length
+      const inRooms = () => at >= todo.heads.length
+      const room = () => at - todo.heads.length
+
+      // One save at a time, always with all marks, so a slow save can never replace a newer one.
+      let saving = false
+      let changed = false
+      async function save() {
+        changed = true
+        if (saving) return
+        saving = true
+        while (changed) {
+          changed = false
+          try {
+            const answer = await fetch('/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(marks) })
+            if (!answer.ok) throw new Error()
+            $('saved').className = ''
+            $('saved').textContent = 'Saved'
+          } catch {
+            changed = true
+            $('saved').className = 'bad'
+            $('saved').textContent = 'NOT saved yet, trying again. If this stays, tell Claude that the marking server has stopped.'
+            await new Promise((resolve) => setTimeout(resolve, 1000))
+          }
+        }
+        saving = false
+      }
+      addEventListener('beforeunload', (event) => { if (saving) event.preventDefault() })
+
+      // Pictures of the next heads are loaded early, so there is no waiting.
+      const pictures = new Map()
+      function load(src, tries = 5) {
+        if (!pictures.has(src)) {
+          pictures.set(src, new Promise((resolve, reject) => {
+            const next = new Image()
+            next.onload = () => resolve(next)
+            next.onerror = () => tries ? setTimeout(() => { pictures.delete(src); load(src, tries - 1).then(resolve, reject) }, 400) : reject(new Error(src))
+            next.src = src
+          }))
+          if (pictures.size > 24) pictures.delete(pictures.keys().next().value)
+        }
+        return pictures.get(src)
+      }
+      const itemAt = (i) => todo.heads[i] ?? todo.rooms[i - todo.heads.length]
+      async function loadAhead(from) {
+        for (let i = from; i < Math.min(from + 4, total()); i++) {
+          await load(`/picture/${itemAt(i).picture}`)
+          if (i < todo.heads.length) await load(`/head/${i}`)
+        }
+      }
+
+      async function show() {
+        const here = at
+        const done = at >= total()
+        for (const part of ['board', 'left', 'place', 'roomHelp']) $(part).hidden = done
+        if (done) {
+          $('title').textContent = 'All done. Thank you!'
+          $('count').textContent = 'Everything is saved. You can close this page and tell Claude "done".'
+          return
+        }
+        const item = itemAt(at)
+        $('left').hidden = inRooms()
+        $('roomHelp').hidden = !inRooms()
+        $('title').textContent = inRooms() ? 'Part 2: find wrong and missed heads' : 'Part 1: where does this head point?'
+        $('count').textContent = inRooms() ? `Picture ${room() + 1} of ${todo.rooms.length}` : `Head ${at + 1} of ${todo.heads.length}`
+        $('board').hidden = inRooms()
+        const [arrow, text] = BOARD[item.board]
+        $('board').innerHTML = `<b>${arrow}</b>${text}`
+        for (const button of $('keys').children) button.classList.toggle('now', marks.heads[at] === button.dataset.key)
+        image = null
+        pen.clearRect(0, 0, $('picture').width, $('picture').height)
+        closePen.clearRect(0, 0, 520, 520)
+        const [loaded, closeUp] = await Promise.all([load(`/picture/${item.picture}`), inRooms() ? null : load(`/head/${at}`)])
+        if (here !== at) return
+        image = loaded
+        if (closeUp) closePen.drawImage(closeUp, 0, 0)
+        draw()
+        loadAhead(at + 1).catch(() => undefined)
+      }
+
+      function outline(box, colour, thick) {
+        const { width, height } = $('picture')
+        const [x, y, w, h] = [box[0] * width, box[1] * height, (box[2] - box[0]) * width, (box[3] - box[1]) * height]
+        pen.lineWidth = thick * 2
+        pen.strokeStyle = '#000'
+        pen.strokeRect(x, y, w, h)
+        pen.lineWidth = thick
+        pen.strokeStyle = colour
+        pen.strokeRect(x, y, w, h)
+      }
+
+      function draw() {
+        if (!image) return
+        const canvas = $('picture')
+        canvas.width = 1600
+        canvas.height = Math.round((1600 * image.height) / image.width)
+        // The whole picture must fit on the screen, without scrolling.
+        const space = innerHeight - $('place').getBoundingClientRect().top - 16
+        canvas.style.maxWidth = `${(space * image.width) / image.height}px`
+        pen.drawImage(image, 0, 0, canvas.width, canvas.height)
+        if (!inRooms()) {
+          outline(todo.heads[at].head, '#ffd84a', 4)
+          return
+        }
+        const { wrong, missed } = marks.rooms[room()]
+        todo.rooms[room()].boxes.forEach((box, i) => outline(box, wrong.includes(i) ? '#ff3b30' : '#ffd84a', 2.5))
+        for (const [x, y] of missed) {
+          pen.beginPath()
+          pen.arc(x * canvas.width, y * canvas.height, 8, 0, 7)
+          pen.fillStyle = '#25b4ff'
+          pen.fill()
+          pen.lineWidth = 3
+          pen.strokeStyle = '#000'
+          pen.stroke()
+        }
+      }
+
+      function go(to) {
+        at = Math.max(0, to)
+        if (inRooms() && at < total()) marks.rooms[room()] ??= { wrong: [], missed: [], finished: false }
+        show()
+      }
+
+      function mark(key) {
+        // No mark before the head is on the screen.
+        if (inRooms() || !image) return
+        marks.heads[at] = key
+        save()
+        go(at + 1)
+      }
+
+      function finishRoom() {
+        if (!inRooms() || at >= total()) return
+        marks.rooms[room()].finished = true
+        save()
+        go(at + 1)
+      }
+
+      document.addEventListener('keydown', (event) => {
+        if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+        const key = event.key.toLowerCase()
+        if ('fdac'.includes(key) && key.length === 1) mark(key)
+        else if (key === 'enter') finishRoom()
+        else if (key === 'backspace' && at > 0) go(at - 1)
+        else return
+        event.preventDefault()
+      })
+      $('keys').addEventListener('click', (event) => {
+        const button = event.target.closest('button')
+        if (!button) return
+        button.blur()
+        mark(button.dataset.key)
+      })
+      $('next').addEventListener('click', () => { $('next').blur(); finishRoom() })
+
+      const where = (event) => {
+        const area = $('picture').getBoundingClientRect()
+        return [(event.clientX - area.left) / area.width, (event.clientY - area.top) / area.height]
+      }
+      $('picture').addEventListener('click', (event) => {
+        if (!inRooms() || !image) return
+        const [x, y] = where(event)
+        const { wrong, missed } = marks.rooms[room()]
+        const near = missed.findIndex(([a, b]) => Math.hypot((a - x) * 1600, (b - y) * $('picture').height) < 12)
+        if (near >= 0) missed.splice(near, 1)
+        else {
+          // The smallest box under the mouse, because boxes can lie on top of each other.
+          const size = (b) => (b[2] - b[0]) * (b[3] - b[1])
+          const [hit] = todo.rooms[room()].boxes
+            .map((box, i) => ({ box, i }))
+            .filter(({ box }) => x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3])
+            .sort((a, b) => size(a.box) - size(b.box))
+          if (!hit) missed.push([x, y])
+          else if (wrong.includes(hit.i)) wrong.splice(wrong.indexOf(hit.i), 1)
+          else wrong.push(hit.i)
+        }
+        save()
+        draw()
+        zoom(event)
+      })
+
+      // A magnifying glass next to the mouse, for the small heads at the back.
+      function zoom(event) {
+        const on = inRooms() && image
+        $('lens').style.display = on ? 'block' : 'none'
+        if (!on) return
+        const [x, y] = where(event)
+        const [px, py] = [x * $('picture').width, y * $('picture').height]
+        lens.fillRect(0, 0, 260, 260)
+        lens.drawImage($('picture'), px - 43, py - 43, 86, 86, 0, 0, 260, 260)
+        const area = $('picture').getBoundingClientRect()
+        const [mx, my] = [event.clientX - area.left, event.clientY - area.top]
+        $('lens').style.left = `${mx + 290 > area.width ? mx - 285 : mx + 25}px`
+        $('lens').style.top = `${Math.max(0, Math.min(my - 130, area.height - 262))}px`
+      }
+      $('picture').addEventListener('mousemove', zoom)
+      $('picture').addEventListener('mouseleave', () => { $('lens').style.display = 'none' })
+
+      fetch('/todo').then((answer) => answer.json()).then(([plan, saved]) => {
+        todo = plan
+        marks = saved
+        const firstHead = todo.heads.findIndex((_, i) => !marks.heads[i])
+        const firstRoom = todo.rooms.findIndex((_, i) => !marks.rooms[i]?.finished)
+        go(firstHead >= 0 ? firstHead : firstRoom >= 0 ? todo.heads.length + firstRoom : total())
+      })
+    </script>
+  </body>
+</html>
