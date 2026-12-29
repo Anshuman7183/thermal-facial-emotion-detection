@@ -11,4 +11,4 @@ class Settings(BaseSettings):
     database_url: SecretStr | None = None
     # The live website, for example https://example.vercel.app
     web_origin: str | None = None
-    port: int = 8000
+    port: int = 8010

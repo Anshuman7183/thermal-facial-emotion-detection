@@ -38,7 +38,7 @@ A face does not prove what someone feels. EU law also bans AI that infers emotio
 
 ## Run it on your computer
 
-You need Git, Node.js 24 or newer, pnpm, and uv. These commands are for PowerShell.
+You need Git, Node.js 24 or newer, pnpm, and uv. These commands are for PowerShell. Start each block in the main folder of the repo.
 
 **Website**
 
@@ -59,7 +59,7 @@ uv sync
 uv run python -m app.start
 ```
 
-Then open http://localhost:8000/health. The API starts without a database. To use one, put its address in `.env` as `DATABASE_URL`.
+Then open http://localhost:8010/health. The API starts without a database. To use one, put its address in `.env` as `DATABASE_URL`.
 
 **Checks**
 
