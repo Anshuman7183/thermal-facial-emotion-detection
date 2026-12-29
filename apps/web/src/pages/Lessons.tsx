@@ -11,7 +11,7 @@ export function Lessons() {
         title="What it will save"
         points={[
           'The lesson’s title, start time and length, and if it came from a sample, a video or a webcam.',
-          'For each minute: how many faces were found, and how many were facing the front, looking down, turned away or unclear.',
+          'For each minute: how many heads were found, and how many were facing the front, turned away or unclear.',
         ]}
       />
       <Points

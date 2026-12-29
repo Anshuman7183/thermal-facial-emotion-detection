@@ -10,6 +10,7 @@ coverage/
 *.tsbuildinfo
 playwright-report/
 test-results/
+test-results-camera/
 blob-report/
 
 # Python

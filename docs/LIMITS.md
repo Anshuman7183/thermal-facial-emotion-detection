@@ -1,6 +1,6 @@
 # Free limits
 
-Read from the official pages on **29 December 2026**. Limits change, so read them again before relying on one.
+Read from the official pages on **29 December 2026**, and the class view part on 30 December 2026. Limits change, so read them again before relying on one.
 
 ## Render (API)
 
@@ -36,6 +36,17 @@ Read from the official pages on **29 December 2026**. Limits change, so read the
 | Deployments | 100 a day, one at a time | [Limits](https://vercel.com/docs/limits) |
 | Build time | 45 minutes for each deployment | [Limits](https://vercel.com/docs/limits) |
 | Over the limit | Wait until 30 days have passed | [Hobby](https://vercel.com/docs/plans/hobby) |
+
+## Class view
+
+| Limit | Value | Source |
+| --- | --- | --- |
+| Download | About 20 MB on the first visit, so 100 GB of Vercel data is about 5,000 first visits a month | [RESULTS.md](RESULTS.md) |
+| Browser | Needs WebAssembly. Uses WebGPU when the browser and computer have it | [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/) |
+| Processor | ONNX Runtime uses half of the processor's cores, and 4 at most | [Flags](https://onnxruntime.ai/docs/tutorials/web/env-flags-and-session-options.html) |
+| Speed | One frame every 2 seconds, or slower | [settings.ts](../apps/web/src/engine/settings.ts) |
+| Class size | Made for up to 50 students, but not tested with a real class yet. Small heads can be missed, and Large room finds more of them than Large class | [PROGRESS.md](PROGRESS.md) |
+| Vercel previews | They ask for a Vercel login. Hobby allows one shareable link for the whole account | [Shareable links](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/sharable-links) |
 
 ## Not confirmed on the pages read
 

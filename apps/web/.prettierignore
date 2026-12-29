@@ -1,4 +1,6 @@
 dist
 pnpm-lock.yaml
 playwright-report
+public/models
 test-results
+test-results-camera
