@@ -62,3 +62,36 @@ While Render starts, every failure means "waking up", because the browser can't 
 
 Big Shoulders is tall and narrow, so large readings stay compact, like numbers on an instrument. Atkinson Hyperlegible Next was made for people with low vision, so similar letters and numbers look different.
 Both come from npm packages and are served from our own site, so no visitor data goes to a font service.
+
+## 13. DEIMv2-Wholebody34 N for the class view (30 Dec 2026)
+
+One small file (15 MB) finds heads, faces and 8 head directions in one go, and its licences allow this use. A face finder alone would miss everyone who is turned away.
+It also guesses age group and sex. We never use that: the first line after each run throws it away, and a test checks it.
+The cost is that we did not train it and have no score for it. Stage 2B checks it against counts made by hand.
+
+## 14. Three passes for a large class (30 Dec 2026)
+
+The model always sees 640 by 640 pixels, so a head at the back of a wide picture becomes very small. We look at the whole frame, then at its left and right parts, which makes heads almost twice as wide in the model's view.
+A head cut by the inner edge of a part is dropped, and a head seen twice is counted once.
+The cost is about three times the work for each frame, so a small class uses one pass. See [RESULTS.md](RESULTS.md).
+
+## 15. The class view runs in a Web Worker, on the graphics card if there is one (30 Dec 2026)
+
+In the browser, video never has to be uploaded, and there is no server to pay for. The worker keeps the page smooth while the model is busy.
+WebGPU is tried first, then WebAssembly, and the page says which one runs. The model and ONNX Runtime come from our own site, with a hash in each file name.
+The cost is a first download of about 20 MB, and a speed that depends on the visitor's computer.
+
+## 16. No labels on students (30 Dec 2026)
+
+Every counted head gets the same plain outline, and heads are blurred unless the teacher turns that off. A label on one student would turn a guess about a picture into a judgement about a person.
+The counting happens inside the worker, which sends out only totals and head positions. The page never receives a direction or a score, so it can't show one by mistake.
+
+## 17. The security rules live in one file, and are tested (30 Dec 2026)
+
+`vercel.json` lets the site connect only to itself and to the API, so the browser itself blocks an upload to anywhere else. It also turns on the isolation that WebAssembly needs to use more than one thread.
+`vercel-rules.ts` makes `vite preview` send the same rules, so the tests run under them. A missing model file gives an error, not the home page.
+
+## 18. A picture from NASA for the browser tests (30 Dec 2026)
+
+The tests run the real model on a real picture, because a drawing would not prove much. The picture is an official portrait of seven astronauts, free of copyright in the United States, and it is not part of the site.
+Playwright's small browser has no webcam support, so the webcam tests use its full Chromium with a fake camera.

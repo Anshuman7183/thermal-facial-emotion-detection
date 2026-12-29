@@ -1,7 +1,7 @@
 /**
  * Every threshold of the class view, in one place.
  *
- * They were chosen by eye. They are not tuned, and nobody has checked them against a hand count
+ * They are starting values. They are not tuned, and nobody has checked them against a hand count
  * yet. Stage 2B does that.
  */
 
