@@ -37,10 +37,11 @@ def _weights(start: float, side: float, pixels: int) -> tuple[int, np.ndarray]:
 
 
 def cut_out(picture: np.ndarray, head: np.ndarray) -> np.ndarray:
-    """A square of 128 by 128 pixels, as red, green, blue from 0 to 255."""
+    """A square of 128 by 128 pixels, as red, green, blue in whole numbers from 0 to 255."""
     height, width = picture.shape[:2]
     left, top, side = square_around(head, width, height)
     x, across = _weights(left, side, width)
     y, down = _weights(top, side, height)
     piece = picture[y : y + down.shape[1], x : x + across.shape[1]].astype(np.float64)
-    return np.einsum("ny,yxc,mx->nmc", down, piece, across, optimize=True)
+    square = np.einsum("ny,yxc,mx->nmc", down, piece, across, optimize=True)
+    return np.floor(square + 0.5).astype(np.uint8)
