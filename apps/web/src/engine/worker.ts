@@ -6,7 +6,8 @@ import type { InferenceSession, Tensor } from 'onnxruntime-web'
 import { keepHeadsAndFaces, mergeDoubles, MODEL_SIZE, PARTS, toBoxes, type Part } from './boxes'
 import { countFrame, type Reading } from './counting'
 import { MODEL, RUNTIME, type BigFile, type Runner } from './files'
-import type { EngineInfo, EngineProblem, FromWorker, ReadOptions, ToWorker } from './messages'
+import type { EngineInfo, FromWorker, ReadOptions, ToWorker } from './messages'
+import { DownloadError, problemOf } from './problems'
 
 interface Engine extends EngineInfo {
   session: InferenceSession
@@ -24,8 +25,6 @@ let engine: Engine | null = null
 const say = (message: FromWorker) => {
   self.postMessage(message)
 }
-
-class DownloadError extends Error {}
 
 /** Downloads one file, and checks that all of it arrived. */
 async function download({ url, bytes }: BigFile, onBytes: (count: number) => void) {
@@ -158,12 +157,6 @@ async function read(frame: ImageBitmap, options: ReadOptions): Promise<Reading> 
     frame.close()
     forgetPicture()
   }
-}
-
-function problemOf(error: unknown, otherwise: EngineProblem): EngineProblem {
-  if (error instanceof DownloadError) return 'download'
-  if (error instanceof RangeError || /memory|alloc/i.test(String(error))) return 'memory'
-  return otherwise
 }
 
 self.onmessage = async ({ data }: MessageEvent<ToWorker>) => {

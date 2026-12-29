@@ -2,8 +2,7 @@
 import type { Area, ClassSize } from './boxes'
 import type { Reading } from './counting'
 import type { Runner } from './files'
-
-export type EngineProblem = 'download' | 'memory' | 'unsupported' | 'stopped'
+import type { EngineProblem } from './problems'
 
 export interface EngineInfo {
   runner: Runner

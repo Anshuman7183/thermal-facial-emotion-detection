@@ -1,7 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-
-const API_STATUS = 'https://thermal-emotion-api.onrender.com/ready'
+import { answerForApi, API_STATUS } from './helpers'
 
 const PAGES = [
   ['/', 'How far away can a camera still see a face?', 'Home'],
@@ -15,12 +14,7 @@ const slider = (page: Page) => page.getByRole('slider', { name: /Distance from t
 const pixels = (page: Page) => page.getByTestId('pixels')
 
 test.beforeEach(async ({ page }) => {
-  await page.route(API_STATUS, (route) =>
-    route.fulfill({
-      json: { status: 'ready', database: 'ok' },
-      headers: { 'access-control-allow-origin': '*' },
-    }),
-  )
+  await answerForApi(page)
 })
 
 for (const [path, heading, name] of PAGES) {
