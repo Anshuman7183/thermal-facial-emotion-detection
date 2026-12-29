@@ -19,7 +19,7 @@ Done:
 Waiting:
 
 - F. A sample clip. Anshuman chooses one, then a "Try the sample clip" button is added.
-- The browser tests on the Vercel preview. The preview asks for a Vercel login, so automatic tests need a bypass key from the project's settings. To run them, set `SITE_URL` and `VERCEL_AUTOMATION_BYPASS_SECRET`, then `pnpm e2e`.
+- The other browser tests on the Vercel preview. The four in `privacy.spec.ts` passed there on 30 December 2026 at desktop size: counting a video with the real model, no uploads, the security headers, and an error for a missing model file. The preview asks for a Vercel login, so automatic tests need a bypass key from the project's settings. The key used that day was removed right after. To run them, set `SITE_URL` and `VERCEL_AUTOMATION_BYPASS_SECRET`, then `pnpm e2e`.
 
 Known weak point:
 
