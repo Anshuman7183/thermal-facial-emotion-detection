@@ -7,6 +7,7 @@ Each dataset and model must be listed here, with its licence and link, before it
 | Name | Used for | Licence | Link |
 | --- | --- | --- | --- |
 | DEIMv2-Wholebody34, size N | Class view: finds heads, faces and the direction of each head | Apache 2.0 and Meta's DINOv3 License | [Made by PINTO0309](https://github.com/PINTO0309/PINTO_model_zoo/tree/main/472_DEIMv2-Wholebody34), [packaged by paulingalls](https://huggingface.co/paulingalls/deimv2-wholebody34-n-onnx) |
+| MobileNetV3-small, `mobilenetv3_small_100.lamb_in1k` | Starting point for training our own "looking down" model | Apache 2.0 | [timm on Hugging Face](https://huggingface.co/timm/mobilenetv3_small_100.lamb_in1k) |
 
 **Made with DINOv3.** Both licences are next to the model file, in `apps/web/public/models`. Meta's licence forbids some uses, such as military, weapons and spying. Neither the makers nor Meta endorse this project.
 
@@ -16,7 +17,14 @@ Each dataset and model must be listed here, with its licence and link, before it
 
 ## Datasets
 
-None yet.
+| Name | Used for | Terms, read on 30 December 2026 | Link |
+| --- | --- | --- | --- |
+| SCB-Dataset, BowTurnHead part (`SCB_BowTurnHead_20250509.zip`), by Fan Yang | Training and testing our own "looking down" model | [Its README](https://github.com/Whiffe/SCB-dataset): "intended for academic research, personal learning, and non-commercial use only" | [Hugging Face, commit `0fdc46f`](https://huggingface.co/datasets/wintonYF/SCB-Dataset/tree/0fdc46fe393d251320def8c6d10cbc95d89f7da6/SCB_BowTurnHead_20250509) |
+
+- The file is 315,224,668 bytes. Its SHA-256 is `a0fdd6637fb286cbc5d3de83c09f4143686eab0da4d92e4d8007b6b14b3ca828`.
+- **The pictures show real school children.** They stay in one folder on Anshuman's computer, outside this repo. No picture, cut-out head or marking sheet goes into Git, a pull request, the site, a report or an online service.
+- The same README also says that all rights are reserved, and that copying or passing on the dataset needs permission. So we never pass on any part of it. The page on Hugging Face names no licence.
+- Paper: Fan Yang, [SCB-dataset: A dataset for detecting student classroom behavior](https://arxiv.org/abs/2304.02488), 2023.
 
 ## Test picture
 
