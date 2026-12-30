@@ -1,3 +1,4 @@
+import { Steps } from '../components/thermal/Steps'
 import { Cheating, HowGood } from '../components/thermal/Study'
 import { TryIt } from '../components/thermal/TryIt'
 import { usePageTitle } from '../lib/hooks'
@@ -18,6 +19,7 @@ export function ThermalCloseUp() {
       {/* The rule was fixed before training. Without it, the page only shows the study. */}
       {results.rule.passed && <TryIt />}
       <HowGood />
+      <Steps />
       <Cheating />
       <Limits />
       <Credits />
@@ -47,8 +49,8 @@ function Limits() {
           the front, glasses and other colours can all give wrong answers.
         </li>
         <li>
-          <strong>The score may be slightly too kind.</strong> We chose how to cut out the head
-          after a rough test on the same 10 people.
+          <strong>The score may be slightly too kind.</strong> We chose how to cut out the head, and
+          this recipe, after several attempts on the same 10 people. A clean check needs new people.
         </li>
       </ul>
     </section>
@@ -69,6 +71,15 @@ function Credits() {
         <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>,{' '}
         <a href="https://arxiv.org/abs/2407.09494">paper</a>). Its pictures show real people, so
         none of them is on this site.
+      </p>
+      <p>
+        It started from <code>enet_b0_8_best_afew</code>, a network by Andrey Savchenko from{' '}
+        <a href="https://github.com/HSE-asavchenko/face-emotion-recognition">EmotiEffLib</a> (
+        <a href="/models/LICENSE-APACHE-2.0.txt">Apache 2.0</a>), which learned emotions from the
+        photos of <a href="https://doi.org/10.1109/TAFFC.2017.2740923">AffectNet</a>. We retrained
+        its last part. AffectNet is for non-commercial research, so{' '}
+        <strong>our model is for non-commercial research only</strong>. The makers have nothing to
+        do with this project and do not endorse it.
       </p>
       {THERMAL_SAMPLES.map(({ name, title, credit, licence, licencePage, page }) => (
         <p key={name}>

@@ -81,6 +81,12 @@ export function HowItWorks() {
           before the test.
         </p>
         <p>
+          <strong>It is our second model.</strong> The first one was right for{' '}
+          {percent(results.other.main.accuracy)}. This one started from a network that already knew
+          emotions from normal photos. We chose that recipe from several attempts on the same 10
+          people, so its score may be slightly too kind.
+        </p>
+        <p>
           <strong>What we cut off.</strong> The camera prints the date and time on each picture. A
           model that only read that strip was right for {percent(results.checks.strip.accuracy)},
           without seeing a face. The <Link to="/thermal-close-up">Thermal close-up page</Link> has
@@ -184,7 +190,10 @@ export function HowItWorks() {
         <p>
           The thermal model was trained on the{' '}
           <a href="https://doi.org/10.17632/8885sc9p4z.1">Comprehensive Facial Thermal Dataset</a>.
-          The <Link to="/thermal-close-up">Thermal close-up page</Link> has its credits, and those
+          It started from a network of{' '}
+          <a href="https://github.com/HSE-asavchenko/face-emotion-recognition">EmotiEffLib</a>, and
+          it is for non-commercial research only. The{' '}
+          <Link to="/thermal-close-up">Thermal close-up page</Link> has all its credits, and those
           of the two sample pictures.
         </p>
       </Section>

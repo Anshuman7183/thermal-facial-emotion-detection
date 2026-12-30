@@ -14,7 +14,7 @@ This is a free, non-commercial research demo and portfolio project. It is made t
 
 - **Class view.** From a video or a webcam, it counts how many heads are facing the front, turned away, or can't be told, now and for each minute. It runs inside the browser, and shows class totals only. Two sample clips are ready to try.
 - A website with an interactive demo. It shows how many camera pixels land on a face between 1 and 8 metres, and why the project needs two cameras.
-- **Thermal close-up.** Choose a thermal picture of one face, and our own small model scores five acted emotions, inside the browser. **On people it had never seen it was right for 49% of the pictures, and always guessing gets 21%.** The page shows the whole test, also what went wrong. Two sample pictures are ready to try.
+- **Thermal close-up.** Choose a thermal picture of one face, and our own small model scores five acted emotions, inside the browser. **On people it had never seen it was right for 53% of the pictures, and always guessing gets 21%.** It is our second model; the first one got 49%. The page shows the whole test, also what went wrong. Two sample pictures are ready to try.
 - **Lesson report.** After a run, "See the lesson" shows the averages, a timeline by minute and up to three minutes to look at. You can add a note, download it as CSV and print it, without an account. There is an [example lesson](https://thermal-facial-emotion-detection.vercel.app/lessons/example) with made-up numbers.
 - **Saved lessons.** With a username and a password, you can save the class totals of a lesson, open them later, change them and delete them. No email address is needed.
 - An API with two public addresses for checks: [`/health`](https://thermal-emotion-api.onrender.com/health) and [`/ready`](https://thermal-emotion-api.onrender.com/ready). It sleeps when nobody uses it, so the first answer can take about a minute.
@@ -44,7 +44,7 @@ The models run in Web Workers with ONNX Runtime. The class view runs on the grap
 - **It can't recognise looking down.** We trained a small model for it, but in new classrooms it found only 57% of the lowered heads. Our rule asked for 65%, so it is not on the page ([model card](docs/MODEL-CARD.md)).
 - The model can miss heads that are small, hidden or in the dark, and it can take something else for a head, such as a reflection in a mirror or a window. The Large room setting finds more of the small ones, but it is slower.
 - A student who looks down at a notebook is mostly counted as facing the front, and sometimes as turned away or can't tell.
-- **The thermal model is often wrong.** It learned from only 10 people, who all seem to be men, with acted emotions, one camera and mostly side views. The score may be slightly too kind, because the head crop was chosen after a rough test on the same people ([results](docs/RESULTS.md#thermal-emotion-is-it-right)).
+- **The thermal model is often wrong.** It learned from only 10 people, who all seem to be men, with acted emotions, one camera and mostly side views. The score may be slightly too kind, because this recipe was chosen from several attempts on the same people. A clean check needs new people ([results](docs/RESULTS.md#thermal-emotion-is-it-right)).
 - **Its dataset gives the answer away.** A model that only read the printed date and time was right for 62% of the pictures, so we cut the print off.
 - Facing the front does not prove that a student understands, and turned away does not prove that they don't.
 
@@ -110,4 +110,4 @@ One browser test makes an account and saves a lesson with a real API and databas
 
 ## Author
 
-Anshuman Anand Nayak. The code is under the [MIT License](LICENSE). The licence covers the code only. The sample clips are from Pexels and the two sample pictures from Wikimedia Commons, and they are not covered. Our own "looking down" model is not covered either: it was trained on non-commercial data, so it is for non-commercial research only. The class view model has its own licences, Apache 2.0 and Meta's DINOv3 License. **Made with DINOv3.** See [DATA.md](docs/DATA.md).
+Anshuman Anand Nayak. The code is under the [MIT License](LICENSE). The licence covers the code only. The sample clips are from Pexels and the two sample pictures from Wikimedia Commons, and they are not covered. Our two own models are not covered either. They learned, directly or through another network, from non-commercial data, so they are for non-commercial research only. The class view model has its own licences, Apache 2.0 and Meta's DINOv3 License. **Made with DINOv3.** See [DATA.md](docs/DATA.md).
