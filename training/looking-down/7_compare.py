@@ -91,7 +91,7 @@ def write_table(mlflow):
         m = {key: run[f"metrics.{key}"] for key in ("auc", "right", "right_low", "right_high")}
         found, correct = run["metrics.found"], run["metrics.correct"]
         cells = [
-            f"{run['start_time'].astimezone():%d %b %Y %H:%M}",
+            f"{run['start_time'].to_pydatetime().astimezone():%d %b %Y %H:%M}",
             names[run["params.way"]],
             run["params.seed"],
             "x1" if run.get("params.hand") in (None, "1") else f"x{float(run['params.hand']):g}",
@@ -104,7 +104,9 @@ def write_table(mlflow):
             f"{run['metrics.seconds']:.0f}",
         ]
         lines.append("| " + " | ".join(cells) + " |")
-    Path(__file__).with_name("RUNS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    Path(__file__).with_name("RUNS.md").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 WAYS = {"guess": guess, "frozen": frozen, "small": fine_tuned, "other": fine_tuned}
