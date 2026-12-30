@@ -8,6 +8,7 @@ Each dataset and model must be listed here, with its licence and link, before it
 | --- | --- | --- | --- |
 | DEIMv2-Wholebody34, size N | Class view: finds heads, faces and the direction of each head | Apache 2.0 and Meta's DINOv3 License | [Made by PINTO0309](https://github.com/PINTO0309/PINTO_model_zoo/tree/main/472_DEIMv2-Wholebody34), [packaged by paulingalls](https://huggingface.co/paulingalls/deimv2-wholebody34-n-onnx) |
 | MobileNetV3-small, `mobilenetv3_small_100.lamb_in1k` | Starting point for training both of our own models | Apache 2.0 | [timm on Hugging Face](https://huggingface.co/timm/mobilenetv3_small_100.lamb_in1k) |
+| EfficientNet-B0 for emotions, `enet_b0_8_best_afew`, by Andrey Savchenko | Starting point for our second thermal emotion model. The file itself is not in this repo | Apache 2.0 for the code. Learned from AffectNet, which is for non-commercial research. See below | [EmotiEffLib](https://github.com/HSE-asavchenko/face-emotion-recognition) |
 | MobileNetV4-conv-small, `mobilenetv4_conv_small.e2400_r224_in1k` | A second small network, only to compare with. Not kept | Apache 2.0 | [timm on Hugging Face](https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k) |
 | **Our own thermal emotion model** | Thermal close-up page | MIT, like the code. Trained on a CC BY 4.0 dataset, from MobileNetV3-small above | [Model card](MODEL-CARD.md#model-card-thermal-emotion), [file](../training/thermal-emotion/model) |
 | **Our own "looking down" model** | Research only. It did not pass its test, so the site does not use it | **Non-commercial research only**, because it was trained on SCB-Dataset. The MIT License of the code does not cover it | [Model card](MODEL-CARD.md#model-card-looking-down), [file and licence note](../training/looking-down/model) |
@@ -19,6 +20,15 @@ About the head model, DEIMv2-Wholebody34:
 - The file is 15,378,138 bytes. Its SHA-256 is `901f2b0091e8169632ceb7b7e8781e8ad5681c1adbf649fa278784da410ca0b2`. The start of it is in the file name, so a changed model gets a new address.
 - The model can also guess if a person is an adult, a child, male or female. **This project never uses those answers.** The first line after each run throws them away, and a test checks that.
 - We did not train this model. How often the page is right with it is in [RESULTS.md](RESULTS.md).
+
+About the emotion network, `enet_b0_8_best_afew`:
+
+- The file is `models/affectnet_emotions/enet_b0_8_best_afew.pt`, 16,419,305 bytes. Its SHA-256 is `47c1423f3e6f50e3750bf7b0eda7db947c9ce0c2637e1766bf2187eddc652b17`.
+- **The licence of its numbers is not clear.** The README says: "The code of EmotiEffLib is released under the Apache-2.0 License". It does not name a licence for the trained files.
+- It learned from AffectNet. We never had that dataset. Its [official page](http://mohammadmahoor.com/pages/databases/affectnet/) says "for research purposes only". The [licence agreement on the AffectNet+ page](http://mohammadmahoor.com/pages/databases/affectnetplus/), read on 30 December 2026, allows "non-commercial, research and educational purposes" and forbids giving the dataset to others. **It says nothing about models trained on it.** We could not read the older agreement for AffectNet alone.
+- Before that, it learned from [VGGFace2](https://github.com/ox-vgg/vgg_face2), photos of the faces of known people. Its [official page](https://www.robots.ox.ac.uk/~vgg/data/vgg_face2/) says that it is no longer available there. We found no terms for it on either page.
+- So any model that we make from it is **for non-commercial research only, and the MIT License of the code does not cover it.** This is our careful reading, not legal advice.
+- Paper about AffectNet: A. Mollahosseini, B. Hasani and M. H. Mahoor, [AffectNet: A Database for Facial Expression, Valence, and Arousal Computing in the Wild](https://doi.org/10.1109/TAFFC.2017.2740923), 2017. The makers do not endorse this project.
 
 ## Datasets
 
