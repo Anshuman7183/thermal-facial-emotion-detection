@@ -1,8 +1,8 @@
 import { useStatus } from '../lib/hooks'
 import { STATUS_TEXT } from '../lib/status'
 
-export function StatusLine({ apiUrl }: { apiUrl: string | undefined }) {
-  const status = useStatus(apiUrl)
+export function StatusLine() {
+  const status = useStatus()
   return (
     <p role="status" className="flex items-baseline gap-2">
       <span

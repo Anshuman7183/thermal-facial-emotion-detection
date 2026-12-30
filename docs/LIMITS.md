@@ -1,6 +1,6 @@
 # Free limits
 
-Read from the official pages on **29 December 2026**, and the class view part on 30 December 2026. Limits change, so read them again before relying on one.
+Read from the official pages on **29 December 2026**. The class view part, `/api` and the restore window were read on 30 December 2026. Limits change, so read them again before relying on one.
 
 ## Render (API)
 
@@ -37,6 +37,28 @@ Read from the official pages on **29 December 2026**, and the class view part on
 | Build time | 45 minutes for each deployment | [Limits](https://vercel.com/docs/limits) |
 | Over the limit | Wait until 30 days have passed | [Hobby](https://vercel.com/docs/plans/hobby) |
 
+| Our own API behind `/api` | An answer must start within 120 seconds, on every plan. After that Vercel gives the error `ROUTER_EXTERNAL_TARGET_ERROR` | [Rewrites](https://vercel.com/docs/routing/rewrites) |
+| Requests | 1,000,000 a month | [Hobby](https://vercel.com/docs/plans/hobby) |
+
+## Accounts and lessons
+
+These are our own limits. They keep the free database small and make guessing slow.
+
+| Limit | Value |
+| --- | --- |
+| Accounts | 200 |
+| Lessons | 100 for each account, 300 minutes for each lesson |
+| Text | 100 characters for a name, 2,000 for a note |
+| One request | 100,000 bytes, JSON only |
+| Password | 12 to 128 characters, at most two checked at the same time |
+| Session | 7 days, and 10 for each account |
+| Wrong passwords in 15 minutes | 10 for a username, 30 from an internet address, 300 in total |
+| New accounts in a day | 10 from an internet address, 50 in total |
+
+The counters use the first address in `X-Forwarded-For`, which a visitor can fake. Render's documentation doesn't say what it does with that header. That is why there are also limits for each username and in total.
+
+After you delete a lesson or an account, Neon's restore window still has it for up to 6 hours. The owner of the database can also make one snapshot by hand. This project has none.
+
 ## Class view
 
 | Limit | Value | Source |
@@ -50,6 +72,7 @@ Read from the official pages on **29 December 2026**, and the class view part on
 
 ## Not confirmed on the pages read
 
+- Whether requests that Vercel passes on to Render count as "Fast Origin Transfer", which has its own limit of 10 GB a month on Hobby. A saved lesson of 60 minutes is about 6 KB, so this project stays far below it either way.
 - Whether Render or Vercel ever asks a new account for a card at sign-up. Neither asked for one here, on accounts that already existed. If either one does, stop.
 - Whether Render's own health check counts as traffic that keeps a free service awake.
 - The exact wording of Vercel's non-commercial rule for Hobby. This project is non-commercial either way.

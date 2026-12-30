@@ -13,6 +13,6 @@ services:
       # Pasted into the Render dashboard by hand. Never written here.
       - key: DATABASE_URL
         sync: false
-      # The live website, so the API lets it read the status. Not a secret.
+      # The live website. Only requests from it may change anything. Not a secret.
       - key: WEB_ORIGIN
         value: https://thermal-facial-emotion-detection.vercel.app

@@ -45,7 +45,8 @@ export function Home() {
           </div>
         </dl>
         <p className="mt-10">
-          Today the class view works, but it counts too many heads as facing the front.{' '}
+          Today the class view works, and <Link to="/lessons/example">a lesson report</Link> shows
+          its totals minute by minute. But it counts too many heads as facing the front.{' '}
           <Link to="/how-it-works">How it works</Link> says how we checked that. The thermal part is
           not built yet.
         </p>

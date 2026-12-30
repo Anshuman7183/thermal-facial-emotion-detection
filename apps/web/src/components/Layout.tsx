@@ -10,8 +10,6 @@ const PAGES = [
   ['/how-it-works', 'How it works'],
 ] as const
 
-const API_URL = import.meta.env.VITE_API_URL as string | undefined
-
 export function Layout() {
   const { pathname } = useLocation()
   const main = useRef<HTMLElement>(null)
@@ -33,7 +31,7 @@ export function Layout() {
       >
         Skip to the content
       </a>
-      <header className="gutter flex flex-wrap items-center justify-between gap-x-10 gap-y-1 border-b border-line py-3">
+      <header className="gutter flex print:hidden flex-wrap items-center justify-between gap-x-10 gap-y-1 border-b border-line py-3">
         <Link to="/" className="py-1 font-display text-2xl leading-none font-extrabold">
           Thermal Facial Emotion Detection
         </Link>
@@ -43,7 +41,7 @@ export function Layout() {
               <li key={path}>
                 <NavLink
                   to={path}
-                  end
+                  end={path === '/'}
                   className="block border-b-3 border-transparent py-1.5 hover:border-line aria-[current=page]:border-ink"
                 >
                   {name}
@@ -56,7 +54,7 @@ export function Layout() {
       <main id="main" ref={main} tabIndex={-1} className="gutter grow">
         <Outlet />
       </main>
-      <footer className="gutter mt-20 flex flex-wrap justify-between gap-x-10 gap-y-2 border-t border-line py-6 text-[0.95rem]">
+      <footer className="gutter mt-20 flex print:hidden flex-wrap justify-between gap-x-10 gap-y-2 border-t border-line py-6 text-[0.95rem]">
         <p>
           A research demo by Anshuman Anand Nayak.{' '}
           <a
@@ -66,7 +64,7 @@ export function Layout() {
             Code on GitHub
           </a>
         </p>
-        <StatusLine apiUrl={API_URL} />
+        <StatusLine />
       </footer>
     </div>
   )
