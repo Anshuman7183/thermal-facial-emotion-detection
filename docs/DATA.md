@@ -8,12 +8,16 @@ Each dataset and model must be listed here, with its licence and link, before it
 | --- | --- | --- | --- |
 | DEIMv2-Wholebody34, size N | Class view: finds heads, faces and the direction of each head | Apache 2.0 and Meta's DINOv3 License | [Made by PINTO0309](https://github.com/PINTO0309/PINTO_model_zoo/tree/main/472_DEIMv2-Wholebody34), [packaged by paulingalls](https://huggingface.co/paulingalls/deimv2-wholebody34-n-onnx) |
 | MobileNetV3-small, `mobilenetv3_small_100.lamb_in1k` | Starting point for training our own "looking down" model | Apache 2.0 | [timm on Hugging Face](https://huggingface.co/timm/mobilenetv3_small_100.lamb_in1k) |
+| MobileNetV4-conv-small, `mobilenetv4_conv_small.e2400_r224_in1k` | A second small network, only to compare with. Not kept | Apache 2.0 | [timm on Hugging Face](https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k) |
+| **Our own "looking down" model** | Research only. It did not pass its test, so the site does not use it | **Non-commercial research only**, because it was trained on SCB-Dataset. The MIT License of the code does not cover it | [Model card](MODEL-CARD.md), [file and licence note](../training/looking-down/model) |
+
+About the head model, DEIMv2-Wholebody34:
 
 **Made with DINOv3.** Both licences are next to the model file, in `apps/web/public/models`. Meta's licence forbids some uses, such as military, weapons and spying. Neither the makers nor Meta endorse this project.
 
 - The file is 15,378,138 bytes. Its SHA-256 is `901f2b0091e8169632ceb7b7e8781e8ad5681c1adbf649fa278784da410ca0b2`. The start of it is in the file name, so a changed model gets a new address.
 - The model can also guess if a person is an adult, a child, male or female. **This project never uses those answers.** The first line after each run throws them away, and a test checks that.
-- We did not train this model and have not measured how often it is right. No score is claimed.
+- We did not train this model. How often the page is right with it is in [RESULTS.md](RESULTS.md).
 
 ## Datasets
 

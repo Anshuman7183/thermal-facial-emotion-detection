@@ -8,7 +8,7 @@ This is a free, non-commercial research demo and portfolio project. It is made t
 
 ![The class view counting a full lecture hall. Every head that was found has the same plain outline, all heads are blurred, and the page shows 42 heads: 30 facing the front, 11 turned away and 1 can't tell.](docs/class-view.png)
 
-*A [stock clip from Pexels](docs/DATA.md#sample-clips-on-the-site). The people in it have nothing to do with this project. The counts have not been checked by hand. The page blurs only the heads it finds. It missed two at the bottom edge, so we blurred those in this picture ourselves.*
+*A [stock clip from Pexels](docs/DATA.md#sample-clips-on-the-site). The people in it have nothing to do with this project. The counts in this picture have not been checked by hand. The page blurs only the heads it finds. It missed two at the bottom edge, so we blurred those in this picture ourselves.*
 
 ## What works today
 
@@ -19,7 +19,7 @@ This is a free, non-commercial research demo and portfolio project. It is made t
 
 ## What is planned
 
-1. **Looking down.** The class view can't recognise this yet. We will train a small model for it, and check every count by hand.
+1. **Teacher screen.** Class totals over time.
 2. **Thermal close-up.** For one face about 1 metre from a thermal camera, a separate model will read the emotion from the heat pattern.
 
 [docs/PLAN.md](docs/PLAN.md) has all the stages, and [docs/PROGRESS.md](docs/PROGRESS.md) shows where the project is now.
@@ -38,9 +38,10 @@ The model runs in a Web Worker with ONNX Runtime, on the graphics card (WebGPU) 
 
 ## Known limits
 
-- **The counts have not been checked against a hand count yet**, so there is no accuracy score.
+- **The page counts too many heads as facing the front.** We compared it with marks made by hand on 423 heads from 12 classroom videos. It got 93% of the heads that face the front, but only 33% of the turned ones. Those were still pictures from one set of school classrooms in China, so other rooms can be different ([results](docs/RESULTS.md)).
+- **It can't recognise looking down.** We trained a small model for it, but in new classrooms it found only 57% of the lowered heads. Our rule asked for 65%, so it is not on the page ([model card](docs/MODEL-CARD.md)).
 - The model can miss heads that are small, hidden or in the dark, and it can take something else for a head. The Large room setting finds more of the small ones, but it is slower.
-- A student who looks down at a notebook can be counted as turned away or can't tell.
+- A student who looks down at a notebook is mostly counted as facing the front, and sometimes as turned away or can't tell.
 - Facing the front does not prove that a student understands, and turned away does not prove that they don't.
 
 ## Privacy rules
@@ -94,9 +95,10 @@ The database tests need an empty Postgres database whose name ends in `_test`, w
 
 - [Decisions](docs/DECISIONS.md): what was chosen and why
 - [Free limits](docs/LIMITS.md): what the free plans allow
-- [Results](docs/RESULTS.md): measured speed and download size
+- [Results](docs/RESULTS.md): how often the class view is right, its speed and its download size
+- [Model card](docs/MODEL-CARD.md): our own "looking down" model, and why it is not on the page
 - [Datasets and models](docs/DATA.md): what is used, with licences and links
 
 ## Author
 
-Anshuman Anand Nayak. The code is under the [MIT License](LICENSE). The licence covers the code only. The sample clips are from Pexels and are not covered. The class view model has its own licences, Apache 2.0 and Meta's DINOv3 License. **Made with DINOv3.** See [DATA.md](docs/DATA.md).
+Anshuman Anand Nayak. The code is under the [MIT License](LICENSE). The licence covers the code only. The sample clips are from Pexels and are not covered. Our own "looking down" model is not covered either: it was trained on non-commercial data, so it is for non-commercial research only. The class view model has its own licences, Apache 2.0 and Meta's DINOv3 License. **Made with DINOv3.** See [DATA.md](docs/DATA.md).
