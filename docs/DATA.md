@@ -7,9 +7,10 @@ Each dataset and model must be listed here, with its licence and link, before it
 | Name | Used for | Licence | Link |
 | --- | --- | --- | --- |
 | DEIMv2-Wholebody34, size N | Class view: finds heads, faces and the direction of each head | Apache 2.0 and Meta's DINOv3 License | [Made by PINTO0309](https://github.com/PINTO0309/PINTO_model_zoo/tree/main/472_DEIMv2-Wholebody34), [packaged by paulingalls](https://huggingface.co/paulingalls/deimv2-wholebody34-n-onnx) |
-| MobileNetV3-small, `mobilenetv3_small_100.lamb_in1k` | Starting point for training our own "looking down" model | Apache 2.0 | [timm on Hugging Face](https://huggingface.co/timm/mobilenetv3_small_100.lamb_in1k) |
+| MobileNetV3-small, `mobilenetv3_small_100.lamb_in1k` | Starting point for training both of our own models | Apache 2.0 | [timm on Hugging Face](https://huggingface.co/timm/mobilenetv3_small_100.lamb_in1k) |
 | MobileNetV4-conv-small, `mobilenetv4_conv_small.e2400_r224_in1k` | A second small network, only to compare with. Not kept | Apache 2.0 | [timm on Hugging Face](https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k) |
-| **Our own "looking down" model** | Research only. It did not pass its test, so the site does not use it | **Non-commercial research only**, because it was trained on SCB-Dataset. The MIT License of the code does not cover it | [Model card](MODEL-CARD.md), [file and licence note](../training/looking-down/model) |
+| **Our own thermal emotion model** | Thermal close-up page | MIT, like the code. Trained on a CC BY 4.0 dataset, from MobileNetV3-small above | [Model card](MODEL-CARD.md#model-card-thermal-emotion), [file](../training/thermal-emotion/model) |
+| **Our own "looking down" model** | Research only. It did not pass its test, so the site does not use it | **Non-commercial research only**, because it was trained on SCB-Dataset. The MIT License of the code does not cover it | [Model card](MODEL-CARD.md#model-card-looking-down), [file and licence note](../training/looking-down/model) |
 
 About the head model, DEIMv2-Wholebody34:
 
@@ -24,11 +25,21 @@ About the head model, DEIMv2-Wholebody34:
 | Name | Used for | Terms, read on 30 December 2026 | Link |
 | --- | --- | --- | --- |
 | SCB-Dataset, BowTurnHead part (`SCB_BowTurnHead_20250509.zip`), by Fan Yang | Training and testing our own "looking down" model | [Its README](https://github.com/Whiffe/SCB-dataset): "intended for academic research, personal learning, and non-commercial use only" | [Hugging Face, commit `0fdc46f`](https://huggingface.co/datasets/wintonYF/SCB-Dataset/tree/0fdc46fe393d251320def8c6d10cbc95d89f7da6/SCB_BowTurnHead_20250509) |
+| Comprehensive Facial Thermal Dataset, version 1, by Mohamed Fawzi Abdelshafie Abuhussein, Ashraf Darwish and Aboul Ella Hassanien | Training and testing our own thermal emotion model | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Mendeley Data, 10.17632/8885sc9p4z.1](https://data.mendeley.com/datasets/8885sc9p4z/1) |
+
+About SCB-Dataset:
 
 - The file is 315,224,668 bytes. Its SHA-256 is `a0fdd6637fb286cbc5d3de83c09f4143686eab0da4d92e4d8007b6b14b3ca828`.
 - **The pictures show real school children.** They stay in one folder on Anshuman's computer, outside this repo. No picture, cut-out head or marking sheet goes into Git, a pull request, the site, a report or an online service.
 - The same README also says that all rights are reserved, and that copying or passing on the dataset needs permission. So we never pass on any part of it. The page on Hugging Face names no licence.
 - Paper: Fan Yang, [SCB-dataset: A dataset for detecting student classroom behavior](https://arxiv.org/abs/2304.02488), 2023.
+
+About the Comprehensive Facial Thermal Dataset:
+
+- Paper by the same authors: [Exploring Thermography Technology: A Comprehensive Facial Dataset for Face Detection, Recognition, and Emotion](https://arxiv.org/abs/2407.09494), 2024. It gives 2,485 emotion pictures, made with a UNI-T UTi165A camera. The dataset's own page gives other totals. We counted 2,485.
+- What we changed: cut off the printed parts, turned the colours into grey, and cropped to the head. Only for training, on Anshuman's computer.
+- **The pictures show real people.** The licence would allow showing them, but this project never does. Neither page says how the people gave their consent.
+- The makers do not endorse this project.
 
 ## Test picture
 
@@ -51,6 +62,19 @@ Both are stock clips, used under the [Pexels License](https://www.pexels.com/lic
 - The people in them have nothing to do with this project and do not endorse it. The heads that the model finds are blurred on the page, unless a visitor turns that off. A head that it misses is not blurred.
 - Pexels describes them as university and college students. Nobody in them looks like a child, but no page states anyone's age.
 - They have no sound, and no information about the camera or the place is left in the files.
+
+## Sample thermal pictures on the site
+
+Both are self-portraits by adults, from Wikimedia Commons, read on 30 December 2026. The files are not changed.
+
+| Name on the site | Picture and maker | Licence |
+| --- | --- | --- |
+| Face with glasses | [Thermal image - face - 3](https://commons.wikimedia.org/wiki/File:Thermal_image_-_face_-_3.jpg), by Alex and Jarek Tuszyński. Asked credit: "Jarek Tuszyński / CC-BY-SA-3.0" | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Face with sunglasses | [Self portrait with thermal imager](https://commons.wikimedia.org/wiki/File:Self_portrait_with_thermal_imager.jpg), by Nadya Peek | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+
+- **The MIT License of this repo does not cover them.** Their own licences do.
+- They come from other cameras than the training pictures, and nobody knows which emotion is right. So they show how the page works, and not how good it is.
+- The makers have nothing to do with this project and do not endorse it.
 
 ## Software on the site
 

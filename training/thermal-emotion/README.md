@@ -48,6 +48,29 @@ Written and pushed before the first full run. It does not change after the score
 
 Two networks were timed on one part of the test before this plan was written. Their scores were not printed.
 
+## What came out
+
+All numbers are in [`model/results.json`](model/results.json), written by `4_results.py` on 30 December 2026. The plan above was not changed.
+
+| | Right on unseen people | 95% range | Guessing |
+| --- | --- | --- | --- |
+| **Main model, the head only** | **49%** (macro F1 0.48) | 42 to 56% | 21% |
+| Check: only the printed strip | 62% | 45 to 77% | 21% |
+| Check: only the area outside the head | 26% | 22 to 30% | 21% |
+| Check: random split, so *not* unseen people | 94% | 92 to 96% | 21% |
+| Comparison: small network from zero | 23% | 20 to 27% | 21% |
+
+- **The rule was passed.** The main model beats guessing for 10 of the 10 people, and the range starts above the guess score. People differ a lot: from 33% (person 5) to 66% (person 6).
+- **The printed strip says more about the emotion than the face does.** That is why it is cut off.
+- **A random split would have given 94%.** It tests people that the model already knows, so it says nothing about a new person.
+- **Outside the head** the score is far below the main one, but a little above guessing. So the room or the clothes may help the model slightly.
+- **"Natural" is weak.** It is called angry more often (175 pictures) than natural (119).
+- **"Not sure":** the page answers from a top score of 0.59. On unseen people that is 59% of the pictures, and 60% of those answers are right.
+
+**Does it look at the face?** Mostly, by the Grad-CAM averages on unseen people. For happy they are strongest around the mouth, for sad on both cheeks, and for angry in the middle of the face. For natural they are spread out, with most at the top of the head. For surprise a part lies in the two top corners, **which are not the face**. The maps are only 5 by 5 blocks, so they can't show more detail.
+
+**The file:** FP16, 3.4 MB. Its answers were the same as PyTorch's for all 569 pictures compared, and no score differed by more than 0.016. The FP32 file is 6.4 MB.
+
 ## The steps
 
 You need [uv](https://docs.astral.sh/uv/). Run these in PowerShell, in this folder:
@@ -59,6 +82,7 @@ uv run python 2_prepare.py         # Prepares every picture, and makes contact s
 uv run python 3_test.py main       # Also: strip, outside, random, zero
 uv run python 4_results.py         # Writes model/results.json
 uv run python 5_export.py          # Trains the final model and writes the ONNX file
+uv run python 6_browser_numbers.py # Copies the results to the site, with numbers for its tests
 ```
 
 `uv run pytest` tests the parts in `lib` without the dataset and without PyTorch.
