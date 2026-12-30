@@ -71,6 +71,31 @@ All numbers are in [`model/results.json`](model/results.json), written by `4_res
 
 **The file:** FP16, 3.4 MB. Its answers were the same as PyTorch's for all 569 pictures compared, and no score differed by more than 0.016. The FP32 file is 6.4 MB.
 
+## The second recipe
+
+Written and pushed before its full run, on 30 December 2026. It does not change after a score is known, and no other seed is tried.
+
+The first model does not carry over well to new people: 94% with a random split, and 49% on people that it had never seen. Five changes were tried in a rough test outside this repo, always leaving one person out. **The code of those rough tests is not here, so their scores can't be checked.**
+
+| Change | Rough score on unseen people |
+| --- | --- |
+| Train only the last layers of MobileNetV3 | 45% |
+| Teach the network to ignore who the person is | 48% |
+| Stronger random changes and erased blocks | 48% |
+| A network that already learned emotions from normal photos, not retrained, with a simple classifier | 47% |
+| **The same network, with its last blocks retrained** | **56%**, better for 9 of 10 people |
+
+Only the last one is built and tested here. **It was chosen from several attempts on the same 10 people, so its score may be slightly too kind. A clean check needs new people.**
+
+1. **The network:** [`enet_b0_8_best_afew`](https://github.com/HSE-asavchenko/face-emotion-recognition), an EfficientNet-B0 trained on faces and on the AffectNet emotion photos. [`lib/photos.py`](lib/photos.py) checks its hash and reads only the numbers from it, because a `.pt` file can run code. `7_check_photos.py` compares it with the maker's ONNX file: no answer differs by more than 0.000002.
+2. **What it sees:** the same grey pictures of 160 by 160 as before. Each gets the same average and contrast, is resized to 192 by 192, and is repeated in three channels.
+3. **Frozen:** everything up to and including `blocks[4]`, always in eval mode. That part runs once, for the plain picture and for 8 changed copies: turns up to 15 degrees, shifts up to 8%, zoom up to 18%, brightness 0.35, and flips.
+4. **Retrained:** `blocks[5]`, `blocks[6]`, `conv_head`, `bn2`, and a new last layer for the 5 emotions, with dropout 0.3. 8 epochs, batches of 32, AdamW with weight decay 0.05. The highest learning rate is 0.0003 for the old layers and 0.002 for the new one, in one cycle with a 15% warm-up. Label smoothing 0.1, seed 0. Each time, one of the 8 copies is taken by chance.
+5. **The score** uses the plain picture only, and the same scoring code as before.
+6. **Two checks for cheating** again: only the area outside the head, and the random split. The result for the printed strip stays as it is.
+7. **The rule for replacing the first model:** the new one passes the page rule above, it is better on average, and it is better for at least 7 of the 10 people. If not, the first model stays on the page and this is published as a finding. The 95% range of the difference is made by drawing people.
+8. **"Not sure"** is chosen again with the same rule. The final model is trained on all 10 people.
+
 ## The steps
 
 You need [uv](https://docs.astral.sh/uv/). Run these in PowerShell, in this folder:
@@ -80,9 +105,13 @@ uv sync --group train
 uv run python 1_colour_tables.py   # One table of colours for each style
 uv run python 2_prepare.py         # Prepares every picture, and makes contact sheets
 uv run python 3_test.py main       # Also: strip, outside, random, zero
+uv run python 7_check_photos.py    # Compares our copy of the photo network with the maker's ONNX file
+uv run python 8_photo_test.py main # The second recipe. Also: outside, random
 uv run python 4_results.py         # Writes model/results.json
 uv run python 5_export.py          # Trains the final model and writes the ONNX file
 uv run python 6_browser_numbers.py # Copies the results to the site, with numbers for its tests
 ```
+
+For the second recipe, put `enet_b0_8_best_afew.pt` and the `.onnx` file of the same name in `thermal-facial-data/enet-download`. The answers of the frozen part take 660 MB for each view, in the folder `fronts`. Delete them at the end.
 
 `uv run pytest` tests the parts in `lib` without the dataset and without PyTorch.
