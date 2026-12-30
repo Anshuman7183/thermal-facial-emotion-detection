@@ -1,6 +1,6 @@
 # Results
 
-Every number here was measured, and the code that measured it is in this repo.
+Every number here was measured, and the code that measured it is in this repo. One small table of rough tests is the exception, and it says so.
 
 ## Class view: speed and download
 
@@ -160,7 +160,91 @@ For FP16, the answers in Chrome and in Python differ by 0.011 at most.
 
 ## Thermal emotion: is it right?
 
-Measured on **30 December 2026** with [3_test.py and 4_results.py](../training/thermal-emotion). The [plan](../training/thermal-emotion/README.md#the-plan) was pushed in commit `b5ae6f9`, before the first full run. Every number is in [results.json](../training/thermal-emotion/model/results.json), and the site reads that file.
+Measured on **30 December 2026** with [8_photo_test.py and 4_results.py](../training/thermal-emotion). The [recipe and the rule](../training/thermal-emotion/README.md#the-second-recipe) were pushed in commit `8a1e130`, before the full run. Every number is in [results.json](../training/thermal-emotion/model/results.json), and the site reads that file.
+
+**In short:** on people it had never seen, the model was right for **53%** of the pictures. Always guessing the most common emotion gets **21%**. Our first model got 49%.
+
+- **Pictures:** 2,274 pictures of 10 people, with five acted emotions ([dataset](DATA.md#datasets)). 211 of the 2,485 were left out, because we could not tell for certain who is in them.
+- **Test:** leave one person out, 10 times. The 95% ranges are made by drawing people again and again, not pictures.
+
+| | Right | 95% range | Macro F1 | Better than guessing |
+| --- | --- | --- | --- | --- |
+| **The model on the page** | **53%** | 46% to 60% | 0.53 | 10 of 10 |
+| Our first model | 49% | 42% to 56% | 0.48 | 10 of 10 |
+| Warning: only the printed strip (first network) | 62% | 45% to 77% | 0.62 | 8 of 10 |
+| Warning: only the area outside the head | 21% | 19% to 24% | 0.21 | 4 of 10 |
+
+With a **random split**, so with the same people on both sides, it got 91%. That is a warning too: it says nothing about a new person. For the first model it was 94%.
+
+**The rule for replacing the first model, fixed before the test. It was passed:**
+
+- It passes the rule for the page: better than guessing for 10 of 10 people (8 needed), and the range starts at 46%, above 21%.
+- It is better on average: by 4 points, with a 95% range of 2 to 6.
+- It is better for 8 of the 10 people (7 needed). Person 5 has the same score, and person 1 is 1 point worse.
+
+**By person.** "Guessing" is the share of that person's own most common emotion.
+
+| Person | Pictures | This model | First model | Points | Guessing | Only outside the head |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 232 | 39% | 40% | −1 | 21% | 18% |
+| 2 | 223 | 39% | 35% | +4 | 22% | 17% |
+| 3 | 227 | 61% | 60% | +1 | 21% | 22% |
+| 4 | 225 | 56% | 46% | +10 | 20% | 31% |
+| 5 | 223 | 33% | 33% | 0 | 24% | 17% |
+| 6 | 221 | 67% | 66% | +1 | 24% | 23% |
+| 7 | 241 | 64% | 57% | +7 | 23% | 25% |
+| 8 | 241 | 54% | 52% | +2 | 22% | 24% |
+| 9 | 237 | 65% | 58% | +7 | 23% | 20% |
+| 10 | 204 | 50% | 42% | +9 | 23% | 18% |
+
+**What it mixes up.** Each row is one acted emotion, and each column an answer.
+
+| Acted | Natural | Happy | Sad | Angry | Surprise | Right |
+| --- | --- | --- | --- | --- | --- | --- |
+| Natural | **184** | 41 | 106 | 102 | 35 | 39% |
+| Happy | 30 | **315** | 20 | 54 | 29 | 70% |
+| Sad | 127 | 58 | **132** | 96 | 42 | 29% |
+| Angry | 101 | 21 | 54 | **261** | 26 | 56% |
+| Surprise | 34 | 33 | 25 | 34 | **314** | 71% |
+
+Natural got better, from 25% to 39%. Sad stayed at 29%, and angry got a little worse. A sad face is called natural almost as often as sad.
+
+**Outside the head** the model can no longer be told from guessing. The first model was a little above it.
+
+**"Not sure".** The page names an emotion from a top score of 0.53 on, chosen with the same rule as before. 75% of the pictures get an answer, and 60% of those are right. The limit was chosen on the same answers, so this is slightly too kind.
+
+**Where it looks.** Averages of Grad-CAM on unseen people: the lower half of the picture for surprise and happy, and the middle for angry. For natural most of it is in the middle and below. **For sad, a fifth is in the top left corner, which is not the face.**
+
+**Read with care:** this recipe was chosen from several attempts on the same 10 people, so 53% may be slightly too kind. A clean check needs new people. The file on the site is trained on all 10 people, so it has no score of its own.
+
+**What was tried before,** in rough tests outside this repo, so nobody can check them here:
+
+| Change | Rough score |
+| --- | --- |
+| Train only the last layers of the first network | 45% |
+| Teach the network to ignore who the person is | 48% |
+| Stronger random changes and erased blocks | 48% |
+| A network that knows emotions from normal photos, not retrained | 47% |
+| The same network, with its last blocks retrained | 56%. The proper test above gives 53% |
+
+### The file and its speed
+
+| File | Size | Same answer as PyTorch, all 2,274 pictures | Largest difference in a score |
+| --- | --- | --- | --- |
+| **FP32 (chosen)** | **16.6 MB** | 100% | 0.000007 |
+| FP16 | 8.6 MB | 99.87%: 3 answers changed | 0.022 |
+
+The rule was to keep FP32 if FP16 changes any answer. The first model was a 3.4 MB file.
+
+On the laptop described above, plugged in, in Chrome 159 with WebAssembly, an answer takes a median of **0.16 seconds** (0.13 to 0.18, 20 times), from pressing the button. It covers making the picture grey, running the model and showing the result, for a 640 by 480 picture. Measured with [measure-thermal.ts](../apps/web/scripts/measure-thermal.ts) and the finished build on the same laptop. The first model took 0.23 seconds on battery power, so the two times can't be compared.
+
+The first answer downloads the model and ONNX Runtime: about 19 MB, compressed. It was 6.7 MB with the first model.
+
+### Our first thermal model
+
+No longer on the site. Its numbers are kept here, and under `other` in the results file.
+
+Measured on **30 December 2026** with [3_test.py and 4_results.py](../training/thermal-emotion). The [plan](../training/thermal-emotion/README.md#the-plan) was pushed in commit `b5ae6f9`, before the first full run. 
 
 **In short:** on people it had never seen, the model was right for **49%** of the pictures. Always guessing the most common emotion gets **21%**. It is better than guessing, but often wrong.
 
@@ -176,7 +260,7 @@ Measured on **30 December 2026** with [3_test.py and 4_results.py](../training/t
 
 A fourth model was tested on a **random split**, so with the same people on both sides. It got 94%. That is a warning too: it says nothing about a new person.
 
-**The rule, fixed before the test:** better than guessing for at least 8 of the 10 people, and the low end of the range above the guess score. **It was passed,** with 10 of 10 people and 42% against 21%. So the page may name an emotion.
+**The rule, fixed before the test:** better than guessing for at least 8 of the 10 people, and the low end of the range above the guess score. **It was passed,** with 10 of 10 people and 42% against 21%. 
 
 **What the warnings say:**
 
@@ -214,18 +298,7 @@ A natural face is called angry more often than natural.
 
 **Where it looks.** Averages of Grad-CAM on unseen people: around the mouth for happy, on the cheeks for sad, and in the middle of the face for angry. For natural they are spread out. For surprise, a part is in the two top corners, which are not the face.
 
-**Read with care:** the head crop was chosen after a rough test on these same 10 people, so 49% may be slightly too kind. The file on the site is trained on all 10 people, so it has no score of its own.
-
-### The file and its speed
-
-| File | Size | Same answer as PyTorch, 569 pictures | Largest difference in a score |
-| --- | --- | --- | --- |
-| FP32 | 6.4 MB | 100% | 0.000005 |
-| **FP16 (chosen)** | **3.4 MB** | 100% | 0.016 |
-
-On the laptop described above, on battery power, in Chrome 159 with WebAssembly, an answer takes a median of **0.23 seconds** (0.21 to 0.26, 20 times), from pressing the button. It covers making the picture grey, running the model and showing the result, for a 640 by 480 picture. Measured with [measure-thermal.ts](../apps/web/scripts/measure-thermal.ts) and the finished build on the same laptop.
-
-The first answer downloads the model and ONNX Runtime: about 6.7 MB, compressed.
+**Read with care:** the head crop was chosen after a rough test on these same 10 people, so 49% may be slightly too kind.
 
 ## Measure it again
 

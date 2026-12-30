@@ -76,7 +76,7 @@ These are our own limits.
 
 | Limit | Value |
 | --- | --- |
-| Download | About 6.7 MB at the first answer |
+| Download | About 19 MB at the first answer |
 | Picture | A file that the browser can open, 16 to 4,000 pixels on each side |
 | Colours | Ice blue, iron, rainbow, red hot and white hot, as this one camera makes them. Others don't work |
 | People | The model learned from 10 people, who all seem to be men, with one camera and mostly from the side |

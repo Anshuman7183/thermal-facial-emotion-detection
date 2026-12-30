@@ -7,10 +7,10 @@ Each dataset and model must be listed here, with its licence and link, before it
 | Name | Used for | Licence | Link |
 | --- | --- | --- | --- |
 | DEIMv2-Wholebody34, size N | Class view: finds heads, faces and the direction of each head | Apache 2.0 and Meta's DINOv3 License | [Made by PINTO0309](https://github.com/PINTO0309/PINTO_model_zoo/tree/main/472_DEIMv2-Wholebody34), [packaged by paulingalls](https://huggingface.co/paulingalls/deimv2-wholebody34-n-onnx) |
-| MobileNetV3-small, `mobilenetv3_small_100.lamb_in1k` | Starting point for training both of our own models | Apache 2.0 | [timm on Hugging Face](https://huggingface.co/timm/mobilenetv3_small_100.lamb_in1k) |
+| MobileNetV3-small, `mobilenetv3_small_100.lamb_in1k` | Starting point for our "looking down" model and our first thermal model | Apache 2.0 | [timm on Hugging Face](https://huggingface.co/timm/mobilenetv3_small_100.lamb_in1k) |
 | EfficientNet-B0 for emotions, `enet_b0_8_best_afew`, by Andrey Savchenko | Starting point for our second thermal emotion model. The file itself is not in this repo | Apache 2.0 for the code. Learned from AffectNet, which is for non-commercial research. See below | [EmotiEffLib](https://github.com/HSE-asavchenko/face-emotion-recognition) |
 | MobileNetV4-conv-small, `mobilenetv4_conv_small.e2400_r224_in1k` | A second small network, only to compare with. Not kept | Apache 2.0 | [timm on Hugging Face](https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k) |
-| **Our own thermal emotion model** | Thermal close-up page | MIT, like the code. Trained on a CC BY 4.0 dataset, from MobileNetV3-small above | [Model card](MODEL-CARD.md#model-card-thermal-emotion), [file](../training/thermal-emotion/model) |
+| **Our own thermal emotion model** (the second one) | Thermal close-up page | **Non-commercial research only**, because its starting network learned from AffectNet. The MIT License of the code does not cover it. Trained on a CC BY 4.0 dataset | [Model card](MODEL-CARD.md#model-card-thermal-emotion), [file](../training/thermal-emotion/model) |
 | **Our own "looking down" model** | Research only. It did not pass its test, so the site does not use it | **Non-commercial research only**, because it was trained on SCB-Dataset. The MIT License of the code does not cover it | [Model card](MODEL-CARD.md#model-card-looking-down), [file and licence note](../training/looking-down/model) |
 
 About the head model, DEIMv2-Wholebody34:

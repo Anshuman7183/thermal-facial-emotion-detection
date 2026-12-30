@@ -48,9 +48,9 @@ Written and pushed before the first full run. It does not change after the score
 
 Two networks were timed on one part of the test before this plan was written. Their scores were not printed.
 
-## What came out
+## What came out of the first plan
 
-All numbers are in [`model/results.json`](model/results.json), written by `4_results.py` on 30 December 2026. The plan above was not changed.
+All numbers are in [`model/results.json`](model/results.json), now under `other`. They were written by `4_results.py` on 30 December 2026. The plan above was not changed. The code that made that model's file is in commit `ae03f5b`.
 
 | | Right on unseen people | 95% range | Guessing |
 | --- | --- | --- | --- |
@@ -95,6 +95,28 @@ Only the last one is built and tested here. **It was chosen from several attempt
 6. **Two checks for cheating** again: only the area outside the head, and the random split. The result for the printed strip stays as it is.
 7. **The rule for replacing the first model:** the new one passes the page rule above, it is better on average, and it is better for at least 7 of the 10 people. If not, the first model stays on the page and this is published as a finding. The 95% range of the difference is made by drawing people.
 8. **"Not sure"** is chosen again with the same rule. The final model is trained on all 10 people.
+
+## What came out of the second recipe
+
+The recipe above was not changed, and it ran once, with one seed. The scores were counted when all parts were done.
+
+| | Right on unseen people | 95% range | Guessing |
+| --- | --- | --- | --- |
+| **The new model** | **53%** (macro F1 0.53) | 46 to 60% | 21% |
+| The first model | 49% (macro F1 0.48) | 42 to 56% | 21% |
+| Check: only the area outside the head | 21% | 19 to 24% | 21% |
+| Check: random split, so *not* unseen people | 91% | 87 to 94% | 21% |
+
+- **The rule was passed, so it replaces the first model.** It beats guessing for 10 of 10 people. It is better than the first model for 8 of 10, by 4 points on average (95% range 2 to 6).
+- **That is less than the 56% of the rough test.** It may still be slightly too kind, for the reason above.
+- **It still knows people better than emotions:** 91% against 53%.
+- **Outside the head** it can't be told from guessing.
+- **"Sad" is weak:** 29% right, and called natural almost as often. For sad, a fifth of the Grad-CAM map is in the top left corner, which is not the face.
+- **"Not sure":** the page answers from a top score of 0.53. That is 75% of the pictures, and 60% of those answers are right.
+
+**The file:** FP32, 16.6 MB. Its answers are the same as PyTorch's for all 2,274 pictures. FP16 would be 8.6 MB, but it changed 3 answers, so it was not used.
+
+**Licence:** the model file is for non-commercial research only ([why](../../docs/MODEL-CARD.md#licence)).
 
 ## The steps
 
