@@ -45,8 +45,8 @@ export function YourAccount({
 }) {
   const [code, setCode] = useState<string | null>(null)
   const leaving = useTask()
-  const changing = useTask()
-  const deleting = useTask()
+  const changing = useTask({ onSignedOut })
+  const deleting = useTask({ onSignedOut })
 
   return (
     <section aria-labelledby="account" className="mt-16 border-t border-line pt-10">

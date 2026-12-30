@@ -14,7 +14,7 @@ import { usePageTitle } from '../lib/hooks'
 export function Lessons() {
   usePageTitle('Lessons')
   const unsaved = useCurrentLesson()
-  const task = useTask(true)
+  const task = useTask({ startsBusy: true })
   /** Undefined until the API has answered. */
   const [username, setUsername] = useState<string | null | undefined>(undefined)
   const [lessons, setLessons] = useState<LessonHead[]>([])
@@ -32,6 +32,11 @@ export function Lessons() {
   useEffect(() => {
     void load()
   }, [load])
+
+  function forget() {
+    setUsername(null)
+    setLessons([])
+  }
 
   return (
     <article className="pt-10 lg:pt-16">
@@ -66,6 +71,7 @@ export function Lessons() {
           ) : (
             <List
               lessons={lessons}
+              onSignedOut={forget}
               onDeleted={(id) => {
                 setLessons(lessons.filter((lesson) => lesson.id !== id))
               }}
@@ -75,20 +81,20 @@ export function Lessons() {
         <WhatIsSaved />
       </div>
 
-      {username && (
-        <YourAccount
-          username={username}
-          onSignedOut={() => {
-            setUsername(null)
-            setLessons([])
-          }}
-        />
-      )}
+      {username && <YourAccount username={username} onSignedOut={forget} />}
     </article>
   )
 }
 
-function List({ lessons, onDeleted }: { lessons: LessonHead[]; onDeleted: (id: string) => void }) {
+function List({
+  lessons,
+  onSignedOut,
+  onDeleted,
+}: {
+  lessons: LessonHead[]
+  onSignedOut: () => void
+  onDeleted: (id: string) => void
+}) {
   return (
     <section aria-labelledby="saved">
       <h2 id="saved">Your lessons</h2>
@@ -117,6 +123,7 @@ function List({ lessons, onDeleted }: { lessons: LessonHead[]; onDeleted: (id: s
                 <DeleteLesson
                   id={lesson.id}
                   title={lesson.title}
+                  onSignedOut={onSignedOut}
                   onDeleted={() => {
                     onDeleted(lesson.id)
                   }}
