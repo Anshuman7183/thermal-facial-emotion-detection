@@ -158,6 +158,75 @@ The scores are from [8_export.py](../training/looking-down/8_export.py) on the 3
 
 For FP16, the answers in Chrome and in Python differ by 0.011 at most.
 
+## Thermal emotion: is it right?
+
+Measured on **30 December 2026** with [3_test.py and 4_results.py](../training/thermal-emotion). The [plan](../training/thermal-emotion/README.md#the-plan) was pushed in commit `b5ae6f9`, before the first full run. Every number is in [results.json](../training/thermal-emotion/model/results.json), and the site reads that file.
+
+**In short:** on people it had never seen, the model was right for **49%** of the pictures. Always guessing the most common emotion gets **21%**. It is better than guessing, but often wrong.
+
+- **Pictures:** 2,274 pictures of 10 people, with five acted emotions ([dataset](DATA.md#datasets)). 211 of the 2,485 were left out, because we could not tell for certain who is in them.
+- **Test:** leave one person out, 10 times. The 95% range is made by drawing people again and again, not pictures.
+
+| | Right | 95% range | Macro F1 | Better than guessing |
+| --- | --- | --- | --- | --- |
+| **Main model, the head only** | 49% | 42% to 56% | 0.48 | 10 of 10 |
+| Warning: only the printed strip | 62% | 45% to 77% | 0.62 | 8 of 10 |
+| Warning: only the area outside the head | 26% | 22% to 30% | 0.26 | 5 of 10 |
+| Comparison: small network trained from zero | 23% | 20% to 27% | 0.23 | 4 of 10 |
+
+A fourth model was tested on a **random split**, so with the same people on both sides. It got 94%. That is a warning too: it says nothing about a new person.
+
+**The rule, fixed before the test:** better than guessing for at least 8 of the 10 people, and the low end of the range above the guess score. **It was passed,** with 10 of 10 people and 42% against 21%. So the page may name an emotion.
+
+**What the warnings say:**
+
+- The printed date, time and temperatures say more about the emotion than the face does, because most emotions were recorded on their own dates. That is why they are cut off.
+- Outside the head the score is far below the main one, but a little above guessing. So the room or the clothes may help the model slightly.
+
+**By person.** "Guessing" is the share of that person's own most common emotion.
+
+| Person | Pictures | Right | Guessing | Only the strip | Only outside the head |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 232 | 40% | 21% | 13% | 25% |
+| 2 | 223 | 35% | 22% | 17% | 21% |
+| 3 | 227 | 60% | 21% | 56% | 21% |
+| 4 | 225 | 46% | 20% | 83% | 36% |
+| 5 | 223 | 33% | 24% | 83% | 23% |
+| 6 | 221 | 66% | 24% | 70% | 34% |
+| 7 | 241 | 57% | 23% | 85% | 32% |
+| 8 | 241 | 52% | 22% | 82% | 30% |
+| 9 | 237 | 58% | 23% | 77% | 19% |
+| 10 | 204 | 42% | 23% | 53% | 17% |
+
+**What it mixes up.** Each row is one acted emotion, and each column an answer.
+
+| Acted | Natural | Happy | Sad | Angry | Surprise | Right |
+| --- | --- | --- | --- | --- | --- | --- |
+| Natural | **119** | 58 | 80 | 175 | 36 | 25% |
+| Happy | 37 | **306** | 15 | 60 | 30 | 68% |
+| Sad | 76 | 58 | **134** | 104 | 83 | 29% |
+| Angry | 89 | 22 | 29 | **280** | 43 | 60% |
+| Surprise | 42 | 21 | 40 | 60 | **277** | 63% |
+
+A natural face is called angry more often than natural.
+
+**"Not sure".** The page names an emotion from a top score of 0.59 on. That is the lowest limit from which at least 60% of the answers on unseen people were right: 59% of the pictures get an answer, and 60% of those are right. The limit was chosen on the same answers, so this is slightly too kind.
+
+**Where it looks.** Averages of Grad-CAM on unseen people: around the mouth for happy, on the cheeks for sad, and in the middle of the face for angry. For natural they are spread out. For surprise, a part is in the two top corners, which are not the face.
+
+**Read with care:** the head crop was chosen after a rough test on these same 10 people, so 49% may be slightly too kind. The file on the site is trained on all 10 people, so it has no score of its own.
+
+### The file and its speed
+
+| File | Size | Same answer as PyTorch, 569 pictures | Largest difference in a score |
+| --- | --- | --- | --- |
+| FP32 | 6.4 MB | 100% | 0.000005 |
+| **FP16 (chosen)** | **3.4 MB** | 100% | 0.016 |
+
+On the laptop described above, on battery power, in Chrome 159 with WebAssembly, an answer takes a median of **0.23 seconds** (0.21 to 0.26, 20 times), from pressing the button. It covers making the picture grey, running the model and showing the result, for a 640 by 480 picture. Measured with [measure-thermal.ts](../apps/web/scripts/measure-thermal.ts) and the finished build on the same laptop.
+
+The first answer downloads the model and ONNX Runtime: about 6.7 MB, compressed.
+
 ## Measure it again
 
 In PowerShell, in `apps/web`:
@@ -168,4 +237,5 @@ pnpm preview --port 4173
 
 # In a second window
 node scripts/measure.ts
+node scripts/measure-thermal.ts
 ```

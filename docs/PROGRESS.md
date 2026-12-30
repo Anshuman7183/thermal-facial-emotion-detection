@@ -6,7 +6,20 @@ Last updated: 30 December 2026
 
 **Stage 2B, looking down, is done and live,** in [pull request 2](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/2). The model did not pass its test, so the class view page has no "looking down" group.
 
-**Stages 3 and 4, the teacher screen, sign-in and saved lessons, are done and live,** in [pull request 3](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/3). Next is stage 5, the thermal model. It has not been started.
+**Stages 3 and 4, the teacher screen, sign-in and saved lessons, are done and live,** in [pull request 3](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/3).
+
+**Stages 5 and 6, the thermal emotion model and its page, are done,** in [pull request 4](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/4). The model passed its rule.
+
+## Stages 5 and 6: the thermal model and its page
+
+- A. Data: 2,274 of 2,485 pictures, of 10 people, kept outside the repo. 211 were left out, because it is not certain who is in them.
+- B. Preparation, in `training/thermal-emotion/lib/prepare.py`: print cut off, five colour styles to grey, cropped to the head. `apps/web/src/thermal/prepare.ts` does exactly the same in the browser.
+- C. The plan was pushed in commit `b5ae6f9`, before the first full run. EfficientNet-B0 was dropped before any score was known, because it needed about 2.6 hours.
+- D. Result on unseen people: **49% right** (42 to 56%), and guessing gets 21%. Better than guessing for 10 of 10 people. All numbers are in [RESULTS.md](RESULTS.md#thermal-emotion-is-it-right).
+- E. The page: a picture from the device or one of two samples, colours, head box, grey picture, five scores, "Not sure", and the whole study. The model runs in its own worker.
+- F. Tests: the browser against Python (pixels and scores), privacy, accessibility, and errors. The browser tests found two bugs, both fixed: a failed download could lock the button, and a fast click could show the answer of the picture before.
+
+Not tested: thermal pictures from other cameras with a known emotion, women and children, a real phone, Firefox and Safari.
 
 ## Stages 3 and 4: the lesson report and saved lessons
 
@@ -89,7 +102,7 @@ Not tested:
 
 ## Next
 
-- Stage 3, the teacher screen, when Anshuman starts it. See [PLAN.md](PLAN.md).
+- Stage 7 (confusion) or stage 8 (full testing and launch), when Anshuman chooses. See [PLAN.md](PLAN.md).
 
 ## Blocked
 

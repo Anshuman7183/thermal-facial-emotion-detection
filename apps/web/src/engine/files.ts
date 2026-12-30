@@ -15,6 +15,12 @@ export const MODEL: BigFile = {
   bytes: 15_378_138,
 }
 
+/** Our own model for the thermal page. See docs/MODEL-CARD.md. */
+export const THERMAL_MODEL: BigFile = {
+  url: '/models/thermal-emotion-6b035fc9.onnx',
+  bytes: 3_410_077,
+}
+
 export type Runner = 'webgpu' | 'wasm'
 
 /** ONNX Runtime comes in two builds. A visitor downloads only the one their computer can use. */

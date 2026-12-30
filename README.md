@@ -2,7 +2,7 @@
 
 **Live site:** https://thermal-facial-emotion-detection.vercel.app
 
-**Status: in progress.** The class view, the lesson report and saved lessons work. The thermal part is not built yet.
+**Status: in progress.** The class view, the lesson report, saved lessons and the thermal close-up work. Final testing is next.
 
 This is a free, non-commercial research demo and portfolio project. It is made to show a teacher how a class of up to 50 students is following a lesson.
 
@@ -14,13 +14,14 @@ This is a free, non-commercial research demo and portfolio project. It is made t
 
 - **Class view.** From a video or a webcam, it counts how many heads are facing the front, turned away, or can't be told, now and for each minute. It runs inside the browser, and shows class totals only. Two sample clips are ready to try.
 - A website with an interactive demo. It shows how many camera pixels land on a face between 1 and 8 metres, and why the project needs two cameras.
+- **Thermal close-up.** Choose a thermal picture of one face, and our own small model scores five acted emotions, inside the browser. **On people it had never seen it was right for 49% of the pictures, and always guessing gets 21%.** The page shows the whole test, also what went wrong. Two sample pictures are ready to try.
 - **Lesson report.** After a run, "See the lesson" shows the averages, a timeline by minute and up to three minutes to look at. You can add a note, download it as CSV and print it, without an account. There is an [example lesson](https://thermal-facial-emotion-detection.vercel.app/lessons/example) with made-up numbers.
 - **Saved lessons.** With a username and a password, you can save the class totals of a lesson, open them later, change them and delete them. No email address is needed.
 - An API with two public addresses for checks: [`/health`](https://thermal-emotion-api.onrender.com/health) and [`/ready`](https://thermal-emotion-api.onrender.com/ready). It sleeps when nobody uses it, so the first answer can take about a minute.
 
 ## What is planned
 
-**Thermal close-up.** For one face about 1 metre from a thermal camera, a separate model will read the emotion from the heat pattern.
+Confusion, but only if a model beats guessing on unseen people, and then full testing and the launch.
 
 [docs/PLAN.md](docs/PLAN.md) has all the stages, and [docs/PROGRESS.md](docs/PROGRESS.md) shows where the project is now.
 
@@ -29,13 +30,13 @@ This is a free, non-commercial research demo and portfolio project. It is made t
 ```mermaid
 flowchart LR
   camera["Video or webcam"] -->|never leaves the browser| visitor
-  visitor["Visitor's browser<br/>runs the class view model"] -->|"opens the site,<br/>downloads the model"| web["Website<br/>React on Vercel"]
+  visitor["Visitor's browser<br/>runs the models"] -->|"opens the site,<br/>downloads the models"| web["Website<br/>React on Vercel"]
   visitor -->|"/api: sign-in, and class totals<br/>when you press Save"| web
   web -->|passes /api on| api["API<br/>FastAPI on Render"]
   api --> db[("Database<br/>Postgres on Neon")]
 ```
 
-The model runs in a Web Worker with ONNX Runtime, on the graphics card (WebGPU) when there is one and with WebAssembly when there isn't. On the laptop we measured, plugged in, a frame of a large class took a median of 0.36 seconds with WebGPU and 0.60 seconds with WebAssembly ([how it was measured](docs/RESULTS.md)). Everything except sign-in and saving keeps working while the API is asleep.
+The models run in Web Workers with ONNX Runtime. The class view runs on the graphics card (WebGPU) when there is one and with WebAssembly when there isn't. On the laptop we measured, plugged in, a frame of a large class took a median of 0.36 seconds with WebGPU and 0.60 seconds with WebAssembly ([how it was measured](docs/RESULTS.md)). Everything except sign-in and saving keeps working while the API is asleep.
 
 ## Known limits
 
@@ -43,6 +44,8 @@ The model runs in a Web Worker with ONNX Runtime, on the graphics card (WebGPU) 
 - **It can't recognise looking down.** We trained a small model for it, but in new classrooms it found only 57% of the lowered heads. Our rule asked for 65%, so it is not on the page ([model card](docs/MODEL-CARD.md)).
 - The model can miss heads that are small, hidden or in the dark, and it can take something else for a head, such as a reflection in a mirror or a window. The Large room setting finds more of the small ones, but it is slower.
 - A student who looks down at a notebook is mostly counted as facing the front, and sometimes as turned away or can't tell.
+- **The thermal model is often wrong.** It learned from only 10 people, who all seem to be men, with acted emotions, one camera and mostly side views. The score may be slightly too kind, because the head crop was chosen after a rough test on the same people ([results](docs/RESULTS.md#thermal-emotion-is-it-right)).
+- **Its dataset gives the answer away.** A model that only read the printed date and time was right for 62% of the pictures, so we cut the print off.
 - Facing the front does not prove that a student understands, and turned away does not prove that they don't.
 
 ## Privacy rules
@@ -51,6 +54,7 @@ The model runs in a Web Worker with ONNX Runtime, on the graphics card (WebGPU) 
 - **Nothing about a lesson is sent until you press Save.** Then only these are sent: the name, note, start time, length and source of the lesson, and for each minute the number of frames and the sum of each group. The API refuses any other field.
 - **No other account can open your lessons.** Passwords, recovery codes and sessions are kept as hashes. Notes and names of lessons are not encrypted, so the owner of the database could read them. Deleting an account deletes its lessons.
 - **No images leave the browser.** Video frames, face crops and face measurements are never saved or uploaded.
+- **The thermal page keeps nothing.** The picture is not sent, saved or joined to a lesson.
 - **No dataset pictures.** They show real people, so they are never in this repo or on the site. The browser tests use one official NASA portrait.
 
 A face does not prove what someone feels. EU law also bans AI that infers emotions in schools, except for medical or safety reasons ([AI Act, Article 5](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-5)). This project is for research, not for use in a classroom.
@@ -100,10 +104,10 @@ One browser test makes an account and saves a lesson with a real API and databas
 
 - [Decisions](docs/DECISIONS.md): what was chosen and why
 - [Free limits](docs/LIMITS.md): what the free plans allow
-- [Results](docs/RESULTS.md): how often the class view is right, its speed and its download size
-- [Model card](docs/MODEL-CARD.md): our own "looking down" model, and why it is not on the page
+- [Results](docs/RESULTS.md): how often both models are right, their speed and their download size
+- [Model cards](docs/MODEL-CARD.md): our own thermal emotion model, and our "looking down" model that is not on the page
 - [Datasets and models](docs/DATA.md): what is used, with licences and links
 
 ## Author
 
-Anshuman Anand Nayak. The code is under the [MIT License](LICENSE). The licence covers the code only. The sample clips are from Pexels and are not covered. Our own "looking down" model is not covered either: it was trained on non-commercial data, so it is for non-commercial research only. The class view model has its own licences, Apache 2.0 and Meta's DINOv3 License. **Made with DINOv3.** See [DATA.md](docs/DATA.md).
+Anshuman Anand Nayak. The code is under the [MIT License](LICENSE). The licence covers the code only. The sample clips are from Pexels and the two sample pictures from Wikimedia Commons, and they are not covered. Our own "looking down" model is not covered either: it was trained on non-commercial data, so it is for non-commercial research only. The class view model has its own licences, Apache 2.0 and Meta's DINOv3 License. **Made with DINOv3.** See [DATA.md](docs/DATA.md).

@@ -37,18 +37,20 @@ export function Home() {
               Thermal camera, for one face at 1 metre
             </dt>
             <dd className="mt-3">
-              <p>A separate model will read the emotion from the pattern of heat on the face.</p>
+              <p>
+                A small model that we trained guesses an acted emotion from the pattern of heat on
+                the face. It is better than guessing, but often wrong.
+              </p>
               <p className="mt-3">
-                <Link to="/thermal-close-up">Thermal close-up, built in Stage 6</Link>
+                <Link to="/thermal-close-up">Open the thermal close-up</Link>
               </p>
             </dd>
           </div>
         </dl>
         <p className="mt-10">
-          Today the class view works, and <Link to="/lessons/example">a lesson report</Link> shows
-          its totals minute by minute. But it counts too many heads as facing the front.{' '}
-          <Link to="/how-it-works">How it works</Link> says how we checked that. The thermal part is
-          not built yet.
+          Both parts work today, and <Link to="/lessons/example">a lesson report</Link> shows the
+          class totals minute by minute. But both make many mistakes.{' '}
+          <Link to="/how-it-works">How it works</Link> says how we checked that.
         </p>
       </section>
     </>

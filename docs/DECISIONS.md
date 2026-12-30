@@ -171,3 +171,33 @@ The browser gives each lesson its ID when counting starts. If an answer gets los
 
 At most three minutes, where the share facing the front is at least 10 points below the average of the same lesson. Minutes next to each other count as one. Nothing is said for lessons under 5 minutes, or about minutes with fewer than 5 frames.
 We chose the 10 points ourselves; they are not measured. The page says "Look at minute 12" and that the numbers can't say why, because turned heads are often counted as facing the front.
+
+## 33. Cut away what gives the answer away (30 Dec 2026)
+
+The thermal pictures have the date, time and temperatures printed on them, and most emotions were recorded on their own dates. A model that only sees that strip is right for 62% of the pictures of unseen people, more than one that sees the face.
+So everything printed is cut off, and the picture is cropped to the head. The crop was chosen after a rough test on the same 10 people, so the final score may be slightly too kind.
+
+## 34. Test on people, not on pictures (30 Dec 2026)
+
+One person is left out each time, 10 times, and the 95% range draws people. A random split of the pictures gives 94%, because the model then knows everybody in the test.
+The plan and the rule for the page were pushed before the first full run. EfficientNet-B0 was dropped before any score was known, because it needed about 2.6 hours.
+
+## 35. One fixed colour table for each style (30 Dec 2026)
+
+Each colour style becomes grey with one table of 256 colours, made from the colour bars. The visitor picks the style, because other cameras don't print a bar in the same place.
+The browser does the same steps in TypeScript, with whole-number rounding and no picture library, so it gives exactly the same pixels as Python. A test compares them.
+
+## 36. When the page says "Not sure" (30 Dec 2026)
+
+The limit is the lowest top score from which at least 60% of the answers on unseen people were right: 0.59. We chose the 60% ourselves, before the scores were known.
+A higher share would leave almost no answers, and a lower one would name emotions that are mostly wrong.
+
+## 37. The thermal page uses WebAssembly only (30 Dec 2026)
+
+It shares the download and start code with the class view, in its own worker. One small picture takes about a quarter of a second without a graphics card, and that runtime is a smaller download.
+The model comes at the first press of "Read the picture". Nothing from the page is saved or joined to a lesson.
+
+## 38. Two self-portraits from Wikimedia Commons as samples (30 Dec 2026)
+
+Both makers took a picture of themselves and chose a free licence. Two other pictures were left out because they may show a child, and one from NASA because the head is too small.
+Nobody knows which emotion is right, and they come from other cameras, so they only show how the page works.
