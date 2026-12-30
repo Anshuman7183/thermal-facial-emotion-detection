@@ -40,7 +40,7 @@ The model runs in a Web Worker with ONNX Runtime, on the graphics card (WebGPU) 
 
 - **The page counts too many heads as facing the front.** We compared it with marks made by hand on 423 heads from 12 classroom videos. It got 93% of the heads that face the front, but only 33% of the turned ones. Those were still pictures from one set of school classrooms in China, so other rooms can be different ([results](docs/RESULTS.md)).
 - **It can't recognise looking down.** We trained a small model for it, but in new classrooms it found only 57% of the lowered heads. Our rule asked for 65%, so it is not on the page ([model card](docs/MODEL-CARD.md)).
-- The model can miss heads that are small, hidden or in the dark, and it can take something else for a head. The Large room setting finds more of the small ones, but it is slower.
+- The model can miss heads that are small, hidden or in the dark, and it can take something else for a head, such as a reflection in a mirror or a window. The Large room setting finds more of the small ones, but it is slower.
 - A student who looks down at a notebook is mostly counted as facing the front, and sometimes as turned away or can't tell.
 - Facing the front does not prove that a student understands, and turned away does not prove that they don't.
 
