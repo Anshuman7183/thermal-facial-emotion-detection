@@ -1,0 +1,7 @@
+{
+  "file": "looking-down-d65dd00b.onnx",
+  "bytes": 3372974,
+  "sha256": "d65dd00b9847fa6153933e0c40a4c676d712e70219f131b1d2a3ba451d4628b4",
+  "run": "small-0-hand2.5",
+  "threshold": 0.5589
+}
