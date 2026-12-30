@@ -30,10 +30,9 @@ export default defineConfig({
   webServer: site
     ? undefined
     : {
-        // The security rules allow only the real API address. The tests answer it themselves, so
-        // they never wake the real API.
+        // The tests answer for the API themselves. Only lessons-real.spec.ts uses a real one, at
+        // the address in API_URL.
         command: `pnpm build && pnpm preview --port ${String(port)} --strictPort`,
-        env: { VITE_API_URL: 'https://thermal-emotion-api.onrender.com' },
         port,
       },
 })

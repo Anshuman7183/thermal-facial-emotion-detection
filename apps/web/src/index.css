@@ -90,6 +90,44 @@
   box-shadow: inset 0 0 0 1px #a5a1bd;
 }
 
+/* On paper: dark text on white, without the parts that only work on a screen. */
+@page {
+  margin: 14mm 8mm;
+}
+
+@media print {
+  :root {
+    --color-ground: #fff;
+    --color-ink: #000;
+    --color-line: #999;
+  }
+
+  html {
+    color-scheme: light;
+    font-size: 11pt;
+    print-color-adjust: exact;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+  }
+
+  article,
+  article > * {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  article > * + * {
+    margin-top: 1rem !important;
+  }
+
+  section {
+    break-inside: avoid;
+    padding-top: 1.25rem !important;
+  }
+}
+
 /* The distance slider is drawn as a ruler. The thumb is the face, moving along it. */
 .ruler {
   --thumb: 2rem;

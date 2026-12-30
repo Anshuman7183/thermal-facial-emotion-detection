@@ -2,7 +2,7 @@
 
 **Live site:** https://thermal-facial-emotion-detection.vercel.app
 
-**Status: in progress.** The site, API and database are live, and the class view works. The thermal part is not built yet.
+**Status: in progress.** The class view, the lesson report and saved lessons work. The thermal part is not built yet.
 
 This is a free, non-commercial research demo and portfolio project. It is made to show a teacher how a class of up to 50 students is following a lesson.
 
@@ -14,13 +14,13 @@ This is a free, non-commercial research demo and portfolio project. It is made t
 
 - **Class view.** From a video or a webcam, it counts how many heads are facing the front, turned away, or can't be told, now and for each minute. It runs inside the browser, and shows class totals only. Two sample clips are ready to try.
 - A website with an interactive demo. It shows how many camera pixels land on a face between 1 and 8 metres, and why the project needs two cameras.
-- An API with two addresses: [`/health`](https://thermal-emotion-api.onrender.com/health) and [`/ready`](https://thermal-emotion-api.onrender.com/ready). It sleeps when nobody uses it, so the first answer can take about a minute.
-- Database tables for lesson totals. Nothing can write to them yet.
+- **Lesson report.** After a run, "See the lesson" shows the averages, a timeline by minute and up to three minutes to look at. You can add a note, download it as CSV and print it, without an account. There is an [example lesson](https://thermal-facial-emotion-detection.vercel.app/lessons/example) with made-up numbers.
+- **Saved lessons.** With a username and a password, you can save the class totals of a lesson, open them later, change them and delete them. No email address is needed.
+- An API with two public addresses for checks: [`/health`](https://thermal-emotion-api.onrender.com/health) and [`/ready`](https://thermal-emotion-api.onrender.com/ready). It sleeps when nobody uses it, so the first answer can take about a minute.
 
 ## What is planned
 
-1. **Teacher screen.** Class totals over time.
-2. **Thermal close-up.** For one face about 1 metre from a thermal camera, a separate model will read the emotion from the heat pattern.
+**Thermal close-up.** For one face about 1 metre from a thermal camera, a separate model will read the emotion from the heat pattern.
 
 [docs/PLAN.md](docs/PLAN.md) has all the stages, and [docs/PROGRESS.md](docs/PROGRESS.md) shows where the project is now.
 
@@ -30,11 +30,12 @@ This is a free, non-commercial research demo and portfolio project. It is made t
 flowchart LR
   camera["Video or webcam"] -->|never leaves the browser| visitor
   visitor["Visitor's browser<br/>runs the class view model"] -->|"opens the site,<br/>downloads the model"| web["Website<br/>React on Vercel"]
-  visitor -->|"asks: are you awake?"| api["API<br/>FastAPI on Render"]
+  visitor -->|"/api: sign-in, and class totals<br/>when you press Save"| web
+  web -->|passes /api on| api["API<br/>FastAPI on Render"]
   api --> db[("Database<br/>Postgres on Neon")]
 ```
 
-The model runs in a Web Worker with ONNX Runtime, on the graphics card (WebGPU) when there is one and with WebAssembly when there isn't. On the laptop we measured, plugged in, a frame of a large class took a median of 0.36 seconds with WebGPU and 0.60 seconds with WebAssembly ([how it was measured](docs/RESULTS.md)). The site keeps working while the API is asleep.
+The model runs in a Web Worker with ONNX Runtime, on the graphics card (WebGPU) when there is one and with WebAssembly when there isn't. On the laptop we measured, plugged in, a frame of a large class took a median of 0.36 seconds with WebGPU and 0.60 seconds with WebAssembly ([how it was measured](docs/RESULTS.md)). Everything except sign-in and saving keeps working while the API is asleep.
 
 ## Known limits
 
@@ -46,7 +47,9 @@ The model runs in a Web Worker with ONNX Runtime, on the graphics card (WebGPU) 
 
 ## Privacy rules
 
-- **Class totals only.** The class view never stores, shows or exports a label, score, name or ID for one student.
+- **Class totals only.** The site never stores, shows or exports a label, score, name or ID for one student.
+- **Nothing about a lesson is sent until you press Save.** Then only these are sent: the name, note, start time, length and source of the lesson, and for each minute the number of frames and the sum of each group. The API refuses any other field.
+- **No other account can open your lessons.** Passwords, recovery codes and sessions are kept as hashes. Notes and names of lessons are not encrypted, so the owner of the database could read them. Deleting an account deletes its lessons.
 - **No images leave the browser.** Video frames, face crops and face measurements are never saved or uploaded.
 - **No dataset pictures.** They show real people, so they are never in this repo or on the site. The browser tests use one official NASA portrait.
 
@@ -75,7 +78,7 @@ uv sync
 uv run python -m app.start
 ```
 
-Then open http://localhost:8010/health. The API starts without a database. To use one, put its address in `.env` as `DATABASE_URL`.
+Then open http://localhost:8010/health. The API starts without a database, but sign-in and saving need one: put its address in `.env` as `DATABASE_URL`. The website sends `/api` to port 8010. If your API runs somewhere else, set it first: `$env:API_URL = "http://localhost:8020"`.
 
 **Checks**
 
@@ -90,6 +93,8 @@ uv run ruff check .; uv run python -m pyright; uv run python -m pytest
 ```
 
 The database tests need an empty Postgres database whose name ends in `_test`, with its address in `TEST_DATABASE_URL`. Without one they are skipped on your computer. GitHub Actions always runs them.
+
+One browser test makes an account and saves a lesson with a real API and database. It runs in GitHub Actions. To run it yourself, start the API with a database, then use `$env:REAL_API = "1"; pnpm e2e lessons-real`. It deletes its account at the end.
 
 ## More documents
 

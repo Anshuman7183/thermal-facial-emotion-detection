@@ -1,6 +1,6 @@
 /** Nothing about the class leaves the browser, and nothing is kept in it. */
 import { expect, test } from '@playwright/test'
-import { answerForApi, API_STATUS, CREW, expectTotals, openClip, startCounting } from './helpers'
+import { answerForApi, CREW, expectTotals, openClip, startCounting } from './helpers'
 
 test('while a video runs, only files are fetched and nothing is stored', async ({
   page,
@@ -32,10 +32,12 @@ test('while a video runs, only files are fetched and nothing is stored', async (
     // The video itself is read from the browser's own memory.
     if (url.startsWith(`blob:${site}/`)) return false
     const { origin, search } = new URL(url)
-    const allowed = url === API_STATUS || (origin === site && search === '')
-    return method !== 'GET' || body !== null || !allowed
+    return method !== 'GET' || body !== null || origin !== site || search !== ''
   })
   expect(wrong).toEqual([])
+  // The only thing the API hears is the footer's question whether it is awake.
+  const api = requests.map(({ url }) => new URL(url).pathname).filter((p) => p.startsWith('/api'))
+  expect([...new Set(api)]).toEqual(['/api/ready'])
   expect(sockets).toEqual([])
 
   expect(await context.cookies()).toEqual([])
@@ -69,7 +71,7 @@ test('the browser itself blocks an upload to another website', async ({ page }) 
 test('the site sends its security rules', async ({ request }) => {
   const headers = (await request.get('/class-view')).headers()
   const policy = headers['content-security-policy'] ?? ''
-  expect(policy).toContain("connect-src 'self' https://thermal-emotion-api.onrender.com;")
+  expect(policy).toContain("connect-src 'self';")
   expect(policy).toContain("script-src 'self' 'wasm-unsafe-eval';")
   expect(policy).not.toMatch(/'unsafe-(eval|inline)'/)
   expect(headers).toMatchObject({

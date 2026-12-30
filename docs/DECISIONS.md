@@ -88,7 +88,7 @@ The counting happens inside the worker, which sends out only totals and head pos
 
 ## 17. The security rules live in one file, and are tested (30 Dec 2026)
 
-`vercel.json` lets the site connect only to itself and to the API, so the browser itself blocks an upload to anywhere else. It also turns on the isolation that WebAssembly needs to use more than one thread.
+`vercel.json` lets the site connect only to itself, and since decision 25 not even to the API's own address, so the browser itself blocks an upload to anywhere else. It also turns on the isolation that WebAssembly needs to use more than one thread.
 `vercel-rules.ts` makes `vite preview` send the same rules, so the tests run under them. A missing model file gives an error, not the home page.
 
 ## 18. A picture from NASA for the browser tests (30 Dec 2026)
@@ -129,3 +129,45 @@ FP16 halves the file from 6.4 to 3.4 MB and gives the same score. INT8 is smalle
 The rule was set before the test: at least 65% of the "down" answers right, at least 65% of the lowered heads found, and better than always guessing. The model found 57%, so the page did not get the group. Its text now gives the result of the test.
 Changing the model now and testing again on the same heads would make the test worthless. A second try needs new test videos.
 The same test showed that "turned away" is weak on the page: 63% of the turned heads are counted as facing the front. That is reported, not tuned.
+
+## 25. The API behind our own address (30 Dec 2026)
+
+Browsers can block a sign-in cookie between two addresses, so `vercel.json` sends `/api/*` to the Render API and takes `/api` off the front. `vite` and `vite preview` do the same, with `API_URL`.
+The browser then talks to one site only: no CORS rules, and the Content Security Policy allows `'self'` and nothing else.
+Every API answer says `no-store`, so Vercel never keeps one. The cost is that each request goes through Vercel and counts for its limits too.
+
+## 26. Our own sign-in, with a username and a password (30 Dec 2026)
+
+There is no email address and no outside sign-in service, so we hold no list of email addresses and no other company takes part. Passwords are hashed with Argon2id at OWASP's setting for 19 MB and 2 rounds, and at most two at a time, because the server has 512 MB.
+Passwords have 12 to 128 characters. OWASP now advises at least 15 when there is no second factor, so 12 is a choice for easier use. The limits on wrong passwords make up for part of that.
+`argon2-cffi` is the only new package.
+
+## 27. Sessions in the database, and a check on where a request comes from (30 Dec 2026)
+
+A session is a random code in a `__Host-` cookie that scripts can't read. The database holds only its hash, so a copy of the database can't be used to sign in, and signing out really ends it. It ends after 7 days.
+A request that changes something must have our site's exact `Origin` and must be JSON. A Vercel preview has another address, so it can show pages but can't sign in.
+
+## 28. Limits on guessing, counted in the database (30 Dec 2026)
+
+The server restarts often, so counters in its memory would be forgotten. In 15 minutes: 10 wrong passwords for a username, 30 from one internet address and 300 in total. In a day: 10 new accounts from one address and 50 in total. A visitor's address can be faked, which is why the other two exist.
+The cost: somebody who knows a username can block it for 15 minutes. An unknown username takes as long as a wrong password and gives the same message, but the sign-up form has to say when a name is taken.
+
+## 29. A recovery code instead of an email (30 Dec 2026)
+
+It is shown once, only its hash is kept, and it works once. Every new password gives a new code and ends all other sessions, so an old piece of paper can't open the account.
+Without the password and the code, the account is lost, also for us. The page says so before and after sign-up.
+
+## 30. Sums for each minute, not averages (30 Dec 2026)
+
+The first tables had whole averages. Rounded groups don't always add up to the total, and averages of minutes with different numbers of frames can't be combined. Now each minute has its number of frames and the sum of each group, and the database checks that they add up.
+The new migration stops, and changes nothing, if a lesson table is not empty. Render then keeps the old version running.
+
+## 31. A lesson stays in the browser's memory until Save (30 Dec 2026)
+
+The report works without an account and while the API is asleep. A reload loses an unsaved lesson, because writing it to the browser's storage would leave class data on a shared computer.
+The browser gives each lesson its ID when counting starts. If an answer gets lost and the browser saves again, the API finds the same ID and doesn't make a second lesson.
+
+## 32. Which minutes to look at (30 Dec 2026)
+
+At most three minutes, where the share facing the front is at least 10 points below the average of the same lesson. Minutes next to each other count as one. Nothing is said for lessons under 5 minutes, or about minutes with fewer than 5 frames.
+We chose the 10 points ourselves; they are not measured. The page says "Look at minute 12" and that the numbers can't say why, because turned heads are often counted as facing the front.

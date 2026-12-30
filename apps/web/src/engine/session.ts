@@ -22,7 +22,7 @@ export type Problem =
   | 'bad-video'
   | 'no-sample'
 
-type Source = 'file' | 'webcam' | 'sample'
+export type Source = 'file' | 'webcam' | 'sample'
 
 /** What to say when a picture does not come. */
 const NO_PICTURE: Record<Source, Problem> = {
@@ -50,6 +50,17 @@ export interface State {
   /** Milliseconds from the moment a frame was taken to its totals. */
   frameTime: number | null
   minutes: Minute[]
+  /** The last run that was started. Its totals stay after Stop, until the next start. */
+  run: Run | null
+}
+
+/** One run of counting, which can become a lesson. */
+export interface Run {
+  id: string
+  source: Source
+  startedAt: string
+  /** The time of the last frame. */
+  seconds: number
 }
 
 const FIRST_STATE: State = {
@@ -66,6 +77,7 @@ const FIRST_STATE: State = {
   totals: null,
   frameTime: null,
   minutes: [],
+  run: null,
 }
 
 const PREVIEW_EVERY = 250
@@ -214,7 +226,18 @@ export class ClassSession {
     this.set({ download: null, engine: engine.info })
     if (turn !== this.turn) return
     this.secondsBefore = 0
-    this.set({ totals: null, frameTime: null, minutes: [], ended: false })
+    this.set({
+      totals: null,
+      frameTime: null,
+      minutes: [],
+      ended: false,
+      run: this.state.source && {
+        id: crypto.randomUUID(),
+        source: this.state.source,
+        startedAt: new Date().toISOString(),
+        seconds: 0,
+      },
+    })
     this.go()
   }
 
@@ -333,6 +356,7 @@ export class ClassSession {
       totals: reading.totals,
       frameTime,
       minutes: addFrame(this.state.minutes, seconds, reading.totals),
+      run: this.state.run && { ...this.state.run, seconds },
       engine: this.engine?.info ?? null,
     })
   }
