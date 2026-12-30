@@ -18,6 +18,8 @@ Last updated: 30 December 2026
 
 Weak points that the test showed:
 
+- Reflections in a mirror or a window are counted as heads. In the 12 whole pictures, Large class had 34 false heads and Large room 65.
+- The share of heads found is not really known: some heads that no class size finds were not marked.
 - The page counts 63% of the turned heads as facing the front. Not tuned, because the test videos may not be used for that.
 - The class view page and the How it works page still say that the counts have not been checked against a hand count. The brief said to leave the page as it is, so Anshuman decides about that text.
 

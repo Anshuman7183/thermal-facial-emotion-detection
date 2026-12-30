@@ -132,7 +132,18 @@ The page and the marks would then agree for 62% of the 423 heads, and today for 
 
 ### Heads found, missed and false
 
-Being marked by hand. The table comes with the next commit.
+One picture from each of the 12 test videos, counted with [11_heads_found.py](../training/looking-down/11_heads_found.py). Anshuman saw the boxes of all three class sizes together, and clicked the ones that are not a head and the heads without a box.
+
+| Class size | Heads | Found | Missed | False |
+| --- | --- | --- | --- | --- |
+| Small class | 354 | 319 (90%) | 35 | 14 |
+| Large class | 354 | 342 (97%) | 12 | 34 |
+| Large room | 354 | 342 (97%) | 12 | 65 |
+
+- **The false heads are a real weakness.** Most of them are reflections in a mirror or a window at the back of three rooms: 18 of the 34 in Large class, and 46 of the 65 in Large room. The others are things like a hand, a badge, a drawing on the board, or a second box on one head.
+- **Large room gave no gain here:** as many heads as Large class, and almost twice as many false ones.
+- **Don't read "Found" as the share of all heads in the room.** It is too high. Some heads that no class size finds were not clicked, such as a few large ones at the bottom edge. And the 8 heads that were clicked as missed are all on reflections. So the table compares the three sizes with each other, and not more.
+- These pictures were marked after the test had run, because the first time they were saved without being looked at. The model, its threshold and the test script did not change.
 
 ### The size of the model file
 
