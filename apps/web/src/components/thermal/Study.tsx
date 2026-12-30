@@ -17,10 +17,10 @@ export function HowGood() {
         <Big number={percent(main.guess)}>right by always guessing the most common emotion.</Big>
       </div>
       <p className="mt-8">
-        So it is better than guessing, but wrong {main.accuracy > 0.5 ? 'less' : 'more'} than half
-        of the time. We trained it 10 times, each time without one person, and then tested it on
-        that person: {main.pictures.toLocaleString('en')} pictures in total. The file on this page
-        is trained on all 10 people, so it has no score of its own.
+        So it is better than guessing, but still wrong for {percent(1 - main.accuracy)} of the
+        pictures. We trained it 10 times, each time without one person, and then tested it on that
+        person: {main.pictures.toLocaleString('en')} pictures in total. The file on this page is
+        trained on all 10 people, so it has no score of its own.
       </p>
 
       <div className="mt-12 grid gap-x-16 gap-y-12 lg:grid-cols-2">

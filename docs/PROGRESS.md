@@ -10,6 +10,17 @@ Last updated: 30 December 2026
 
 **Stages 5 and 6, the thermal emotion model and its page, are done,** in [pull request 4](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/4). The model passed its rule.
 
+**Stage 5B, a better thermal model, is done,** in [pull request 5](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/5). It passed the rule and replaced the first model.
+
+## Stage 5B: a better thermal model
+
+- A. The starting network is `enet_b0_8_best_afew` from EmotiEffLib. Only numbers are read from its file, and it gives the same answers as the maker's ONNX file. Its licence is not clear, so our model is for non-commercial research only ([DATA.md](DATA.md#models)).
+- B. The recipe and the rule were pushed in commit `8a1e130`, before the full run. The recipe ran once.
+- C. Result on unseen people: **53% right** (46 to 60%). The first model got 49%, and guessing gets 21%. Better than the first model for 8 of 10 people, by 4 points (2 to 6). Outside the head 21%, random split 91%.
+- D. The page has the new model, a new "Not sure" limit, and a part about the step from the first model to this one, with the rough tests that led to it.
+
+The recipe was chosen from several attempts on the same 10 people, so a clean check needs new people. Not tested: the same things as in stages 5 and 6.
+
 ## Stages 5 and 6: the thermal model and its page
 
 - A. Data: 2,274 of 2,485 pictures, of 10 people, kept outside the repo. 211 were left out, because it is not certain who is in them.

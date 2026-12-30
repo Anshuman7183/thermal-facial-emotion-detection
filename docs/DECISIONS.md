@@ -189,15 +189,30 @@ The browser does the same steps in TypeScript, with whole-number rounding and no
 
 ## 36. When the page says "Not sure" (30 Dec 2026)
 
-The limit is the lowest top score from which at least 60% of the answers on unseen people were right: 0.59. We chose the 60% ourselves, before the scores were known.
+The limit is the lowest top score from which at least 60% of the answers on unseen people were right: 0.59 for the first model, and 0.53 for the second. We chose the 60% ourselves, before the scores were known.
 A higher share would leave almost no answers, and a lower one would name emotions that are mostly wrong.
 
 ## 37. The thermal page uses WebAssembly only (30 Dec 2026)
 
-It shares the download and start code with the class view, in its own worker. One small picture takes about a quarter of a second without a graphics card, and that runtime is a smaller download.
+It shares the download and start code with the class view, in its own worker. One small picture takes about 0.2 seconds without a graphics card, and that runtime is a smaller download.
 The model comes at the first press of "Read the picture". Nothing from the page is saved or joined to a lesson.
 
 ## 38. Two self-portraits from Wikimedia Commons as samples (30 Dec 2026)
 
 Both makers took a picture of themselves and chose a free licence. Two other pictures were left out because they may show a child, and one from NASA because the head is too small.
 Nobody knows which emotion is right, and they come from other cameras, so they only show how the page works.
+
+## 39. A network that already knew emotions (30 Dec 2026)
+
+The first thermal model got 94% with a random split and 49% on new people. Of five ideas tried roughly outside this repo, only one helped: start from an EfficientNet-B0 that learned emotions from normal photos, and retrain its last blocks.
+The recipe and the rule for replacing the model were pushed before the full test. It got 53%, 4 points more (95% range 2 to 6), and was better for 8 of 10 people. The rough test had said 56%.
+
+## 40. The thermal model is for non-commercial research only (30 Dec 2026)
+
+Its starting network learned from AffectNet, whose agreement allows only non-commercial research and education and says nothing about trained models. The terms are unclear, not forbidding, so we publish the model with that limit and outside the MIT License.
+The first model had no such limit. That is the price of 4 points.
+
+## 41. Read only the numbers from a `.pt` file (30 Dec 2026)
+
+A `.pt` file can run code when it is opened. Our reader allows five harmless classes, turns every other one into an empty shell, and checks the hash of the file first.
+The same answers as the maker's ONNX file show that nothing was lost.
