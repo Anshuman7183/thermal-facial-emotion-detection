@@ -28,9 +28,9 @@ uv run python 6_other_videos.py first-model.npy
 uv run python 5_sheets.py unsure               # The heads that a first model is unsure about
 uv run python 6_other_videos.py checked.npy    # Checks the unmarked heads
 
-uv run python 7_compare.py small               # Also: guess, frozen, other
-uv run python 8_export.py small-0              # Writes the ONNX files and compares them
-uv run python 8_export.py small-0 full         # Keeps the chosen one in the folder "model"
+uv run python 7_compare.py small --hand 2.5    # Also: guess, frozen, other
+uv run python 8_export.py small-0-hand2.5      # Writes the ONNX files and compares them
+uv run python 8_export.py small-0-hand2.5 fp16 # Keeps the chosen one in the folder "model"
 uv run python 9_test.py                        # Once, on a frozen model
 ```
 

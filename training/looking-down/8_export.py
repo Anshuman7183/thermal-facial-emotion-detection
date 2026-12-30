@@ -11,6 +11,7 @@ import hashlib
 import json
 import sys
 import time
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -125,6 +126,8 @@ def main():
         dynamo=True,
         external_data=False,
     )
+    # Weights that are almost zero become a little larger. The scores below show what that does.
+    warnings.filterwarnings("ignore", message="the float32 number")
     onnx.save(
         float16.convert_float_to_float16(onnx.load(full), keep_io_types=True), out / "fp16.onnx"
     )
@@ -141,6 +144,8 @@ def main():
         activation_type=QuantType.QUInt8,
         weight_type=QuantType.QInt8,
     )
+
+    ready.unlink()
 
     squares, is_down, _ = validation()
     x = to_input(squares)
