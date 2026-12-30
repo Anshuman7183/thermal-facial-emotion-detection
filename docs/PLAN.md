@@ -6,7 +6,7 @@ Each stage ends with passing tests, a short report and a stop. Only one stage is
 | --- | --- |
 | 1 | Repo, basic site, API, database, live links |
 | 2 | Class view: heads and head direction from a video or webcam |
-| 2B | A "looking down" model that we train ourselves, and a test of every group against marks made by hand. Built and tested. The model did not pass, so the page did not change |
+| 2B | A "looking down" model that we train ourselves, and a test of every group against marks made by hand. Built and tested. The model did not pass, so the page has no such group |
 | 3 | Teacher screen: class totals over time |
 | 4 | Sign-in and saved lessons |
 | 5 | Thermal training notebook, tested on people the model has never seen |

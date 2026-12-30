@@ -47,6 +47,23 @@ for (const [path, heading, name] of PAGES) {
   })
 }
 
+for (const path of ['/class-view', '/how-it-works']) {
+  test(`${path} tells how the counts did against marks made by hand`, async ({ page }) => {
+    await page.goto(path)
+    const main = page.getByRole('main')
+    await expect(main).toContainText('423 heads, in still pictures from 12 school classroom videos')
+    await expect(main).toContainText('93% of the heads that face the front, but only 33% of')
+    await expect(main).toContainText(
+      'A student who looks down is mostly counted as facing the front.',
+    )
+    await expect(main).not.toContainText(/not been checked|nobody has checked|not recognised yet/i)
+    await expect(main.getByRole('link', { name: 'See the full results' })).toHaveAttribute(
+      'href',
+      /\/blob\/main\/docs\/RESULTS\.md#class-view-is-it-right$/,
+    )
+  })
+}
+
 test('the menu reaches every page', async ({ page }) => {
   await page.goto('/')
   for (const [path, heading, name] of PAGES.toReversed()) {

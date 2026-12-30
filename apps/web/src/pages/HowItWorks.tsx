@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { HandCheck } from '../components/HandCheck'
 import { usePageTitle } from '../lib/hooks'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -81,14 +82,11 @@ export function HowItWorks() {
           <strong>A face does not prove what someone feels.</strong> People show the same feeling in
           different ways. A model’s answer is a guess about a picture, not a fact about a person.
         </p>
+        <HandCheck />
         <p>
-          <strong>Nobody has checked the counts yet.</strong> They have not been compared with a
-          hand count, so this site gives no accuracy score. The model can miss small heads far from
-          the camera, and it can take something else for a head.
-        </p>
-        <p>
-          <strong>Looking down is not recognised yet.</strong> A student who looks down at a
-          notebook can be counted as turned away or can’t tell, even while taking notes.
+          <strong>The total can be too low or too high.</strong> The model can miss small heads far
+          from the camera, and it can take something else for a head, such as a reflection in a
+          window.
         </p>
         <p>
           <strong>EU law bans this use in schools.</strong> Under{' '}

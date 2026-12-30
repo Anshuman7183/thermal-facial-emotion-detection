@@ -67,7 +67,7 @@ Both come from npm packages and are served from our own site, so no visitor data
 
 One small file (15 MB) finds heads, faces and 8 head directions in one go, and its licences allow this use. A face finder alone would miss everyone who is turned away.
 It also guesses age group and sex. We never use that: the first line after each run throws it away, and a test checks it.
-The cost is that we did not train it and have no score for it. Stage 2B checks it against counts made by hand.
+The cost is that we did not train it. Stage 2B later checked the page against marks made by hand: see [RESULTS.md](RESULTS.md).
 
 ## 14. Three passes for a large class (30 Dec 2026)
 
@@ -126,6 +126,6 @@ FP16 halves the file from 6.4 to 3.4 MB and gives the same score. INT8 is smalle
 
 ## 24. The looking down group is not on the page (30 Dec 2026)
 
-The rule was set before the test: at least 65% of the "down" answers right, at least 65% of the lowered heads found, and better than always guessing. The model found 57%, so the page stays as it is.
+The rule was set before the test: at least 65% of the "down" answers right, at least 65% of the lowered heads found, and better than always guessing. The model found 57%, so the page did not get the group. Its text now gives the result of the test.
 Changing the model now and testing again on the same heads would make the test worthless. A second try needs new test videos.
 The same test showed that "turned away" is weak on the page: 63% of the turned heads are counted as facing the front. That is reported, not tuned.
