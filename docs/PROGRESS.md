@@ -6,7 +6,7 @@ Last updated: 30 December 2026
 
 **Stage 2B, looking down, is done and live,** in [pull request 2](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/2). The model did not pass its test, so the class view page has no "looking down" group.
 
-**Now: stages 3 and 4 together,** the teacher screen, sign-in and saved lessons, on the branch `stage-3-4-lessons` in [pull request 3](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/3).
+**Stages 3 and 4, the teacher screen, sign-in and saved lessons, are done and live,** in [pull request 3](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/3). Next is stage 5, the thermal model. It has not been started.
 
 ## Stages 3 and 4: the lesson report and saved lessons
 
@@ -16,6 +16,14 @@ Last updated: 30 December 2026
 - D. Saved lessons: `lessons.py`, and migration `0002_accounts`, which stops if a lesson table is not empty.
 - E. Tests: the API on a real Postgres, and browser tests at two sizes. `lessons-real.spec.ts` uses a real API and database, in CI and once on the live site.
 - F. Lessons page, How it works page and documents, with decisions 25 to 32.
+
+Checked on the live site, 30 December 2026, after the merge:
+
+- The whole path with the real API and database: sign up, count a sample clip, save, reload, edit, delete, recovery code, delete the account. Run once, at the desktop size.
+- The other 102 browser tests, at both sizes, with a stand-in for the API's answers.
+- Through `/api`: answers are not cached, another `Origin` gets 403, and a form gets 415. The new tables were made, so the old lesson tables were empty.
+
+Not tested: a real lesson of 40 minutes or more, a real phone, Firefox and Safari, and an API that was really asleep.
 
 ## Stage 2B: looking down, done
 
