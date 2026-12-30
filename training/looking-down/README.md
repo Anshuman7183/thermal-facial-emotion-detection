@@ -2,6 +2,8 @@
 
 A small PyTorch model that sees one head from a class picture and says how likely it is that the head is tilted down, to a desk, a book, a phone or a lap. The scores are in [docs/RESULTS.md](../../docs/RESULTS.md), and what the model is for is in [docs/MODEL-CARD.md](../../docs/MODEL-CARD.md).
 
+**The model did not pass its test, so the site does not use it.**
+
 The website and the API don't need anything in this folder.
 
 ## The data stays outside the repo
@@ -33,6 +35,7 @@ uv run python 8_export.py small-0-hand2.5      # Writes the ONNX files and compa
 uv run python 8_export.py small-0-hand2.5 fp16 # Keeps the chosen one in the folder "model"
 uv run python 9_test.py                        # Once, on a frozen model
 uv run python 10_mistakes.py                   # Shows the heads that it got wrong
+uv run python 11_heads_found.py <folder>       # Heads found, missed and false, from the whole pictures
 ```
 
 `lib` holds the parts that the steps share. `uv run pytest` tests them without the dataset and without PyTorch.

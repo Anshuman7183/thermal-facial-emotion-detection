@@ -107,3 +107,25 @@ The cost is about seven times the work of one pass, and more chances to take som
 Most visitors have no video of a class, so the page offers a full lecture hall seen from the back and a small class seen from the board. Together they show both directions of the camera.
 A clip downloads only when its button is pressed. It sets the camera place and the class size, and gives the visitor's own set-up back when it closes.
 We kept the moments when the model is wrong, such as a bag counted as a head, and the page says so.
+
+## 21. Test videos that no model has seen, with marks made by hand (30 Dec 2026)
+
+Heads in one video look alike, so whole videos are on one side only: training, validation or test. Two test videos show the same room, so they stayed together.
+Anshuman marked the test heads. Claude, an AI, marked the heads for training and validation. The dataset's own marks miss most lowered heads, so an unmarked head is used only if a model trained on other videos is sure that it is not down.
+The model, its threshold and the test script were pushed before the marks were opened, and the test ran once.
+
+## 22. MobileNetV3-small for looking down (30 Dec 2026)
+
+It beat a simple classifier on frozen features and a second small network, MobileNetV4-conv-small, on the validation videos. One training run takes 6 to 11 minutes on a laptop without a graphics card.
+The marks made by looking at each head count 2.5 times as much as the dataset's own, because they are more careful. We compared only 1 and 2.5.
+The threshold makes the number of "down" answers match the number of heads marked down, because the page shows class totals.
+
+## 23. Half precision for the model file (30 Dec 2026)
+
+FP16 halves the file from 6.4 to 3.4 MB and gives the same score. INT8 is smaller still, but its answers were close to guessing, so it was not an option.
+
+## 24. The looking down group is not on the page (30 Dec 2026)
+
+The rule was set before the test: at least 65% of the "down" answers right, at least 65% of the lowered heads found, and better than always guessing. The model found 57%, so the page stays as it is.
+Changing the model now and testing again on the same heads would make the test worthless. A second try needs new test videos.
+The same test showed that "turned away" is weak on the page: 63% of the turned heads are counted as facing the front. That is reported, not tuned.

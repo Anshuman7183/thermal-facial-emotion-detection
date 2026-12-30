@@ -43,7 +43,109 @@ The download covers the model, ONNX Runtime and the worker.
 
 ## Class view: is it right?
 
-**Not known yet.** The counts have not been compared with a hand count, so there is no accuracy score here or on the site. Stage 2B does that.
+Measured on **30 December 2026** with [9_test.py](../training/looking-down/9_test.py), on commit `353487e`. The test ran once. The model, its threshold and the script were in that commit before anyone compared them with the marks.
+
+**In short:** most heads that face the front are counted right. Turned heads often are not. Our own "looking down" model did not pass the rule we had set before the test, so it is not on the page.
+
+### How it was tested
+
+- **Pictures:** still pictures from one set of real school classrooms in China ([SCB-Dataset](DATA.md#datasets)). Other rooms and cameras can give other results.
+- **Heads:** 444 heads drawn by chance from 12 videos, 37 from each. Our model never saw these videos in training. Heads under 18 pixels wide were left out: 3% of the heads found.
+- **Marks:** made by hand by Anshuman, without seeing any answer of a model. 21 heads could not be told, so the scores are for the other 423.
+- **How steady the marks are:** 40 heads were shown a second time without saying so. 90% got the same mark, and 95% the same answer to "looking down or not".
+- **The page's answers:** from a Python copy of the site's rules, with Large class. The place of the board was set by eye for each picture, before the marks were opened.
+- **95% range:** made by drawing whole videos again and again, because heads in one video look alike.
+
+### The new model: looking down
+
+| | Result | 95% range |
+| --- | --- | --- |
+| Heads answered right | **78%** | 72 to 84% |
+| Always answering "not down" | 70% | |
+| Lowered heads that it finds | **57%** | 40 to 70% |
+| Its "down" answers that are right | **66%** | 47 to 80% |
+
+126 heads were marked as down, and the model called 109 heads down. Its AUC is 0.80: 0.5 is guessing and 1 is perfect.
+
+**The rule, fixed before the test:** at least 65% of the "down" answers are right, at least 65% of the lowered heads are found, and the model is right more often than always guessing. The first and the last part were met. The second was not, so **the rule was not passed** and the page stays as it was.
+
+On the [validation videos](../training/looking-down/RUNS.md) the same model was right for 87% of the heads and found 79% of the lowered ones. Two things differ in the test: the rooms are new, and Anshuman made the marks, not Claude (an AI), who made all the hand marks for training and validation. We did not test which of the two matters more.
+
+**By video.** The last two columns are the share of heads looking down, by the marks and by the model.
+
+| Video | Heads | Right | Always the most common answer | Down by hand | Down by the model |
+| --- | --- | --- | --- | --- | --- |
+| 4 | 36 | 81% | 78% | 22% | 14% |
+| 5 | 30 | 87% | 90% | 10% | 10% |
+| 17 | 37 | 81% | 78% | 22% | 14% |
+| 19 | 37 | 81% | 76% | 24% | 22% |
+| 20 | 32 | 84% | 72% | 72% | 69% |
+| 21 | 37 | 81% | 57% | 43% | 30% |
+| 33 (best) | 37 | 95% | 92% | 8% | 3% |
+| 50 | 35 | 69% | 83% | 17% | 20% |
+| 133 | 36 | 75% | 83% | 17% | 14% |
+| 137 (worst) | 37 | 51% | 57% | 43% | 49% |
+| 141 | 33 | 79% | 64% | 64% | 61% |
+| 145 | 36 | 81% | 81% | 19% | 11% |
+
+The shares for a whole class are closer than the answers for single heads, because missed and false ones partly cancel out. They differ by 0 to 13 points.
+
+**By head size.**
+
+| Head width in the picture | Heads | Right | Always the most common answer | Lowered heads found | "Down" answers right |
+| --- | --- | --- | --- | --- | --- |
+| 18 to 29 pixels | 90 | 80% | 70% | 59% | 70% |
+| 30 to 59 pixels | 222 | 83% | 69% | 66% | 75% |
+| 60 pixels or more | 111 | 68% | 72% | 35% | 42% |
+
+**What it gets wrong,** from looking at all 91 wrong heads:
+
+- **Missed, 54 heads.** About 4 in 10 are seen from behind, often with long hair, where the model has no face to go by. Most of the others show the face, and many of them are only a little lowered.
+- **False, 37 heads.** 28 of them were marked as turned away. Most of these lean over a desk or look sideways at a neighbour. Two are large hats seen from behind.
+
+### All groups on the page
+
+How often each mark got each answer. **This is what the page does today:**
+
+| Mark by hand | Facing the front | Turned away | Can't tell | Heads |
+| --- | --- | --- | --- | --- |
+| Facing the front | **172** | 6 | 6 | 184 |
+| Turned away | 71 | **37** | 5 | 113 |
+| Looking down | 91 | 23 | 12 | 126 |
+| Can't tell | 2 | 6 | **13** | 21 |
+
+- 93% of the heads that face the front are counted as such.
+- **Only 33% of the turned heads are counted as turned away.** 63% are counted as facing the front.
+- 72% of the lowered heads are counted as facing the front, because the page has no group for them.
+- So **the page counts too many heads as facing the front:** 334 of these 423, and 184 by hand.
+
+With the new model, which is not on the page:
+
+| Mark by hand | Facing the front | Looking down | Turned away | Can't tell | Heads |
+| --- | --- | --- | --- | --- | --- |
+| Facing the front | **165** | 9 | 5 | 5 | 184 |
+| Looking down | 46 | **72** | 5 | 3 | 126 |
+| Turned away | 57 | 28 | **25** | 3 | 113 |
+| Can't tell | 0 | 6 | 5 | **10** | 21 |
+
+The page and the marks would then agree for 62% of the 423 heads, and today for 49%. We did not tune any group on these pictures, because then they could not be a test any more.
+
+### Heads found, missed and false
+
+Being marked by hand. The table comes with the next commit.
+
+### The size of the model file
+
+The scores are from [8_export.py](../training/looking-down/8_export.py) on the 344 validation heads. The times are for 40 heads together in Chrome, from [try-model.ts](../apps/web/scripts/try-model.ts):
+
+| File | Size | AUC | Right | WebGPU | WebAssembly |
+| --- | --- | --- | --- | --- | --- |
+| Full | 6.4 MB | 0.927 | 87.2% | 38 ms | 336 ms |
+| **FP16, half precision (chosen)** | **3.4 MB** | 0.927 | 87.2% | 26 ms | 285 ms |
+| INT8, dynamic | 1.6 MB | 0.604 | 69.5% | 732 ms | 338 ms |
+| INT8, static | 1.8 MB | 0.515 | 59.0% | 808 ms | 369 ms |
+
+For FP16, the answers in Chrome and in Python differ by 0.011 at most.
 
 ## Measure it again
 

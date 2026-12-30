@@ -2,9 +2,24 @@
 
 Last updated: 30 December 2026
 
-**Now: Stage 2 is done and live.** [Pull request 1](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/1) was merged into `main` on 30 December 2026. 
+**Now: Stage 2 is done and live.** [Pull request 1](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/1) was merged into `main` on 30 December 2026.
 
-**Being built: Stage 2B, looking down,** on the branch `stage-2b-looking-down`.
+**Stage 2B, looking down: built and tested on the branch `stage-2b-looking-down`,** in [pull request 2](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/2). Not merged yet. The model did not pass its test, so the class view page did not change.
+
+## Stage 2B: looking down, done
+
+- A. Data: one part of SCB-Dataset, kept outside the repo. 25 videos and the pictures without a video number for training, 6 videos for validation, 12 for the test. Seven pictures that show a test room were left out.
+- B. Claude, an AI, marked 1,200 training heads and 402 validation heads. The dataset's "turned" marks also needed a check, because some of those heads are turned and down.
+- C. Anshuman marked 444 test heads and 40 repeats on a page that runs only on this computer. The whole pictures were marked a second time, because the first time they were saved without being looked at.
+- D. Training: MobileNetV3-small, chosen on the validation videos ([runs](../training/looking-down/RUNS.md)). The model, its threshold and the test script were pushed in commit `353487e` before the marks were opened.
+- E. The test ran once. **The rule was not passed:** the model finds 57% of the lowered heads, and the rule asked for 65%. All numbers are in [RESULTS.md](RESULTS.md).
+- F. Not on the page, because of that rule. A finished draft of the page change is kept outside the repo.
+- G. [Model card](MODEL-CARD.md), licence notes and decisions 21 to 24.
+
+Weak points that the test showed:
+
+- The page counts 63% of the turned heads as facing the front. Not tuned, because the test videos may not be used for that.
+- The class view page and the How it works page still say that the counts have not been checked against a hand count. The brief said to leave the page as it is, so Anshuman decides about that text.
 
 ## Stage 2: class view, done
 
@@ -29,11 +44,11 @@ Known weak points:
 
 - Small heads. In a wide, dark NASA picture of a control room (41g-90111, not in the repo) a little over 20 people can be seen. Large class counted 7, and Large room counted 22. This is one picture, not a score.
 - Missed heads are not blurred, because the page can only blur what it finds. In the full lecture hall, one very close head at the bottom, seen from behind, was missed in all 12 frames.
-- False heads. In the test clip with a very small crew, the model can take the badges on a space suit for a head. More looks give more chances for that. Stage 2B should test both.
+- False heads. In the test clip with a very small crew, the model can take the badges on a space suit for a head. More looks give more chances for that. Stage 2B tested both: see [RESULTS.md](RESULTS.md).
 
 Not tested:
 
-- A real class. The browser tests use 7 people, and no count has been properly compared with a hand count.
+- A real class. The browser tests use 7 people, and the hand check in Stage 2B used still pictures, not a video of a whole lesson.
 - Firefox, Safari and a real phone. The webcam tests use a fake camera. Anshuman tried a real webcam on the preview by hand.
 - A real "not enough memory" error. Only the message for it is tested.
 - WebGPU in CI, because GitHub's computers have no graphics card. It was checked by hand on Anshuman's laptop, and gave the same counts as WebAssembly.
@@ -54,7 +69,7 @@ Not tested:
 
 ## Next
 
-- Stage 2B, looking down and a hand check of the counts. See [PLAN.md](PLAN.md).
+- Merge Stage 2B when Anshuman says so. Then Stage 3, the teacher screen. See [PLAN.md](PLAN.md).
 
 ## Blocked
 
