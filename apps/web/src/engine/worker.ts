@@ -5,9 +5,10 @@
 import type { InferenceSession, Tensor } from 'onnxruntime-web'
 import { keepHeadsAndFaces, mergeDoubles, MODEL_SIZE, PARTS, toBoxes, type Part } from './boxes'
 import { countFrame, type Reading } from './counting'
-import { MODEL, RUNTIME, type BigFile, type Runner } from './files'
+import { MODEL, RUNTIME, type Runner } from './files'
 import type { EngineInfo, FromWorker, ReadOptions, ToWorker } from './messages'
 import { DownloadError, problemOf } from './problems'
+import { download, hasGraphicsCard, openModel } from './runtime'
 
 interface Engine extends EngineInfo {
   session: InferenceSession
@@ -26,34 +27,6 @@ const say = (message: FromWorker) => {
   self.postMessage(message)
 }
 
-/** Downloads one file, and checks that all of it arrived. */
-async function download({ url, bytes }: BigFile, onBytes: (count: number) => void) {
-  const response = await fetch(url).catch(() => null)
-  if (!response?.ok || !response.body) throw new DownloadError(url)
-  const file = new Uint8Array(bytes)
-  const reader = response.body.getReader()
-  let at = 0
-  for (;;) {
-    const { done, value } = await reader.read().catch(() => {
-      throw new DownloadError(url)
-    })
-    if (done) break
-    if (at + value.length > bytes) throw new DownloadError(url)
-    file.set(value, at)
-    at += value.length
-    onBytes(value.length)
-  }
-  if (at !== bytes) throw new DownloadError(url)
-  return file
-}
-
-/** Is there a real graphics card? A software one is slower than plain WebAssembly. */
-async function hasGraphicsCard(): Promise<boolean> {
-  if (!('gpu' in navigator)) return false
-  const adapter = await navigator.gpu.requestAdapter().catch(() => null)
-  return adapter !== null && !adapter.info.isFallbackAdapter
-}
-
 async function start(runner: Runner): Promise<Engine> {
   const files = [RUNTIME[runner], ...(model ? [] : [MODEL])]
   const total = files.reduce((sum, file) => sum + file.bytes, 0)
@@ -67,20 +40,10 @@ async function start(runner: Runner): Promise<Engine> {
   if (newModel) model = newModel
   if (!model) throw new DownloadError()
 
-  const ort =
-    runner === 'webgpu'
-      ? await import('onnxruntime-web/webgpu')
-      : await import('onnxruntime-web/wasm')
-  ort.env.wasm.wasmBinary = runtime
-  ort.env.wasm.wasmPaths = { mjs: RUNTIME[runner].loader }
-  const session = await ort.InferenceSession.create(model, {
-    executionProviders: [runner],
-    // Errors only. The warnings are about speed, and they fill the console.
-    logSeverityLevel: 3,
-  })
+  const { ort, session, threads } = await openModel(runner, runtime, model)
   const started: Engine = {
     runner,
-    threads: runner === 'wasm' ? (ort.env.wasm.numThreads ?? 1) : 1,
+    threads,
     session,
     newTensor: (input) => new ort.Tensor('float32', input, [1, 3, MODEL_SIZE, MODEL_SIZE]),
   }

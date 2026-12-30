@@ -70,6 +70,17 @@ After you delete a lesson or an account, Neon's restore window still has it for 
 | Class size | Made for up to 50 students, but not tested with a real class yet. Small heads can be missed, and Large room finds more of them than Large class | [PROGRESS.md](PROGRESS.md) |
 | Vercel previews | They ask for a Vercel login. Hobby allows one shareable link for the whole account | [Shareable links](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/sharable-links) |
 
+## Thermal close-up
+
+These are our own limits.
+
+| Limit | Value |
+| --- | --- |
+| Download | About 6.7 MB at the first answer |
+| Picture | A file that the browser can open, 16 to 4,000 pixels on each side |
+| Colours | Ice blue, iron, rainbow, red hot and white hot, as this one camera makes them. Others don't work |
+| People | The model learned from 10 people, who all seem to be men, with one camera and mostly from the side |
+
 ## Not confirmed on the pages read
 
 - Whether requests that Vercel passes on to Render count as "Fast Origin Transfer", which has its own limit of 10 GB a month on Hobby. A saved lesson of 60 minutes is about 6 KB, so this project stays far below it either way.

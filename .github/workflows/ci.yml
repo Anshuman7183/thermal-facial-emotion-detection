@@ -125,19 +125,23 @@ jobs:
 
   # Runs without the dataset and without PyTorch, which are only needed to train the model.
   training:
-    name: Training checks
+    name: Training checks (${{ matrix.folder }})
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        folder: [looking-down, thermal-emotion]
     defaults:
       run:
-        working-directory: training/looking-down
+        working-directory: training/${{ matrix.folder }}
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: 0.14.0
           enable-cache: true
-          cache-dependency-glob: training/looking-down/uv.lock
+          cache-dependency-glob: training/${{ matrix.folder }}/uv.lock
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .

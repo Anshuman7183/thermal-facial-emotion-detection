@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { HandCheck } from '../components/HandCheck'
+import { percent } from '../components/thermal/Bar'
 import { usePageTitle } from '../lib/hooks'
+import results from '../thermal/results.json'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -20,7 +22,7 @@ export function HowItWorks() {
         <h1>How it works</h1>
         <p className="mt-6 text-xl">
           This is a research demo. It is not a product, and it should not be used to judge real
-          students. The class view and saved lessons work today. The thermal part is not built yet.
+          students.
         </p>
       </header>
 
@@ -32,7 +34,8 @@ export function HowItWorks() {
         </p>
         <p>
           <strong>Thermal close-up.</strong> A thermal camera records heat, not light. For one face
-          about 1 metre away, a separate model will read the emotion from the heat pattern.
+          about 1 metre away, a separate model guesses an acted emotion from the heat pattern. It
+          stays apart from the class view, and nothing from it is saved.
         </p>
         <p>
           One camera can’t do both jobs. At 8 metres, a whole face is less than 7 pixels wide on a
@@ -56,6 +59,33 @@ export function HowItWorks() {
           <li>When the model is not sure enough, the head counts as “can’t tell”.</li>
           <li>The frame is dropped, and only the totals are kept, in this browser.</li>
         </ol>
+      </Section>
+
+      <Section title="How the thermal close-up works">
+        <ol className="list-decimal space-y-3 pl-6">
+          <li>You choose a thermal picture, its colours, and a box around the head.</li>
+          <li>
+            The page turns the colours into grey, where brighter is warmer, and cuts out the head.
+          </li>
+          <li>
+            Our own small model gives a score to five emotions: natural, happy, sad, angry and
+            surprise. When the highest score is too low, the page says “Not sure”.
+          </li>
+          <li>All of this happens inside your browser. The picture is not sent or saved.</li>
+        </ol>
+        <p>
+          <strong>How we tested it.</strong> We trained the model 10 times, each time without one of
+          the 10 people, and tested it on that person. It was right for{' '}
+          {percent(results.main.accuracy)} of the pictures, and always guessing the most common
+          emotion gets {percent(results.main.guess)}. The rule for naming an emotion was fixed
+          before the training.
+        </p>
+        <p>
+          <strong>What we cut off.</strong> The camera prints the date and time on each picture. A
+          model that only read that strip was right for {percent(results.checks.strip.accuracy)},
+          without seeing a face. The <Link to="/thermal-close-up">Thermal close-up page</Link> has
+          all the scores.
+        </p>
       </Section>
 
       <Section title="How a lesson is saved">
@@ -89,7 +119,7 @@ export function HowItWorks() {
         </p>
         <p>
           <strong>Pictures stay with you.</strong> Video frames, face pictures and face measurements
-          are never saved or uploaded. The model runs inside your browser.
+          are never saved or uploaded. The models run inside your browser.
         </p>
         <p>
           <strong>No training pictures.</strong> The pictures used to train a model show real
@@ -107,6 +137,10 @@ export function HowItWorks() {
           different ways. A model’s answer is a guess about a picture, not a fact about a person.
         </p>
         <HandCheck />
+        <p>
+          <strong>The thermal model learned from 10 people.</strong> They acted the emotions in
+          front of one camera, mostly seen from the side, and all of them seem to be men.
+        </p>
         <p>
           <strong>The total can be too low or too high.</strong> The model can miss small heads far
           from the camera, and it can take something else for a head, such as a reflection in a
@@ -141,11 +175,17 @@ export function HowItWorks() {
         </p>
         <p>
           <a href="https://github.com/microsoft/onnxruntime">ONNX Runtime</a> by Microsoft runs the
-          model in the browser, under the MIT License.
+          models in the browser, under the MIT License.
         </p>
         <p>
           The two sample clips are stock clips from Pexels. The{' '}
           <Link to="/class-view">class view page</Link> says who made them and how we changed them.
+        </p>
+        <p>
+          The thermal model was trained on the{' '}
+          <a href="https://doi.org/10.17632/8885sc9p4z.1">Comprehensive Facial Thermal Dataset</a>.
+          The <Link to="/thermal-close-up">Thermal close-up page</Link> has its credits, and those
+          of the two sample pictures.
         </p>
       </Section>
     </article>
