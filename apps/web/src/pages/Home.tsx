@@ -45,8 +45,9 @@ export function Home() {
           </div>
         </dl>
         <p className="mt-10">
-          Today the class view works, but nobody has checked its counts by hand yet. The thermal
-          part is not built yet.
+          Today the class view works, but it counts too many heads as facing the front.{' '}
+          <Link to="/how-it-works">How it works</Link> says how we checked that. The thermal part is
+          not built yet.
         </p>
       </section>
     </>

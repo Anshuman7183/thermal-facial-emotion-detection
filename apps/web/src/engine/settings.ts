@@ -1,8 +1,8 @@
 /**
  * Every threshold of the class view, in one place.
  *
- * They are starting values. They are not tuned, and nobody has checked them against a hand count
- * yet. Stage 2B does that.
+ * They are starting values, and they were never tuned. Stage 2B compared the counts with marks made
+ * by hand: see docs/RESULTS.md. Don't tune them on those test pictures.
  */
 
 /** A head counts when the model is at least this sure of it. */

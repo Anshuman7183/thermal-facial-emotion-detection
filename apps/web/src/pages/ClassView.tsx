@@ -3,6 +3,7 @@ import { MinuteChart } from '../components/class/MinuteChart'
 import { Now } from '../components/class/Now'
 import { Picture } from '../components/class/Picture'
 import { SetUp } from '../components/class/SetUp'
+import { HandCheck } from '../components/HandCheck'
 import { headsIn } from '../engine/counting'
 import type { EngineInfo } from '../engine/messages'
 import { SAMPLES } from '../engine/samples'
@@ -334,22 +335,16 @@ function ReadWithCare() {
     <section className="mt-16 grid gap-x-12 gap-y-5 border-t border-line pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <h2>Read these numbers with care</h2>
       <div className="space-y-4">
-        <p>
-          <strong>These counts have not been checked against a hand count yet.</strong>
-        </p>
+        <HandCheck />
         <p>
           <strong>Facing the front does not prove that a student understands.</strong> Turned away
           does not prove that they don’t.
         </p>
         <p>
-          <strong>Looking down is not recognised yet.</strong> A student who looks down at a
-          notebook can be counted as turned away or can’t tell, even while taking notes.
-        </p>
-        <p>
           <strong>The total can be too low or too high.</strong> The model can miss heads that are
           small, hidden or in the dark. Choose Large room when students are far from the camera. It
-          can also take something else for a head. A head that it misses is not counted, and it may
-          not be blurred either.
+          can also take something else for a head, such as a reflection in a window. A head that it
+          misses is not counted, and it may not be blurred either.
         </p>
       </div>
     </section>
