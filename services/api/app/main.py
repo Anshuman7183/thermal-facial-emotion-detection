@@ -18,6 +18,9 @@ logger = logging.getLogger(__name__)
 def explain(_: Request, error: Exception) -> JSONResponse:
     """Says what is wrong. The standard answer would repeat what was sent, even a password."""
     assert isinstance(error, RequestValidationError)  # noqa: S101
+    if error.errors()[0]["loc"][0] == "path":
+        # An address that can't be a lesson is the same as a lesson that does not exist.
+        return JSONResponse({"detail": lessons.NOT_FOUND.detail}, 404)
     problems = [
         f"{'.'.join(str(part) for part in problem['loc'][1:])[:60] or 'body'}: {problem['msg']}"
         for problem in error.errors()[:3]

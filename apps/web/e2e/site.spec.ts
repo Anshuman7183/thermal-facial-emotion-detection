@@ -1,6 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { answerForApi, API_STATUS } from './helpers'
+import { answerForApi, API_STATUS, expectAccessible } from './helpers'
 
 const PAGES = [
   ['/', 'How far away can a camera still see a face?', 'Home'],
@@ -36,13 +35,7 @@ for (const [path, heading, name] of PAGES) {
     )
     await expect(page.getByRole('status')).toHaveText('API and database awake')
 
-    const tooWide = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    )
-    expect(tooWide).toBe(0)
-
-    const { violations } = await new AxeBuilder({ page }).analyze()
-    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' ')}`)).toEqual([])
+    await expectAccessible(page)
     expect(problems).toEqual([])
   })
 }

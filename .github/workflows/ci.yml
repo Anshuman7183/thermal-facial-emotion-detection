@@ -46,6 +46,15 @@ jobs:
     defaults:
       run:
         working-directory: apps/web
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: thermal_test
+          # A throwaway database that exists only during this job.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -d thermal_test" --health-interval 2s --health-retries 30
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
@@ -56,7 +65,26 @@ jobs:
           require-lockfile: true
       # Playwright advises against caching browsers: restoring takes as long as downloading.
       - run: pnpm exec playwright install --with-deps chromium
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.14.0
+          enable-cache: true
+          cache-dependency-glob: services/api/uv.lock
+      - name: Start the real API for the test that saves a lesson
+        working-directory: services/api
+        env:
+          DATABASE_URL: postgresql://postgres@localhost:5432/thermal_test
+          PORT: 8010
+        run: |
+          uv sync --locked
+          nohup uv run python -m app.start > "$RUNNER_TEMP/api.log" 2>&1 &
+          curl --retry 30 --retry-delay 1 --retry-all-errors -fsS localhost:8010/ready
       - run: pnpm e2e --project=${{ matrix.size }}
+        env:
+          REAL_API: "1"
+          API_URL: http://localhost:8010
+      - if: ${{ always() }}
+        run: cat "$RUNNER_TEMP/api.log"
       - uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
@@ -78,7 +106,7 @@ jobs:
           POSTGRES_DB: thermal_test
           # A throwaway database that exists only during this job.
           POSTGRES_HOST_AUTH_METHOD: trust
-        ports: ['5432:5432']
+        ports: ["5432:5432"]
         options: --health-cmd "pg_isready -d thermal_test" --health-interval 2s --health-retries 30
     env:
       TEST_DATABASE_URL: postgresql://postgres@localhost:5432/thermal_test

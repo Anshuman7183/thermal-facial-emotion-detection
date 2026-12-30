@@ -1,4 +1,6 @@
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useNavigate } from 'react-router'
+import { Button, MAIN, OTHER } from '../components/Button'
 import { MinuteChart } from '../components/class/MinuteChart'
 import { Now } from '../components/class/Now'
 import { Picture } from '../components/class/Picture'
@@ -8,6 +10,8 @@ import { headsIn } from '../engine/counting'
 import type { EngineInfo } from '../engine/messages'
 import { SAMPLES } from '../engine/samples'
 import { ClassSession, type Problem, type State } from '../engine/session'
+import { setCurrentLesson } from '../lesson/current'
+import { lessonOf } from '../lesson/lesson'
 import { usePageTitle } from '../lib/hooks'
 
 const PROBLEMS: Record<Problem, [title: string, help: string]> = {
@@ -64,25 +68,6 @@ const SAYS: Record<State['phase'], string> = {
 
 const megabytes = (bytes: number) => (bytes / 1_000_000).toFixed(0)
 
-const main =
-  'cursor-pointer border-2 border-ink bg-ink px-5 py-2.5 font-bold text-ground hover:bg-ground hover:text-ink'
-const other =
-  'cursor-pointer border-2 border-ink px-5 py-2.5 font-bold hover:bg-ink hover:text-ground'
-
-interface ButtonProps {
-  look: string
-  onClick: () => void
-  children: ReactNode
-}
-
-function Button({ look, onClick, children }: ButtonProps) {
-  return (
-    <button type="button" className={look} onClick={onClick}>
-      {children}
-    </button>
-  )
-}
-
 function engineName({ runner, threads }: EngineInfo): string {
   if (runner === 'webgpu') return 'the graphics card (WebGPU)'
   return `the processor (WebAssembly, ${String(threads)} ${threads === 1 ? 'thread' : 'threads'})`
@@ -93,6 +78,8 @@ export function ClassView() {
   const [session] = useState(() => new ClassSession())
   const state = useSyncExternalStore(session.subscribe, session.getState)
   const { phase, problem } = state
+  const navigate = useNavigate()
+  const lesson = phase === 'choose' ? lessonOf(state) : null
 
   useEffect(
     () => () => {
@@ -129,7 +116,7 @@ export function ClassView() {
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
               {phase === 'running' && (
                 <Button
-                  look={main}
+                  look={MAIN}
                   onClick={() => {
                     session.pause()
                   }}
@@ -139,7 +126,7 @@ export function ClassView() {
               )}
               {phase === 'paused' && (
                 <Button
-                  look={main}
+                  look={MAIN}
                   onClick={() => {
                     session.go()
                   }}
@@ -148,7 +135,7 @@ export function ClassView() {
                 </Button>
               )}
               <Button
-                look={other}
+                look={OTHER}
                 onClick={() => {
                   session.stop()
                 }}
@@ -174,6 +161,20 @@ export function ClassView() {
               ? 'The video has ended. The totals stay until you start again.'
               : SAYS[phase]}
           </p>
+          {lesson && (
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <Button
+                look={MAIN}
+                onClick={() => {
+                  setCurrentLesson(lesson)
+                  void navigate('/lessons/new')
+                }}
+              >
+                See the lesson
+              </Button>
+              <span>The totals as a report, to save, download or print.</span>
+            </div>
+          )}
           {settingUp && state.blur && (
             <p className="mt-3 text-[0.95rem]">
               The whole picture is blurred until the first heads are found.
@@ -244,7 +245,7 @@ function Choose({ session, opening }: { session: ClassSession; opening: boolean 
       </p>
       <div className="flex flex-wrap gap-4">
         <label
-          className={`${main} has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-ink`}
+          className={`${MAIN} has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-ink`}
         >
           Open a video
           <input
@@ -261,7 +262,7 @@ function Choose({ session, opening }: { session: ClassSession; opening: boolean 
         </label>
         <button
           type="button"
-          className={`${other} disabled:opacity-60`}
+          className={`${OTHER} disabled:opacity-60`}
           disabled={opening}
           onClick={() => {
             void session.openWebcam()
@@ -275,7 +276,7 @@ function Choose({ session, opening }: { session: ClassSession; opening: boolean 
         {SAMPLES.map((sample) => (
           <Button
             key={sample.name}
-            look={other}
+            look={OTHER}
             onClick={() => {
               void session.openSample(sample)
             }}
@@ -314,7 +315,7 @@ function Start({ session, state }: { session: ClassSession; state: State }) {
   return (
     <div className="mt-8">
       <Button
-        look={main}
+        look={MAIN}
         onClick={() => {
           void session.start()
         }}

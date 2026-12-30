@@ -1,6 +1,6 @@
 /** Finds out if the API and database are awake, without ever showing an error while they start. */
 
-export type Status = 'checking' | 'waking' | 'awake' | 'database-down' | 'not-answering' | 'not-set'
+export type Status = 'checking' | 'waking' | 'awake' | 'database-down' | 'not-answering'
 
 export const STATUS_TEXT: Record<Status, string> = {
   checking: 'Checking the API and database',
@@ -8,7 +8,6 @@ export const STATUS_TEXT: Record<Status, string> = {
   awake: 'API and database awake',
   'database-down': 'API awake, database not answering',
   'not-answering': 'API not answering right now. The rest of the site still works.',
-  'not-set': 'API address not set',
 }
 
 const SHOW_WAKING_AFTER = 3_000
@@ -16,15 +15,12 @@ const RETRY_EVERY = 5_000
 const GIVE_UP_AFTER = 180_000
 const REQUEST_LIMIT = 30_000
 
-/** `https://api.example/` and `https://api.example` must both ask `https://api.example/ready`. */
-const withoutEndSlash = (address: string) => address.replace(/\/+$/, '')
+/** Our own address. Vercel sends everything under /api on to the API on Render. */
+const READY = '/api/ready'
 
-async function askOnce(
-  apiUrl: string,
-  signal: AbortSignal,
-): Promise<'awake' | 'database-down' | 'no-answer'> {
+async function askOnce(signal: AbortSignal): Promise<'awake' | 'database-down' | 'no-answer'> {
   try {
-    const response = await fetch(`${withoutEndSlash(apiUrl)}/ready`, {
+    const response = await fetch(READY, {
       signal: AbortSignal.any([signal, AbortSignal.timeout(REQUEST_LIMIT)]),
     })
     const body = (await response.json()) as { database?: unknown } | null
@@ -37,18 +33,13 @@ async function askOnce(
 }
 
 /**
- * Reports the status until everything is awake, then stops.
+ * Reports the status until everything is awake, then stops and gives the last status.
  * It never asks again after that, so an open tab can't keep the free API awake.
  */
 export async function watchStatus(
-  apiUrl: string | undefined,
   report: (status: Status) => void,
   signal: AbortSignal,
-): Promise<void> {
-  if (!apiUrl) {
-    report('not-set')
-    return
-  }
+): Promise<Status> {
   const showWaking = setTimeout(() => {
     report('waking')
   }, SHOW_WAKING_AFTER)
@@ -59,18 +50,20 @@ export async function watchStatus(
   const stopped = () => signal.aborted
   const giveUpAt = Date.now() + GIVE_UP_AFTER
   while (!stopped()) {
-    const answer = await askOnce(apiUrl, signal)
-    if (stopped()) return
+    const answer = await askOnce(signal)
+    if (stopped()) break
     clearTimeout(showWaking)
     if (answer === 'awake') {
       report('awake')
-      return
+      return 'awake'
     }
     if (Date.now() >= giveUpAt) {
-      report(answer === 'no-answer' ? 'not-answering' : 'database-down')
-      return
+      const last = answer === 'no-answer' ? 'not-answering' : 'database-down'
+      report(last)
+      return last
     }
     report('waking')
     await new Promise((resolve) => setTimeout(resolve, RETRY_EVERY))
   }
+  return 'not-answering'
 }
