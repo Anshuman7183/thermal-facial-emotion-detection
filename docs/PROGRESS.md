@@ -8,7 +8,7 @@ Last updated: 30 December 2026
 
 **Stages 3 and 4, the teacher screen, sign-in and saved lessons, are done and live,** in [pull request 3](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/3).
 
-**Stages 5 and 6, the thermal emotion model and its page, are built,** in [pull request 4](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/4). The model passed its rule.
+**Stages 5 and 6, the thermal emotion model and its page, are done,** in [pull request 4](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/4). The model passed its rule.
 
 ## Stages 5 and 6: the thermal model and its page
 
