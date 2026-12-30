@@ -21,6 +21,8 @@ Last updated: 30 December 2026
 
 The recipe was chosen from several attempts on the same 10 people, so a clean check needs new people. Not tested: the same things as in stages 5 and 6.
 
+Checked on the live site, 30 December 2026, after the merge: 110 of the 112 browser tests passed at the first try. In two class view tests the 15 MB class view model did not download in time, with four tests at once. Run again three times at both sizes, they all passed. That code did not change. On the laptop, the first thermal answer took 3.1 seconds with a download of 18.5 MB, and the next ones a median of 0.21 seconds.
+
 ## Stages 5 and 6: the thermal model and its page
 
 - A. Data: 2,274 of 2,485 pictures, of 10 people, kept outside the repo. 211 were left out, because it is not certain who is in them.
