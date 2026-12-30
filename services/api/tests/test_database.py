@@ -7,15 +7,27 @@ import pytest
 from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.runtime.migration import MigrationContext
-from sqlalchemy import Connection, Engine, delete, func, insert, inspect, select
+from sqlalchemy import Connection, Engine, delete, func, insert, inspect, select, text
 from sqlalchemy.exc import IntegrityError
 
 from app.db import alembic_config
-from app.models import Base, Lesson, LessonMinute
+from app.models import Account, Base, Lesson, LessonMinute
+
+
+def add_account(connection: Connection) -> uuid.UUID:
+    name = uuid.uuid4().hex
+    return connection.execute(
+        insert(Account)
+        .values(username=name, password_hash="x", recovery_hash="x")
+        .returning(Account.id)
+    ).scalar_one()
 
 
 def add_lesson(connection: Connection, **changes: Any) -> uuid.UUID:
     values = {
+        "id": uuid.uuid4(),
+        "account_id": changes.get("account_id") or add_account(connection),
+        "note": "",
         "title": "Test lesson",
         "source": "sample",
         "started_at": func.now(),
@@ -29,7 +41,8 @@ def add_lesson(connection: Connection, **changes: Any) -> uuid.UUID:
 def add_minute(connection: Connection, lesson_id: uuid.UUID, **changes: int) -> None:
     values = {
         "minute": 0,
-        "faces_found": 10,
+        "frames": 1,
+        "heads_found": 10,
         "facing_front": 6,
         "looking_down": 2,
         "turned_away": 1,
@@ -73,13 +86,14 @@ def test_a_wrong_lesson_is_refused(
     [
         ({"minute": -1}, "not_negative"),
         # Each of these still adds up, so only the "not negative" rule can refuse it.
-        ({"faces_found": -1, "facing_front": -5}, "not_negative"),
+        ({"heads_found": -1, "facing_front": -5}, "not_negative"),
         ({"facing_front": -1, "looking_down": 9}, "not_negative"),
         ({"looking_down": -1, "facing_front": 9}, "not_negative"),
         ({"turned_away": -1, "facing_front": 8}, "not_negative"),
         ({"unclear": -1, "facing_front": 8}, "not_negative"),
-        ({"faces_found": 11}, "groups_add_up"),
+        ({"heads_found": 11}, "groups_add_up"),
         ({"unclear": 0}, "groups_add_up"),
+        ({"frames": 0}, "has_frames"),
     ],
 )
 def test_wrong_counts_are_refused(
@@ -111,15 +125,42 @@ def test_deleting_a_lesson_deletes_only_its_minutes(connection: Connection) -> N
     assert left == [second]
 
 
+def test_deleting_an_account_deletes_only_its_lessons(connection: Connection) -> None:
+    first, second = add_account(connection), add_account(connection)
+    for account in (first, second):
+        add_minute(connection, add_lesson(connection, account_id=account))
+    connection.execute(delete(Account).where(Account.id == first))
+    assert connection.execute(select(Lesson.account_id)).scalars().all() == [second]
+    assert count_minutes(connection) == 1
+
+
 def test_migration_goes_up_down_and_up_again(database_url: str, engine: Engine) -> None:
-    ours = {"lessons", "lesson_minutes"}
+    ours = {"lessons", "lesson_minutes", "accounts", "sessions", "attempts"}
     config = alembic_config(database_url)
     command.upgrade(config, "head")
+    with engine.begin() as connection:
+        connection.execute(delete(Account))
     assert ours <= set(inspect(engine).get_table_names())
     command.downgrade(config, "base")
     assert not ours & set(inspect(engine).get_table_names())
     command.upgrade(config, "head")
     assert ours <= set(inspect(engine).get_table_names())
+
+
+def test_the_new_tables_wait_when_there_are_old_lessons(database_url: str, engine: Engine) -> None:
+    config = alembic_config(database_url)
+    with engine.begin() as connection:
+        connection.execute(delete(Account))
+    command.downgrade(config, "0001")
+    old = "INSERT INTO lessons (title, source, started_at, duration_seconds)"
+    with engine.begin() as connection:
+        connection.execute(text(old + " VALUES ('Old', 'video', now(), 60)"))
+    with pytest.raises(RuntimeError, match="not empty"):
+        command.upgrade(config, "head")
+    assert "accounts" not in inspect(engine).get_table_names()
+    with engine.begin() as connection:
+        assert connection.execute(text("DELETE FROM lessons")).rowcount == 1
+    command.upgrade(config, "head")
 
 
 def test_migration_matches_the_models(connection: Connection) -> None:

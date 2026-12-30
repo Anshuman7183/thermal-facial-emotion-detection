@@ -9,6 +9,7 @@ class Settings(BaseSettings):
 
     # SecretStr prints as ********, so the connection string can't end up in a log by accident.
     database_url: SecretStr | None = None
-    # The live website, for example https://example.vercel.app
+    # The live website, for example https://example.vercel.app. Only it may change anything.
+    # Empty on your computer, where every localhost address may.
     web_origin: str | None = None
     port: int = 8010
