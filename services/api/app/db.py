@@ -24,6 +24,8 @@ def make_engine(url: str) -> Engine:
         pool_size=2,
         max_overflow=0,
         pool_timeout=3,
+        # Error texts must never hold a note or a hash.
+        hide_parameters=True,
         connect_args={"connect_timeout": 5},
     )
 

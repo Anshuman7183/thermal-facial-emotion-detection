@@ -5,13 +5,20 @@ Without it they are skipped on your computer, but in GitHub Actions they fail.
 """
 
 import os
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 
 import pytest
 from alembic import command
-from sqlalchemy import Connection, Engine, create_engine, make_url, pool
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
+from sqlalchemy import Connection, Engine, create_engine, delete, make_url, pool
 
 from app.db import alembic_config
+from app.main import create_app
+from app.models import Account, Attempt
+from app.settings import Settings
+
+SITE = "https://thermal.example"
 
 
 @pytest.fixture(scope="session")
@@ -46,3 +53,19 @@ def connection(migrated: str, engine: Engine) -> Iterator[Connection]:
     with engine.connect() as connection:
         yield connection
         connection.rollback()
+
+
+@pytest.fixture
+def site_api(migrated: str, engine: Engine) -> Iterator[Callable[[], TestClient]]:
+    """Makes browsers that are on our own site, each with its own cookies. Starts empty."""
+    with engine.begin() as connection:
+        connection.execute(delete(Account))
+        connection.execute(delete(Attempt))
+    app = create_app(Settings(database_url=SecretStr(migrated), web_origin=SITE))
+    yield lambda: TestClient(app, base_url=SITE, headers={"Origin": SITE})
+    app.state.engine.dispose()
+
+
+@pytest.fixture
+def api(site_api: Callable[[], TestClient]) -> TestClient:
+    return site_api()
