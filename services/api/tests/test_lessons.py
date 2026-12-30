@@ -134,6 +134,7 @@ def test_another_account_gets_the_same_answer_as_for_no_lesson(site_api: Browser
             assert response.status_code == 404
             assert response.json() == {"detail": "There is no lesson here."}
     assert stranger.get("/lessons").json() == []
+    assert stranger.get("/lessons/not-an-id").json() == {"detail": "There is no lesson here."}
     assert teacher.get(f"/lessons/{lesson_id}").json()["title"] == "Private"
 
 

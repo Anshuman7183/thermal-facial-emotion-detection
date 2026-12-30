@@ -7,7 +7,7 @@ Each stage ends with passing tests, a short report and a stop. Only one stage is
 | 1 | Repo, basic site, API, database, live links |
 | 2 | Class view: heads and head direction from a video or webcam |
 | 2B | A "looking down" model that we train ourselves, and a test of every group against marks made by hand. Built and tested. The model did not pass, so the page has no such group |
-| 3 | Teacher screen: class totals over time |
+| 3 | Teacher screen: a report of one lesson, as class totals. Built together with stage 4 |
 | 4 | Sign-in and saved lessons |
 | 5 | Thermal training notebook, tested on people the model has never seen |
 | 6 | Thermal close-up page |
@@ -25,6 +25,6 @@ Two cameras are needed because of distance. A low-cost thermal camera (256 pixel
 
 - **Web:** React, TypeScript, Vite and Tailwind in `apps/web`, on Vercel Hobby. A single-page app.
 - **Models:** run inside the visitor's browser, in a Web Worker with ONNX Runtime. They use the graphics card (WebGPU) when there is one, and WebAssembly when there isn't. Video is never uploaded, and the server never sees an image.
-- **API:** Python FastAPI in `services/api`, on Render's free plan. It sleeps after 15 quiet minutes and takes about a minute to wake. The class view and the thermal page must work while it is asleep.
-- **Database:** Neon Postgres, free plan. It holds lesson totals only.
+- **API:** Python FastAPI in `services/api`, on Render's free plan. The site reaches it at `/api`, on its own address. It sleeps after 15 quiet minutes and takes about a minute to wake. The class view, the report and the thermal page must work while it is asleep.
+- **Database:** Neon Postgres, free plan. It holds accounts and class totals of saved lessons, and nothing about one student.
 - **Training:** in `training/`. The small "looking down" model was trained on Anshuman's laptop. The thermal model, from Stage 5, will use free Google Colab or Kaggle notebooks.

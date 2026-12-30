@@ -20,7 +20,7 @@ export function HowItWorks() {
         <h1>How it works</h1>
         <p className="mt-6 text-xl">
           This is a research demo. It is not a product, and it should not be used to judge real
-          students. The class view works today. The thermal part is not built yet.
+          students. The class view and saved lessons work today. The thermal part is not built yet.
         </p>
       </header>
 
@@ -54,13 +54,37 @@ export function HowItWorks() {
             to either side, counts as facing the front. Any other direction counts as turned away.
           </li>
           <li>When the model is not sure enough, the head counts as “can’t tell”.</li>
-          <li>The frame is dropped, and only the totals are kept, until you leave the page.</li>
+          <li>The frame is dropped, and only the totals are kept, in this browser.</li>
         </ol>
+      </Section>
+
+      <Section title="How a lesson is saved">
+        <p>
+          <strong>First it is only in your browser.</strong> The report, the CSV file and the print
+          are made there, without an account. A reload or a closed page loses a lesson that isn’t
+          saved.
+        </p>
+        <p>
+          <strong>Save sends class totals.</strong> For each minute, that is the number of frames
+          and the sum of each group. With them go the name, your note, the start time, the length
+          and where the lesson came from. Our server refuses anything else. The{' '}
+          <Link to="/lessons">Lessons page</Link> has the full list, and tells how to delete it.
+        </p>
+        <p>
+          <strong>Minutes to look at.</strong> The report picks at most three minutes in which the
+          share facing the front was at least 10 points below the average of the same lesson. We
+          chose the 10 points ourselves. The numbers can’t say why it fell.
+        </p>
+        <p>
+          <strong>Signing in.</strong> You choose a username and a password, and get a recovery
+          code. The server keeps them scrambled, so nobody can read them there. One cookie keeps you
+          signed in for 7 days. It is not used for anything else.
+        </p>
       </Section>
 
       <Section title="Privacy rules">
         <p>
-          <strong>Class totals only.</strong> The class view never stores, shows or exports a label,
+          <strong>Class totals only.</strong> The site never stores, shows or exports a label,
           score, name or ID for one student.
         </p>
         <p>

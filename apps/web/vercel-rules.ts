@@ -8,6 +8,7 @@ interface VercelRules {
 
 /**
  * Makes `vite preview` follow vercel.json: the same headers, and an error for a missing file.
+ * Requests to `/api/` go on to the proxy in vite.config.ts.
  * So the browser tests run under the same rules as the live site.
  */
 export function vercelRules(): Plugin {

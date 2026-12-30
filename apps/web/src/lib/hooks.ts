@@ -22,14 +22,14 @@ export function usePageTitle(page: string) {
   }, [page])
 }
 
-export function useStatus(apiUrl: string | undefined): Status {
+export function useStatus(): Status {
   const [status, setStatus] = useState<Status>('checking')
   useEffect(() => {
     const stop = new AbortController()
-    void watchStatus(apiUrl, setStatus, stop.signal)
+    void watchStatus(setStatus, stop.signal)
     return () => {
       stop.abort()
     }
-  }, [apiUrl])
+  }, [])
   return status
 }

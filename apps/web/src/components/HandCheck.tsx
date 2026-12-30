@@ -1,4 +1,5 @@
-const RESULTS =
+/** Our own test of the counts. */
+export const RESULTS =
   'https://github.com/Anshuman7183/thermal-facial-emotion-detection/blob/main/docs/RESULTS.md#class-view-is-it-right'
 
 /** What the test against marks made by hand showed. The numbers are from docs/RESULTS.md. */
