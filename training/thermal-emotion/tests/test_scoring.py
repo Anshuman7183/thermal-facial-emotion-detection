@@ -3,7 +3,15 @@ from pathlib import Path
 import numpy as np
 
 from lib.dataset import match
-from lib.scoring import confusion, macro_f1, not_sure_limit, rule, score
+from lib.scoring import (
+    compare,
+    confusion,
+    macro_f1,
+    not_sure_limit,
+    replace_rule,
+    rule,
+    score,
+)
 
 TRUTH = np.tile(np.arange(5), 40)
 PERSON = np.repeat(np.arange(1, 11), 20)
@@ -53,3 +61,31 @@ def test_a_person_is_known_only_when_one_folder_has_the_same_file() -> None:
     first, second, third = (Path(f"emotion/x/sad/IRON/{n}") for n in "abc")
     emotions = {first: "hash-a", second: "hash-b", third: "hash-c"}
     assert match(emotions, people) == {first: None, second: 3, third: None}
+
+
+def test_a_new_model_must_be_better_for_seven_people() -> None:
+    wrong = (TRUTH + 1) % 5
+    first = np.where(np.arange(len(TRUTH)) % 2 == 0, TRUTH, wrong)
+    for better, passed in ((6, False), (7, True)):
+        # Everybody else stays exactly as good as before.
+        new = np.where(better >= PERSON, TRUTH, first)
+        step = compare(TRUTH, first, new, PERSON)
+        assert step["people_better"] == better
+        assert step["people"] == [0.5] * better + [0] * (10 - better)
+        assert step["difference"] == better / 20
+        assert step["range"][0] <= step["difference"] <= step["range"][1]
+        assert replace_rule(score(TRUTH, new, PERSON), step)["passed"] is passed
+
+
+def test_a_model_that_is_worse_on_average_does_not_replace() -> None:
+    # A little better for eight people, and much worse for two.
+    place = np.arange(len(TRUTH)) % 20
+    wrong = (TRUTH + 1) % 5
+    first = np.where(place < 16, TRUTH, wrong)
+    new = np.where(PERSON <= 8, np.where(place < 17, TRUTH, wrong), wrong)
+    step = compare(TRUTH, first, new, PERSON)
+    result = replace_rule(score(TRUTH, new, PERSON), step)
+    assert step["people_better"] == 8
+    assert result["passes_page_rule"]
+    assert not result["better_on_average"]
+    assert not result["passed"]

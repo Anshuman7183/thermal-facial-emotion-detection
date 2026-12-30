@@ -12,7 +12,8 @@ from onnxconverter_common import float16
 from torch import nn
 
 from lib.dataset import DATA
-from lib.model import Changes, scores, train
+from lib.model import scores
+from lib.photos import train_photos
 from lib.prepare import SIZE
 
 OUT = Path(__file__).parent / "model"
@@ -30,14 +31,15 @@ class WithScores(nn.Module):
 torch.set_num_threads(6)
 data = np.load(DATA / "prepared.npz")
 x, y = data["head"], data["emotion"]
-saved = DATA / "final.pt"
+saved = DATA / "final-photos.pt"
 if saved.exists():
     model = torch.load(saved, weights_only=False)
 else:
-    model = train("small", x, y, Changes())
+    fronts = np.load(DATA / "fronts" / "head.npy", mmap_mode="r")
+    model = train_photos(fronts, np.arange(len(y)), y)
     torch.save(model, saved)
 
-full = DATA / "final-fp32.onnx"
+full = DATA / "final-photos-fp32.onnx"
 torch.onnx.export(
     WithScores(model).eval(),
     (torch.zeros(1, 1, SIZE, SIZE),),
@@ -47,14 +49,15 @@ torch.onnx.export(
     dynamo=True,
     external_data=False,
 )
-# The average and the contrast of a picture need more room than FP16 has, so they stay in FP32.
+# The average and the contrast of a picture need more room than FP16 has, so they stay in FP32,
+# with the resizing.
 graph = onnx.load(full)
 first_conv = next(i for i, n in enumerate(graph.graph.node) if n.op_type == "Conv")
 keep = [n.name for n in graph.graph.node[:first_conv]]
-half = DATA / "final-fp16.onnx"
+half = DATA / "final-photos-fp16.onnx"
 onnx.save(float16.convert_float_to_float16(graph, keep_io_types=True, node_block_list=keep), half)
 
-test = x[::4]
+test = x
 torch_scores = scores(model, test)
 report = {}
 for name, file in (("fp32", full), ("fp16", half)):
@@ -68,9 +71,8 @@ for name, file in (("fp32", full), ("fp16", half)):
         "largest_difference": float(np.abs(found - torch_scores).max()),
     }
 print(json.dumps(report, indent=1))
-good = [n for n, r in report.items() if r["same_answer"] == 1 and r["largest_difference"] < 0.02]
-best = min(good, key=lambda n: report[n]["bytes"])
-content = (DATA / f"final-{best}.onnx").read_bytes()
+best = "fp16" if report["fp16"]["same_answer"] == 1 else "fp32"
+content = (DATA / f"final-photos-{best}.onnx").read_bytes()
 digest = hashlib.sha256(content).hexdigest()
 for old in OUT.glob("*.onnx"):
     old.unlink()

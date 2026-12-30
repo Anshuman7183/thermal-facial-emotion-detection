@@ -1,16 +1,16 @@
 {
- "file": "thermal-emotion-6b035fc9.onnx",
- "sha256": "6b035fc9236a6dfa03aa14e7e4f1fa1566ac7258896600361d399573bcc3dbf4",
- "kept": "fp16",
- "pictures_compared": 569,
+ "file": "thermal-emotion-85a8c834.onnx",
+ "sha256": "85a8c834c6db5d0bfef48e010fcc1053777fc1b7cd1dfc66923394cc699e66ef",
+ "kept": "fp32",
+ "pictures_compared": 2274,
  "fp32": {
-  "bytes": 6440703,
+  "bytes": 16590275,
   "same_answer": 1.0,
-  "largest_difference": 5.066394805908203e-06
+  "largest_difference": 6.735324859619141e-06
  },
  "fp16": {
-  "bytes": 3410077,
-  "same_answer": 1.0,
-  "largest_difference": 0.015989601612091064
+  "bytes": 8607524,
+  "same_answer": 0.9986807387862797,
+  "largest_difference": 0.0219041109085083
  }
 }

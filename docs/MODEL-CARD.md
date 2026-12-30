@@ -7,16 +7,18 @@ We trained two models. The site uses the first one. The second did not pass its 
 
 ## Model card: thermal emotion
 
-A small model that sees one head from a thermal picture and gives a score to five **acted** emotions: natural, happy, sad, angry and surprise. **On people it had never seen, it was right for 49% of the pictures. Always guessing the most common emotion gets 21%.**
+A small model that sees one head from a thermal picture and gives a score to five **acted** emotions: natural, happy, sad, angry and surprise. **On people it had never seen, it was right for 53% of the pictures. Always guessing the most common emotion gets 21%.**
+
+It is our second model. The first one got 49%, and is no longer on the site.
 
 | | |
 | --- | --- |
-| File | [`thermal-emotion-6b035fc9.onnx`](../training/thermal-emotion/model/thermal-emotion-6b035fc9.onnx), 3,410,077 bytes, ONNX, FP16 |
-| Network | MobileNetV3-small, about 1.5 million weights |
-| Input | A grey square of 160 by 160 pixels with one head, where brighter is warmer |
-| Output | Five scores that add up to 1. Under 0.59, the page says "Not sure" |
+| File | [`thermal-emotion-85a8c834.onnx`](../training/thermal-emotion/model/thermal-emotion-85a8c834.onnx), 16,590,275 bytes, ONNX, FP32 |
+| Network | EfficientNet-B0, about 4 million weights. Everything after `blocks[4]` was retrained here |
+| Input | A grey square of 160 by 160 pixels with one head, where brighter is warmer. The file itself evens the contrast and resizes to 192 by 192 |
+| Output | Five scores that add up to 1. Under 0.53, the page says "Not sure" |
 | Made by | Anshuman Anand Nayak, with Claude (an AI), 30 December 2026 |
-| Licence | MIT, like the code. Keep the credit for the dataset (CC BY 4.0) and for the first weights (timm, Apache 2.0) |
+| Licence | **Non-commercial research only.** The MIT License of the code does not cover it. See below |
 
 ### What it is for
 
@@ -27,32 +29,41 @@ Research and learning: to show what a model can and can't read from a thermal pi
 - Judging students, patients, workers or anyone else. A face doesn't prove a feeling.
 - Emotion recognition at school or at work. The [EU AI Act, Article 5](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-5) bans it, except for medical or safety reasons.
 - Any decision about a person.
+- Anything commercial.
 
 ### The data
 
 2,274 of the 2,485 emotion pictures in the [Comprehensive Facial Thermal Dataset](DATA.md#datasets), of 10 people. The other 211 were left out, because we could not tell for certain who is in them.
 
+The starting network, `enet_b0_8_best_afew` from [EmotiEffLib](https://github.com/HSE-asavchenko/face-emotion-recognition), learned before from VGGFace2 (faces) and AffectNet (photos of emotions). We never had those photos.
+
 ### Results
 
-Tested by leaving one person out, 10 times. The [plan](../training/thermal-emotion/README.md#the-plan) was pushed before the first full run. All tables are in [RESULTS.md](RESULTS.md#thermal-emotion-is-it-right).
+Tested by leaving one person out, 10 times. The [recipe and the rule](../training/thermal-emotion/README.md#the-second-recipe) were pushed before the full run. All tables are in [RESULTS.md](RESULTS.md#thermal-emotion-is-it-right).
 
-| | Result |
-| --- | --- |
-| Right on unseen people | **49%**, 95% range 42 to 56% |
-| Macro F1 | 0.48 |
-| Always guessing | 21% |
-| Worst and best person | 33% and 66% |
+| | This model | First model |
+| --- | --- | --- |
+| Right on unseen people | **53%**, 95% range 46 to 60% | 49%, 42 to 56% |
+| Macro F1 | 0.53 | 0.48 |
+| Always guessing | 21% | 21% |
+| Worst and best person | 33% and 67% | 33% and 66% |
+
+It is better than the first model for 8 of the 10 people, by 4 points on average (95% range 2 to 6).
 
 **This exact file has no score of its own.** It was trained on all 10 people, so nobody is left to test it on. The score belongs to the recipe.
 
 ### Weak points
 
+- **The score may be slightly too kind.** This recipe was chosen from several attempts on the same 10 people, and so was the head crop. **A clean check needs new people.**
 - **Only 10 people, one camera (UNI-T UTi165A).** All seem to be men, and most heads are seen from the side. Women, children and other cameras were not tested.
-- **The score may be slightly too kind,** because the head crop was chosen after a rough test on the same 10 people.
-- **A natural face is called angry more often than natural.**
-- A model that sees only the area outside the head gets 26%, a little more than guessing. So the room or the clothes may help slightly.
-- For surprise, the model also looks at the two top corners, which are not the face.
+- **It still depends on the person:** 91% with people it already knew, and 53% with new ones.
+- **A sad face is called natural almost as often as sad.** Only 29% of the sad pictures are right.
+- For sad, a fifth of the Grad-CAM map is in the top left corner, which is not the face.
 - It always gives five scores, also for a picture without a face.
+
+### Licence
+
+The code of EmotiEffLib is Apache 2.0, but its page names no licence for the trained files. AffectNet's agreement allows only non-commercial research and education, and says nothing about models trained on it. So the terms are **not clear**, and we take the careful side: **this model file is for non-commercial research only.** Keep the credit for the dataset (CC BY 4.0) and for EmotiEffLib. Details are in [DATA.md](DATA.md#models).
 
 ## Model card: looking down
 

@@ -7,6 +7,7 @@ import numpy as np
 from lib.dataset import EMOTIONS
 
 PEOPLE_NEEDED = 8
+BETTER_PEOPLE_NEEDED = 7
 
 
 def confusion(truth: np.ndarray, answers: np.ndarray) -> np.ndarray:
@@ -96,4 +97,38 @@ def not_sure_limit(top: np.ndarray, right: np.ndarray) -> dict[str, float]:
         "limit": round(limit, 2),
         "share_answered": round(float(sure.mean()), 4),
         "accuracy_when_sure": round(float(right[sure].mean()), 4),
+    }
+
+
+def compare(
+    truth: np.ndarray, first: np.ndarray, new: np.ndarray, person: np.ndarray, times: int = 10_000
+) -> dict[str, Any]:
+    """The new model against the first one, on the same pictures.
+
+    The 95% range of the difference is made by drawing 10 people again and again.
+    """
+    people = np.unique(person)
+    more = np.array(
+        [((new == truth).astype(int) - (first == truth))[person == p].sum() for p in people]
+    )
+    count = np.array([(person == p).sum() for p in people])
+    drawn = np.random.default_rng(0).integers(0, len(people), (times, len(people)))
+    low, high = np.percentile(more[drawn].sum(1) / count[drawn].sum(1), [2.5, 97.5])
+    return {
+        "difference": round(float(more.sum() / count.sum()), 4),
+        "range": [round(float(low), 4), round(float(high), 4)],
+        "people": [round(float(m / c), 4) for m, c in zip(more, count, strict=True)],
+        "people_better": int((more > 0).sum()),
+    }
+
+
+def replace_rule(new: dict[str, Any], step: dict[str, Any]) -> dict[str, Any]:
+    """May the new model take the place of the first one? Written before the full run."""
+    page = rule(new)["passed"]
+    return {
+        "passes_page_rule": page,
+        "better_on_average": step["difference"] > 0,
+        "people_needed": BETTER_PEOPLE_NEEDED,
+        "people_better": step["people_better"],
+        "passed": page and step["difference"] > 0 and step["people_better"] >= BETTER_PEOPLE_NEEDED,
     }
