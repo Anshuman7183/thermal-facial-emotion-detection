@@ -10,7 +10,7 @@ Last updated: 30 December 2026
 
 **Stages 5 and 6, the thermal emotion model and its page, are done,** in [pull request 4](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/4). The model passed its rule.
 
-**Stage 5B, a better thermal model, is in progress** on the branch `stage-5b-better-thermal`. The recipe and the rule for replacing the first model are in the [README of the training](../training/thermal-emotion/README.md#the-second-recipe). Next: the full test.
+**Stage 5B, a better thermal model, is in progress** on the branch `stage-5b-better-thermal`. The recipe and the rule for replacing the first model are in the [README of the training](../training/thermal-emotion/README.md#the-second-recipe). The full test runs with `8_photo_test.py`, and the results come after it.
 
 ## Stages 5 and 6: the thermal model and its page
 

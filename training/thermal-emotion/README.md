@@ -106,7 +106,7 @@ uv run python 1_colour_tables.py   # One table of colours for each style
 uv run python 2_prepare.py         # Prepares every picture, and makes contact sheets
 uv run python 3_test.py main       # Also: strip, outside, random, zero
 uv run python 7_check_photos.py    # Compares our copy of the photo network with the maker's ONNX file
-uv run python 8_photo_test.py main # The second recipe. Also: outside, random
+uv run python 8_photo_test.py    # The second recipe and its two checks, about an hour
 uv run python 4_results.py         # Writes model/results.json
 uv run python 5_export.py          # Trains the final model and writes the ONNX file
 uv run python 6_browser_numbers.py # Copies the results to the site, with numbers for its tests
