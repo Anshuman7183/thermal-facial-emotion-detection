@@ -67,7 +67,7 @@ Measured on **30 December 2026** with [9_test.py](../training/looking-down/9_tes
 
 126 heads were marked as down, and the model called 109 heads down. Its AUC is 0.80: 0.5 is guessing and 1 is perfect.
 
-**The rule, fixed before the test:** at least 65% of the "down" answers are right, at least 65% of the lowered heads are found, and the model is right more often than always guessing. The first and the last part were met. The second was not, so **the rule was not passed** and the page stays as it was.
+**The rule, fixed before the test:** at least 65% of the "down" answers are right, at least 65% of the lowered heads are found, and the model is right more often than always guessing. The first and the last part were met. The second was not, so **the rule was not passed**, and the page still counts the way it did before.
 
 On the [validation videos](../training/looking-down/RUNS.md) the same model was right for 87% of the heads and found 79% of the lowered ones. Two things differ in the test: the rooms are new, and Anshuman made the marks, not Claude (an AI), who made all the hand marks for training and validation. We did not test which of the two matters more.
 

@@ -2,9 +2,9 @@
 
 Last updated: 30 December 2026
 
-**Now: Stage 2 is done and live.** [Pull request 1](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/1) was merged into `main` on 30 December 2026.
+**Stage 2 is done and live.** [Pull request 1](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/1) was merged into `main` on 30 December 2026.
 
-**Stage 2B, looking down: built and tested on the branch `stage-2b-looking-down`,** in [pull request 2](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/2). Not merged yet. The model did not pass its test, so the class view page did not change.
+**Now: Stage 2B, looking down, is done,** in [pull request 2](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/2). The model did not pass its test, so the class view page has no "looking down" group. The site now gives the result of the test.
 
 ## Stage 2B: looking down, done
 
@@ -21,7 +21,6 @@ Weak points that the test showed:
 - Reflections in a mirror or a window are counted as heads. In the 12 whole pictures, Large class had 34 false heads and Large room 65.
 - The share of heads found is not really known: some heads that no class size finds were not marked.
 - The page counts 63% of the turned heads as facing the front. Not tuned, because the test videos may not be used for that.
-- The class view page and the How it works page still say that the counts have not been checked against a hand count. The brief said to leave the page as it is, so Anshuman decides about that text.
 
 ## Stage 2: class view, done
 
@@ -71,7 +70,7 @@ Not tested:
 
 ## Next
 
-- Merge Stage 2B when Anshuman says so. Then Stage 3, the teacher screen. See [PLAN.md](PLAN.md).
+- Stage 3, the teacher screen, when Anshuman starts it. See [PLAN.md](PLAN.md).
 
 ## Blocked
 
