@@ -78,7 +78,7 @@ export function HowItWorks() {
           the 10 people, and tested it on that person. It was right for{' '}
           {percent(results.main.accuracy)} of the pictures, and always guessing the most common
           emotion gets {percent(results.main.guess)}. The rule for naming an emotion was fixed
-          before the training.
+          before the test.
         </p>
         <p>
           <strong>What we cut off.</strong> The camera prints the date and time on each picture. A
@@ -126,8 +126,8 @@ export function HowItWorks() {
           people, so they never appear on this site or in its code.
         </p>
         <p>
-          <strong>Nothing about who someone is.</strong> The model can also guess age group and sex.
-          The site throws those answers away before it does anything else.
+          <strong>Nothing about who someone is.</strong> The class view’s model can also guess age
+          group and sex. The site throws those answers away before it does anything else.
         </p>
       </Section>
 
@@ -142,8 +142,8 @@ export function HowItWorks() {
           front of one camera, mostly seen from the side, and all of them seem to be men.
         </p>
         <p>
-          <strong>The total can be too low or too high.</strong> The model can miss small heads far
-          from the camera, and it can take something else for a head, such as a reflection in a
+          <strong>The total can be too low or too high.</strong> The class view can miss small heads
+          far from the camera, and it can take something else for a head, such as a reflection in a
           window.
         </p>
         <p>

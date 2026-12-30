@@ -223,7 +223,7 @@ A natural face is called angry more often than natural.
 | FP32 | 6.4 MB | 100% | 0.000005 |
 | **FP16 (chosen)** | **3.4 MB** | 100% | 0.016 |
 
-On the laptop described above, in Chrome 159 with WebAssembly, an answer takes a median of **0.23 seconds** (0.21 to 0.26, 20 times), from pressing the button. It covers making the picture grey, running the model and showing the result, for a 640 by 480 picture. Measured with [measure-thermal.ts](../apps/web/scripts/measure-thermal.ts) and the finished build on the same laptop.
+On the laptop described above, on battery power, in Chrome 159 with WebAssembly, an answer takes a median of **0.23 seconds** (0.21 to 0.26, 20 times), from pressing the button. It covers making the picture grey, running the model and showing the result, for a 640 by 480 picture. Measured with [measure-thermal.ts](../apps/web/scripts/measure-thermal.ts) and the finished build on the same laptop.
 
 The first answer downloads the model and ONNX Runtime: about 6.7 MB, compressed.
 
