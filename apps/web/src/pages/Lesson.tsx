@@ -11,7 +11,6 @@ import { EXAMPLE } from '../lesson/example'
 import { MOST_MINUTES, type Lesson } from '../lesson/lesson'
 import { changeLesson, openLesson, saveLesson } from '../lesson/saved'
 import { whoIsSignedIn } from '../lib/account'
-import { ApiProblem } from '../lib/api'
 import { usePageTitle } from '../lib/hooks'
 
 export function ExampleLesson() {
@@ -127,8 +126,11 @@ function Saved({ id }: { id: string }) {
   const [lesson, setLesson] = useState<Lesson | null>(null)
   const [says, setSays] = useState(state?.justSaved ? 'Saved.' : '')
   const [needsSignIn, setNeedsSignIn] = useState(false)
-  const opening = useTask(true)
-  const saving = useTask()
+  const askToSignIn = () => {
+    setNeedsSignIn(true)
+  }
+  const opening = useTask({ startsBusy: true })
+  const saving = useTask({ onSignedOut: askToSignIn })
   usePageTitle('Lesson')
 
   const { run } = opening
@@ -146,16 +148,7 @@ function Saved({ id }: { id: string }) {
   }, [open])
 
   async function save(changed: Lesson) {
-    let isSignedOut = false
-    const worked = await saving.run(async (onWaking) => {
-      try {
-        await changeLesson(changed, onWaking)
-      } catch (error) {
-        isSignedOut = error instanceof ApiProblem && error.status === 401
-        throw error
-      }
-    })
-    setNeedsSignIn(isSignedOut)
+    const worked = await saving.run((onWaking) => changeLesson(changed, onWaking))
     if (worked) setSays('Saved.')
   }
 
@@ -217,6 +210,7 @@ function Saved({ id }: { id: string }) {
         <DeleteLesson
           id={id}
           title={lesson.title}
+          onSignedOut={askToSignIn}
           onDeleted={() => {
             void navigate('/lessons', { replace: true })
           }}

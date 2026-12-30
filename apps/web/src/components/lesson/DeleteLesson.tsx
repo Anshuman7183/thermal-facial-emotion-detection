@@ -7,14 +7,16 @@ import { TaskStatus, useTask } from '../Task'
 export function DeleteLesson({
   id,
   title,
+  onSignedOut,
   onDeleted,
 }: {
   id: string
   title: string
+  onSignedOut: () => void
   onDeleted: () => void
 }) {
   const [asking, setAsking] = useState(false)
-  const task = useTask()
+  const task = useTask({ onSignedOut })
   if (!asking)
     return (
       <button

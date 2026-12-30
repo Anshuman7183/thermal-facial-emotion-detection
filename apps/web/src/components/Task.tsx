@@ -11,23 +11,33 @@ export interface Task {
 
 const REST = { busy: false, waking: false, problem: null }
 
+interface Options {
+  startsBusy?: boolean
+  /** Called when the API says that the sign-in has ended. */
+  onSignedOut?: () => void
+}
+
 /** Keeps track of work with the API, so a page can say what is going on. */
-export function useTask(startsBusy = false): Task {
+export function useTask({ startsBusy = false, onSignedOut }: Options = {}): Task {
   const [state, setState] = useState<Omit<Task, 'run'>>({ ...REST, busy: startsBusy })
-  const run = useCallback(async <T,>(work: (onWaking: () => void) => Promise<T>) => {
-    setState({ ...REST, busy: true })
-    try {
-      const result = await work(() => {
-        setState({ ...REST, busy: true, waking: true })
-      })
-      setState(REST)
-      return { result }
-    } catch (error) {
-      const problem = error instanceof ApiProblem ? error.message : 'Something went wrong.'
-      setState({ ...REST, problem })
-      return null
-    }
-  }, [])
+  const run = useCallback(
+    async <T,>(work: (onWaking: () => void) => Promise<T>) => {
+      setState({ ...REST, busy: true })
+      try {
+        const result = await work(() => {
+          setState({ ...REST, busy: true, waking: true })
+        })
+        setState(REST)
+        return { result }
+      } catch (error) {
+        const problem = error instanceof ApiProblem ? error.message : 'Something went wrong.'
+        setState({ ...REST, problem })
+        if (error instanceof ApiProblem && error.status === 401) onSignedOut?.()
+        return null
+      }
+    },
+    [onSignedOut],
+  )
   return { ...state, run }
 }
 

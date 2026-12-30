@@ -254,6 +254,19 @@ test('when the session has ended, the changes stay and a new sign-in saves them'
   expect(changes).toEqual([{ title: 'New name', note: 'Group work' }])
 })
 
+test('on the Lessons page, an ended session brings the sign-in form back', async ({ page }) => {
+  await signedInAs(page, 'teacher')
+  await page.route('**/api/lessons', (route) => route.fulfill({ json: [HEAD] }))
+  await page.route(`**/api/lessons/${ID}`, signedOut)
+  await page.goto('/lessons')
+  await button(page, 'Delete Fractions').click()
+  await button(page, 'Yes, delete it').click()
+  await expect(main(page).getByRole('heading', { name: 'Sign in' })).toBeVisible()
+  // Nothing of the account stays on the screen.
+  await expect(main(page)).not.toContainText('Fractions')
+  await expect(main(page)).not.toContainText('teacher')
+})
+
 test('a lesson that is not yours or does not exist gives a clear message', async ({ page }) => {
   await signedInAs(page, 'teacher')
   await page.route(`**/api/lessons/${ID}`, (route) =>
