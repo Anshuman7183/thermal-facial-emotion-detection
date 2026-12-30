@@ -76,6 +76,8 @@ def write_table(mlflow):
         "other": "Fine-tuned MobileNetV4-conv-small",
     }
     runs = mlflow.search_runs(experiment_names=["looking-down"], order_by=["start_time"])
+    # The first runs did not write this setting down. It was 1.
+    runs["params.hand"] = runs["params.hand"].fillna("1")
     lines = [
         "# Runs on the validation videos",
         "",
@@ -94,7 +96,7 @@ def write_table(mlflow):
             f"{run['start_time'].to_pydatetime().astimezone():%d %b %Y %H:%M}",
             names[run["params.way"]],
             run["params.seed"],
-            "x1" if run.get("params.hand") in (None, "1") else f"x{float(run['params.hand']):g}",
+            f"x{float(run['params.hand']):g}",
             run["params.rounds"] if run["params.way"] in ("small", "other") else "-",
             f"{m['auc']:.3f}",
             f"{100 * m['right']:.1f}%",

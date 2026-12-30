@@ -32,6 +32,7 @@ uv run python 7_compare.py small --hand 2.5    # Also: guess, frozen, other
 uv run python 8_export.py small-0-hand2.5      # Writes the ONNX files and compares them
 uv run python 8_export.py small-0-hand2.5 fp16 # Keeps the chosen one in the folder "model"
 uv run python 9_test.py                        # Once, on a frozen model
+uv run python 10_mistakes.py                   # Shows the heads that it got wrong
 ```
 
 `lib` holds the parts that the steps share. `uv run pytest` tests them without the dataset and without PyTorch.
