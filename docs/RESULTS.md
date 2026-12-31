@@ -164,6 +164,56 @@ For FP16, the answers in Chrome and in Python differ by 0.011 at most.
 
 ## Thermal emotion: is it right?
 
+Measured on **31 December 2026** with [10_three_test.py and 11_three_results.py](../training/thermal-emotion). The [plan and the rule](../training/thermal-emotion/README.md#the-third-recipe-three-emotions-and-many-more-people) were pushed in commit `ecbb33b`, before the run. Every number is under `three` in [results.json](../training/thermal-emotion/model/results.json), and the site reads that file.
+
+**In short:** with **3 emotions** (neutral, happy, surprised), the model was right for **76%** on people it had never seen. Always giving the same answer gets **34%**. Three emotions are easier than five, so this can't be compared directly with the 53% of the model before it.
+
+| | People | Pictures | Right | 95% range | Guessing | Macro F1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Both together** | 122 | 1690 | 76% | 72 to 80% | 34% | 0.71 |
+| Mendeley (Egypt) | 10 | 1356 | 70% | 63 to 77% | 35% | 0.70 |
+| Tufts (USA) | 112 | 334 | 76% | 72 to 81% | 34% | 0.76 |
+| Warning: without the face, both | 122 | 1690 | 34% | 32 to 35% | 34% | 0.32 |
+| Warning: without the face, Mendeley | 10 | 1356 | 32% | 28 to 36% | 35% | 0.32 |
+| Warning: without the face, Tufts | 112 | 334 | 34% | 32 to 36% | 34% | 0.33 |
+
+- **Test:** 10 parts, each without 1 Mendeley person and about 11 Tufts people. "Right" is the share for each person, averaged over people. Ranges are made by drawing people.
+- **"Without the face"** is the cheating check. Mendeley pictures show only what is outside the head, and Tufts pictures only their average and contrast.
+- **The rule for the page was passed:** the range starts at 72%, above 34%. The model beats guessing for 10 of the 10 Mendeley people (8 needed), and for the Tufts people together.
+- **"Not sure" never appears now.** The same rule as before gives a limit of 0.20, because all answers together are already right for 71% of the pictures (60% needed). The highest of three scores is always at least a third. The rule was not changed after the score.
+
+**What it mixes up.** Every picture counts the same here, and most are from Mendeley.
+
+| Acted | Neutral | Happy | Surprised | Right |
+| --- | --- | --- | --- | --- |
+| Neutral | **400** | 87 | 92 | 69% |
+| Happy | 124 | **384** | 51 | 69% |
+| Surprised | 92 | 40 | **420** | 76% |
+
+**The 10 Mendeley people**
+
+| Person | Right | Guessing |
+| --- | --- | --- |
+| 1 | 69% | 34% |
+| 2 | 66% | 34% |
+| 3 | 68% | 34% |
+| 4 | 77% | 34% |
+| 5 | 46% | 40% |
+| 6 | 83% | 40% |
+| 7 | 81% | 37% |
+| 8 | 56% | 35% |
+| 9 | 82% | 34% |
+| 10 | 73% | 41% |
+
+**The file.** FP16 is kept only if no answer changes, on all 1,690 pictures.
+
+| File | Size | Same answer as PyTorch | Largest difference in a score |
+| --- | --- | --- | --- |
+| **FP32 (chosen)** | 16.6 MB | 100.00% | 0.000006 |
+| FP16 | 8.6 MB | 99.94% | 0.021396 |
+
+### Our model with five emotions
+
 Measured on **30 December 2026** with [8_photo_test.py and 4_results.py](../training/thermal-emotion). The [recipe and the rule](../training/thermal-emotion/README.md#the-second-recipe) were pushed in commit `8a1e130`, before the full run. Every number is in [results.json](../training/thermal-emotion/model/results.json), and the site reads that file.
 
 **In short:** on people it had never seen, the model was right for **53%** of the pictures. Always guessing the most common emotion gets **21%**. Our first model got 49%.
@@ -173,7 +223,7 @@ Measured on **30 December 2026** with [8_photo_test.py and 4_results.py](../trai
 
 | | Right | 95% range | Macro F1 | Better than guessing |
 | --- | --- | --- | --- | --- |
-| **The model on the page** | **53%** | 46% to 60% | 0.53 | 10 of 10 |
+| **This model** | **53%** | 46% to 60% | 0.53 | 10 of 10 |
 | Our first model | 49% | 42% to 56% | 0.48 | 10 of 10 |
 | Warning: only the printed strip (first network) | 62% | 45% to 77% | 0.62 | 8 of 10 |
 | Warning: only the area outside the head | 21% | 19% to 24% | 0.21 | 4 of 10 |
@@ -221,7 +271,7 @@ Natural got better, from 25% to 39%. Sad stayed at 29%, and angry got a little w
 
 **Read with care:** this recipe was chosen from several attempts on the same 10 people, so 53% may be slightly too kind. A clean check needs new people. The file on the site is trained on all 10 people, so it has no score of its own.
 
-### The file and its speed
+#### Its file and its speed
 
 | File | Size | Same answer as PyTorch, all 2,274 pictures | Largest difference in a score |
 | --- | --- | --- | --- |

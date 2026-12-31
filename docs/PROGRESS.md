@@ -21,7 +21,7 @@ Last updated: 31 December 2026
 - C. The README is new, and a test compares its scores with the results files. The class view scores now come from a file too.
 - D. `VITE_API_URL` is deleted in Vercel. Nothing used it any more.
 - E. Packages checked on 31 December 2026: none of the website or the API has a known problem. Pillow 13.0.0, used only for training, has one in ImageMath (GHSA-rr9w-vmjp-9cg9) without a fix. We never use that part.
-- F. A thermal model with 3 emotions, trained with the Tufts Face Database too: the batches, the scores and the rule are written and tested in `lib/three.py`. The training waits for the dataset.
+- F. A thermal model with **3 emotions**, trained with 112 people of the Tufts Face Database and the 10 of before. The plan was pushed in commit `ecbb33b`, before the run. On people it had never seen: **76% right** (72 to 80%), and guessing gets 34%. Mendeley alone 70%, Tufts alone 76%. Without the face 34%, the same as guessing. The rule was passed, so this model replaced the one with 5 emotions. The unchanged "Not sure" rule gives a limit that three scores never go under, so the page always names an emotion.
 - G. Firefox and WebKit, the engine of Safari, run a short set in CI: every page, two class clips and one thermal sample. This found a real bug: in WebKit the class view showed 0 heads, because WebKit gives no picture of a video outside the page. It is fixed, and a browser that gives no picture now gets a clear message.
 - H. A lesson of a little over 10 real minutes, on the laptop in Chrome with `scripts/long-lesson.ts`: 135 MB of memory at the start and at the end, 330 frames, every minute in the report, and no error. The sample clip of the lecture hall played again and again, so this is not a real lesson.
 
@@ -128,7 +128,7 @@ Not tested:
 
 ## Next
 
-- The thermal model with 3 emotions, as version 1.1 if it is not in 1.0. Later ideas are in [PLAN.md](PLAN.md).
+- Nothing planned. Later ideas are in [PLAN.md](PLAN.md).
 
 ## Blocked
 

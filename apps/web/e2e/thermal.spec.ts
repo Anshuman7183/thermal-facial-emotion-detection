@@ -14,13 +14,21 @@ interface Case {
 }
 const cases = read('python-numbers') as Case[]
 const tables = read('colour-tables') as Record<string, number[][]>
+interface Score {
+  people: number
+  accuracy: number
+  guess: number
+  range: number[]
+}
 const results = read('results') as {
-  emotions: string[]
-  main: { accuracy: number; guess: number; people: { accuracy: number }[] }
-  other: { main: { accuracy: number; people: { accuracy: number }[] } }
-  step: { people_better: number }
+  main: { accuracy: number }
   checks: Record<'strip' | 'outside' | 'random', { accuracy: number }>
-  not_sure: { limit: number }
+  three: {
+    emotions: string[]
+    main: Record<'mendeley' | 'tufts', Score> & Score
+    check: Score
+    not_sure: { limit: number }
+  }
 }
 
 const percent = (share: number) => `${(share * 100).toFixed(0)}%`
@@ -83,15 +91,15 @@ test('the browser gives the same grey picture and the same scores as Python', as
         return Array.from({ length: Math.ceil((160 * 160) / 37) }, (_, i) => data[i * 37 * 4])
       })
     expect(seen).toEqual(one.square)
-    for (const [i, emotion] of results.emotions.entries()) {
+    for (const [i, emotion] of results.three.emotions.entries()) {
       const shown = await page.getByTestId(`score-${emotion}`).textContent()
       // Half a point is lost by rounding, and FP16 may differ a little between computers.
       expect(Math.abs(parseFloat(shown ?? '') - (one.scores[i] ?? 0) * 100)).toBeLessThan(2)
     }
-    const top5 = Math.max(...one.scores)
-    const name = results.emotions[one.scores.indexOf(top5)] ?? ''
+    const highest = Math.max(...one.scores)
+    const name = results.three.emotions[one.scores.indexOf(highest)] ?? ''
     await expect(likely(page)).toHaveText(
-      top5 < results.not_sure.limit ? 'Not sure' : `Most likely ${name}`,
+      highest < results.three.not_sure.limit ? 'Not sure' : `Most likely ${name}`,
     )
   }
 })
@@ -105,7 +113,7 @@ test('the samples work, and a new box clears the old answer', async ({ page }) =
     await readIt(page).click()
     await expect(likely(page)).toHaveText(/^(Not sure|Most likely \w+)$/, { timeout: 45_000 })
     await expect(page.getByRole('img', { name, exact: true })).toBeVisible()
-    answers.push(await page.getByRole('list', { name: 'The five scores' }).innerText())
+    answers.push(await page.getByRole('list', { name: 'The three scores' }).innerText())
   }
   expect(answers[0]).not.toEqual(answers[1])
   await expectAccessible(page)
@@ -189,27 +197,29 @@ test('a file that is not a picture, and a download that fails, are explained', a
 
 test('the scores on the page are the ones in the results file', async ({ page }) => {
   await page.goto('/thermal-close-up')
+  const { main: both, check } = results.three
   const good = page.getByRole('region', { name: 'How good is it?' })
-  await expect(good).toContainText(`${percent(results.main.accuracy)}right on people`)
-  await expect(good).toContainText(`${percent(results.main.guess)}right by always guessing`)
-  for (const [i, { accuracy }] of results.main.people.entries())
-    await expect(
-      good.getByRole('row', { name: new RegExp(`^${String(i + 1)} ${percent(accuracy)}`) }),
-    ).toBeVisible()
-
-  const steps = page.getByRole('region', { name: 'From our first model to this one' })
-  for (const [i, { accuracy }] of results.other.main.people.entries()) {
-    const now = percent(results.main.people[i]?.accuracy ?? 0)
-    const row = new RegExp(`^${String(i + 1)} ${percent(accuracy)} ${now} ([+−]\\d+|0)$`)
-    await expect(steps.getByRole('row', { name: row })).toBeVisible()
+  await expect(good).toContainText(`${percent(both.accuracy)}right on people it had never seen`)
+  await expect(good).toContainText('with 3 emotions')
+  await expect(good).toContainText(`${percent(both.guess)}right by always giving the same answer`)
+  for (const [name, { people, accuracy, guess, range }] of [
+    ['Mendeley', both.mendeley],
+    ['Tufts', both.tufts],
+    ['Both', both],
+  ] as const) {
+    const [low = 0, high = 0] = range
+    const row = `${name} ${String(people)} ${percent(accuracy)} ${percent(low)} to ${percent(high)} ${percent(guess)}`
+    await expect(good.getByRole('row', { name: row })).toBeVisible()
   }
-  await expect(steps).toContainText(`Better for ${String(results.step.people_better)} of the 10`)
-  await expect(steps).toContainText('A clean check needs new people.')
+
+  const before = page.getByRole('region', { name: 'Our model with five emotions' })
+  await expect(before).toContainText(percent(results.main.accuracy))
+  await expect(before).toContainText('can’t be compared directly')
 
   const cheating = page.getByRole('region', { name: 'Three ways to get a false score' })
-  for (const { accuracy } of Object.values(results.checks))
+  for (const { accuracy } of [check, results.checks.strip, results.checks.random])
     await expect(cheating).toContainText(percent(accuracy))
   const limits = page.getByRole('region', { name: 'What it can’t do' })
-  await expect(limits).toContainText('only 10 people')
+  await expect(limits).toContainText('74 women and 38')
   await expect(limits).toContainText('A face doesn’t prove a feeling.')
 })

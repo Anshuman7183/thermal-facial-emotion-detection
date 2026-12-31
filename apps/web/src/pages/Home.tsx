@@ -29,11 +29,11 @@ export function Home() {
       <section aria-label="Three facts" className="mt-14 border-t border-line pt-10">
         <dl className="grid gap-10 lg:grid-cols-3 lg:gap-12">
           <Fact
-            name={`${percent(results.main.accuracy)} right, and guessing gets ${percent(results.main.guess)}`}
+            name={`${percent(results.three.main.accuracy)} right, and guessing gets ${percent(results.three.main.guess)}`}
             proof={<Link to="/thermal-close-up#good">See the whole test</Link>}
           >
-            That is our thermal model on people it had never seen, with {results.emotions.length}{' '}
-            acted emotions. It is better than guessing, but often wrong.
+            That is our thermal model on people it had never seen, with{' '}
+            {results.three.emotions.length} acted emotions: neutral, happy and surprised.
           </Fact>
           <Fact
             name="Everything runs in your browser"

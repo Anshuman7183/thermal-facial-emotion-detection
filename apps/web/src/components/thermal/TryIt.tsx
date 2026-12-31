@@ -4,13 +4,14 @@ import { EngineError } from '../../engine/engine'
 import type { EngineProblem } from '../../engine/problems'
 import type { Answer, Picture } from '../../thermal/messages'
 import { clearPart, SIZE, STYLES, TABLES, type Box, type Style } from '../../thermal/prepare'
-import results from '../../thermal/results.json'
 import {
   boxBetween,
+  EMOTIONS,
   firstBox,
   LONGEST_SIDE,
   mostLikely,
   moveEdge,
+  NOT_SURE,
   openPicture,
   THERMAL_SAMPLES,
   ThermalReader,
@@ -407,7 +408,7 @@ function Result({ answer: { square, scores } }: { answer: Answer }) {
       <p className="mt-3">
         {likely
           ? 'This is a guess about a picture, not a fact about a person.'
-          : `The highest score is under ${percent(results.not_sure.limit)}, so the page names no emotion.`}
+          : `The highest score is under ${percent(NOT_SURE.limit)}, so the page names no emotion.`}
       </p>
       <div className="mt-5 flex flex-wrap items-start gap-6">
         <figure>
@@ -421,11 +422,11 @@ function Result({ answer: { square, scores } }: { answer: Answer }) {
           />
           <figcaption className="mt-2 text-sm">What the model sees</figcaption>
         </figure>
-        <ul className="min-w-56 grow space-y-2" aria-label="The five scores">
-          {results.emotions.map((emotion, i) => (
+        <ul className="min-w-56 grow space-y-2" aria-label="The three scores">
+          {EMOTIONS.map((emotion, i) => (
             <li
               key={emotion}
-              className="grid grid-cols-[4.5rem_minmax(0,1fr)_3rem] items-center gap-2"
+              className="grid grid-cols-[5.5rem_minmax(0,1fr)_3rem] items-center gap-2"
             >
               <span className="capitalize">{emotion}</span>
               <Bar share={scores[i] ?? 0} />
@@ -437,7 +438,7 @@ function Result({ answer: { square, scores } }: { answer: Answer }) {
         </ul>
       </div>
       <p className="mt-4 text-[0.95rem]">
-        The five scores always add up to about 100%, also for a picture without a face. They don’t
+        The three scores always add up to about 100%, also for a picture without a face. They don’t
         say how likely it is that the model is right.
       </p>
     </>

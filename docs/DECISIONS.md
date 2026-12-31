@@ -234,3 +234,8 @@ The class view numbers were typed by hand before. `12_results.py` now writes the
 
 WebKit draws an empty picture from a video that is not part of the page, so Safari would have shown 0 heads for a full class. The video is now in the page while it is open, too small to see.
 Before each count we also check that something was drawn. If not, the page says so and does not show a false 0.
+
+## 46. Three emotions, and many more people (31 Dec 2026)
+
+The model with 5 emotions learned from 10 people and knew them far better than new ones. The new one names only neutral, happy and surprised, and also learns from 112 people of the Tufts Face Database. It got 76% on new people, with 34% for guessing.
+Three emotions are easier than five, so this is not simply "23 points better" than 53%. The Tufts terms allow only non-commercial research and don't mention trained models, so publishing the model is unclear, not forbidden. We say so in the model card.
