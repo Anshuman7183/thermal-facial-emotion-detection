@@ -92,6 +92,30 @@ jobs:
           path: apps/web/playwright-report
           retention-days: 7
 
+  other-browsers:
+    name: Short browser tests (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      OTHER_BROWSERS: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          working-directory: apps/web
+          runtime: node@26
+          cache: true
+          require-lockfile: true
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm e2e --project=${{ matrix.browser }}
+
   api:
     name: API checks
     runs-on: ubuntu-latest
