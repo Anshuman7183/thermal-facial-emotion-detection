@@ -137,6 +137,8 @@ The second model knows its 10 people far better than new ones. So this one names
 
 Three emotions are easier than five, so this score can't be compared directly with the 53% above.
 
+**An earlier rough test:** Anshuman reports about 76% from a rough test made before this one, outside this repo. Its code and its details are not here, so that number can't be checked and is not a result.
+
 The batches, the scores and the rule are in [`lib/three.py`](lib/three.py), with tests on made-up people.
 
 ## The steps
