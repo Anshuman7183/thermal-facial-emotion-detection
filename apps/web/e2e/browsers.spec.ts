@@ -53,54 +53,58 @@ test('a thermal sample gets an answer', async ({ page }) => {
   })
 })
 
-test('TEMPORARY: where WebKit loses the picture', async ({ page }) => {
+test('TEMPORARY: how WebKit gives the picture of a video', async ({ page }) => {
   test.skip(test.info().project.name !== 'webkit')
-  const { readdirSync } = await import('node:fs')
-  const worker = readdirSync('dist/assets').find((name) => /^worker-.*\.js$/.test(name)) ?? ''
-  await page.route('**/crew.jpg', (route) =>
-    route.fulfill({ path: 'e2e/pictures/nasa-sts125-crew.jpg', contentType: 'image/jpeg' }),
+  await page.route('**/crew.webm', (route) =>
+    route.fulfill({ path: 'e2e/pictures/nasa-sts125-crew.webm', contentType: 'video/webm' }),
   )
-  await openClip(page, CREW_CLIP)
-  await page.waitForTimeout(3000)
-  const found = await page.evaluate(async (name) => {
+  await page.goto('/class-view')
+  const found = await page.evaluate(async () => {
     /* eslint-disable */
     const out: Record<string, unknown> = {}
-    const mean = (canvas: any) => {
-      const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height)
-      let sum = 0
-      for (let i = 0; i < data.length; i += 4) sum += data[i]
-      return sum / (data.length / 4)
+    const look = (source: any, w: number, h: number) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = w
+      canvas.height = h
+      const pen = canvas.getContext('2d')!
+      pen.drawImage(source, 0, 0, w, h)
+      const { data } = pen.getImageData(0, 0, w, h)
+      let red = 0
+      let alpha = 0
+      for (let i = 0; i < data.length; i += 4) {
+        red += data[i]!
+        alpha += data[i + 3]!
+      }
+      return [red / (data.length / 4), alpha / (data.length / 4)].map(Math.round)
     }
-    const small = (source: any) => {
-      const canvas = new OffscreenCanvas(100, 100)
-      canvas.getContext('2d')!.drawImage(source, 0, 0, source.width, source.height, 0, 0, 100, 100)
-      return mean(canvas)
-    }
-    const shown = document.querySelector('main canvas') as HTMLCanvasElement
-    out.shown = [shown.width, shown.height, mean(shown)]
-    const picture = await createImageBitmap(await (await fetch('/crew.jpg')).blob())
-    out.picture = [picture.width, picture.height, small(picture)]
-    const canvas = document.createElement('canvas')
-    canvas.width = picture.width
-    canvas.height = picture.height
-    canvas.getContext('2d')!.drawImage(picture, 0, 0)
-    const fromCanvas = await createImageBitmap(canvas)
-    out.fromCanvas = small(fromCanvas)
-    const pixels = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
-    const fromPixels = await createImageBitmap(pixels)
-    const engine = new Worker('/assets/' + name, { type: 'module' })
-    const ask = (message: any, move: any[] = []) =>
-      new Promise<any>((resolve) => {
-        engine.onmessage = ({ data }) => data.type !== 'progress' && resolve(data)
-        engine.postMessage(message, move)
-      })
-    out.load = await ask({ type: 'load' })
-    const options = { type: 'read', size: 'small', board: 0, area: null }
-    for (const [key, frame] of Object.entries({ picture, fromCanvas, fromPixels })) {
-      const { reading, problem } = await ask({ ...options, frame }, [frame])
-      out['read ' + key] = problem ?? [reading.totals, reading.maybeHeads.length]
-    }
+    for (const src of ['/crew.webm', '/samples/lecture-hall-9c41a803.mp4'])
+      for (const inside of [false, true]) {
+        const key = src.slice(-4) + (inside ? ' in page' : ' loose')
+        const video = document.createElement('video')
+        video.muted = true
+        video.playsInline = true
+        if (inside) {
+          video.style.cssText = 'position:fixed;left:0;top:0;width:320px;height:200px'
+          document.body.append(video)
+        }
+        video.src = src
+        await new Promise((done) => {
+          video.onloadeddata = done
+          video.onerror = done
+        })
+        const size = [video.videoWidth, video.videoHeight] as const
+        out[key + ' loaded'] = [...size, ...look(video, ...size)]
+        await video.play().catch((e) => (out[key + ' play'] = String(e)))
+        await new Promise((done) => setTimeout(done, 1500))
+        out[key + ' playing'] = [video.currentTime, ...look(video, ...size)]
+        const bitmap = await createImageBitmap(video).catch((e) => String(e))
+        out[key + ' bitmap'] = typeof bitmap === 'string' ? bitmap : look(bitmap, ...size)
+        video.pause()
+        video.currentTime = 0.5
+        await new Promise((done) => setTimeout(done, 700))
+        out[key + ' paused'] = look(video, ...size)
+      }
     return out
-  }, worker)
+  })
   console.log('FOUND ' + JSON.stringify(found))
 })
