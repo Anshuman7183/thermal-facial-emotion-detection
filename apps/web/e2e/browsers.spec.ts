@@ -53,58 +53,17 @@ test('a thermal sample gets an answer', async ({ page }) => {
   })
 })
 
-test('TEMPORARY: how WebKit gives the picture of a video', async ({ page }) => {
-  test.skip(test.info().project.name !== 'webkit')
-  await page.route('**/crew.webm', (route) =>
-    route.fulfill({ path: 'e2e/pictures/nasa-sts125-crew.webm', contentType: 'video/webm' }),
-  )
-  await page.goto('/class-view')
-  const found = await page.evaluate(async () => {
-    /* eslint-disable */
-    const out: Record<string, unknown> = {}
-    const look = (source: any, w: number, h: number) => {
-      const canvas = document.createElement('canvas')
-      canvas.width = w
-      canvas.height = h
-      const pen = canvas.getContext('2d')!
-      pen.drawImage(source, 0, 0, w, h)
-      const { data } = pen.getImageData(0, 0, w, h)
-      let red = 0
-      let alpha = 0
-      for (let i = 0; i < data.length; i += 4) {
-        red += data[i]!
-        alpha += data[i + 3]!
-      }
-      return [red / (data.length / 4), alpha / (data.length / 4)].map(Math.round)
+test('a video that gives no picture is explained, and not counted as 0 heads', async ({ page }) => {
+  await openClip(page, CREW_CLIP)
+  await expect(page.getByRole('button', { name: 'Start counting' })).toBeVisible()
+  await page.evaluate(() => {
+    const { drawImage } = CanvasRenderingContext2D.prototype
+    CanvasRenderingContext2D.prototype.drawImage = function (...all: unknown[]) {
+      if (!(all[0] instanceof HTMLVideoElement)) Reflect.apply(drawImage, this, all)
     }
-    for (const src of ['/crew.webm', '/samples/lecture-hall-9c41a803.mp4'])
-      for (const inside of [false, true]) {
-        const key = src.slice(-4) + (inside ? ' in page' : ' loose')
-        const video = document.createElement('video')
-        video.muted = true
-        video.playsInline = true
-        if (inside) {
-          video.style.cssText = 'position:fixed;left:0;top:0;width:320px;height:200px'
-          document.body.append(video)
-        }
-        video.src = src
-        await new Promise((done) => {
-          video.onloadeddata = done
-          video.onerror = done
-        })
-        const size = [video.videoWidth, video.videoHeight] as const
-        out[key + ' loaded'] = [...size, ...look(video, ...size)]
-        await video.play().catch((e) => (out[key + ' play'] = String(e)))
-        await new Promise((done) => setTimeout(done, 1500))
-        out[key + ' playing'] = [video.currentTime, ...look(video, ...size)]
-        const bitmap = await createImageBitmap(video).catch((e) => String(e))
-        out[key + ' bitmap'] = typeof bitmap === 'string' ? bitmap : look(bitmap, ...size)
-        video.pause()
-        video.currentTime = 0.5
-        await new Promise((done) => setTimeout(done, 700))
-        out[key + ' paused'] = look(video, ...size)
-      }
-    return out
   })
-  console.log('FOUND ' + JSON.stringify(found))
+  await startCounting(page)
+  await expect(page.getByRole('alert')).toContainText('does not give the pictures of the video', {
+    timeout: 45_000,
+  })
 })

@@ -21,6 +21,7 @@ export type Problem =
   | 'camera-stopped'
   | 'bad-video'
   | 'no-sample'
+  | 'no-frame'
 
 export type Source = 'file' | 'webcam' | 'sample'
 
@@ -125,6 +126,10 @@ export class ClassSession {
     this.video.playsInline = true
     // Without this, the browser says it is ready before it has a picture, and we would read black.
     this.video.preload = 'auto'
+    // Safari gives the picture of a video only while the video is in the page. So it is, very small.
+    this.video.ariaHidden = 'true'
+    this.video.style.cssText =
+      'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none'
   }
 
   getState = () => this.state
@@ -277,6 +282,7 @@ export class ClassSession {
 
   private beginOpening(source: Source): number {
     this.close(null)
+    document.body.append(this.video)
     this.set({ phase: 'opening', source, area: null })
     return this.turn
   }
@@ -321,7 +327,10 @@ export class ClassSession {
       const started = performance.now()
       const seconds = this.seconds()
       try {
-        this.take(this.next)
+        if (!this.take(this.next)) {
+          this.close('no-frame')
+          return
+        }
         const frame = await createImageBitmap(this.next)
         const { size, place, area } = this.state
         const reading = this.read(frame, { size, area, board: boardStep(place) })
@@ -361,11 +370,14 @@ export class ClassSession {
     })
   }
 
-  /** Copies the current picture of the video. */
-  private take(canvas: HTMLCanvasElement) {
+  /** Copies the current picture of the video. False when the browser does not give it. */
+  private take(canvas: HTMLCanvasElement): boolean {
     canvas.width = this.video.videoWidth
     canvas.height = this.video.videoHeight
-    canvas.getContext('2d')?.drawImage(this.video, 0, 0)
+    const pen = canvas.getContext('2d')
+    pen?.drawImage(this.video, 0, 0)
+    // A see-through pixel means that nothing was drawn. Counting that would give a false 0.
+    return pen?.getImageData(0, 0, 1, 1).data[3] === 255
   }
 
   private draw() {
@@ -391,6 +403,7 @@ export class ClassSession {
     this.camera = null
     this.video.srcObject = null
     this.video.loop = false
+    this.video.remove()
     if (this.video.hasAttribute('src')) {
       this.video.removeAttribute('src')
       this.video.load()

@@ -39,6 +39,10 @@ const PROBLEMS: Record<Problem, [title: string, help: string]> = {
     'The sample clip did not open',
     'Check the internet connection, then press the button again. If that doesn’t help, this browser can’t play its format, an MP4 file with H.264 video. Chrome and Edge can.',
   ],
+  'no-frame': [
+    'This browser does not give the pictures of the video to the page',
+    'So nothing can be counted here. Try the newest version of Chrome or Edge.',
+  ],
   download: [
     'The model did not download',
     'Check the internet connection, then press the button again.',
