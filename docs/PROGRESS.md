@@ -21,14 +21,14 @@ Last updated: 31 December 2026
 - C. The README is new, and a test compares its scores with the results files. The class view scores now come from a file too.
 - D. `VITE_API_URL` is deleted in Vercel. Nothing used it any more.
 - E. Packages checked on 31 December 2026: none of the website or the API has a known problem. Pillow 13.0.0, used only for training, has one in ImageMath (GHSA-rr9w-vmjp-9cg9) without a fix. We never use that part.
-- F. A thermal model with **3 emotions**, trained with 112 people of the Tufts Face Database and the 10 of before. The plan was pushed in commit `ecbb33b`, before the run. On people it had never seen: **76% right** (72 to 80%), and guessing gets 34%. Mendeley alone 70%, Tufts alone 76%. Without the face 34%, the same as guessing. The rule was passed, so this model replaced the one with 5 emotions. The unchanged "Not sure" rule gives a limit that three scores never go under, so the page always names an emotion.
+- F. A thermal model with **3 emotions**, trained with 112 people of the Tufts Face Database and the 10 of before. The plan was pushed in commit `aeade37`, before the run. On people it had never seen: **76% right** (72 to 80%), and guessing gets 34%. Mendeley alone 70%, Tufts alone 76%. Without the face 34%, the same as guessing. The rule was passed, so this model replaced the one with 5 emotions. The unchanged "Not sure" rule gives a limit that three scores never go under, so the page always names an emotion.
 - G. Firefox and WebKit, the engine of Safari, run a short set in CI: every page, two class clips and one thermal sample. This found a real bug: in WebKit the class view showed 0 heads, because WebKit gives no picture of a video outside the page. It is fixed, and a browser that gives no picture now gets a clear message.
 - H. A lesson of a little over 10 real minutes, on the laptop in Chrome with `scripts/long-lesson.ts`: 135 MB of memory at the start and at the end, 330 frames, every minute in the report, and no error. The sample clip of the lecture hall played again and again, so this is not a real lesson.
 
 ## Stage 5B: a better thermal model
 
 - A. The starting network is `enet_b0_8_best_afew` from EmotiEffLib. Only numbers are read from its file, and it gives the same answers as the maker's ONNX file. Its licence is not clear, so our model is for non-commercial research only ([DATA.md](DATA.md#models)).
-- B. The recipe and the rule were pushed in commit `8a1e130`, before the full run. The recipe ran once.
+- B. The recipe and the rule were pushed in commit `842015a`, before the full run. The recipe ran once.
 - C. Result on unseen people: **53% right** (46 to 60%). The first model got 49%, and guessing gets 21%. Better than the first model for 8 of 10 people, by 4 points (2 to 6). Outside the head 21%, random split 91%.
 - D. The page has the new model, a new "Not sure" limit, and a part about the step from the first model to this one, with the rough tests that led to it.
 
@@ -40,7 +40,7 @@ Checked on the live site, 30 December 2026, after the merge: 110 of the 112 brow
 
 - A. Data: 2,274 of 2,485 pictures, of 10 people, kept outside the repo. 211 were left out, because it is not certain who is in them.
 - B. Preparation, in `training/thermal-emotion/lib/prepare.py`: print cut off, five colour styles to grey, cropped to the head. `apps/web/src/thermal/prepare.ts` does exactly the same in the browser.
-- C. The plan was pushed in commit `b5ae6f9`, before the first full run. EfficientNet-B0 was dropped before any score was known, because it needed about 2.6 hours.
+- C. The plan was pushed in commit `5ad2514`, before the first full run. EfficientNet-B0 was dropped before any score was known, because it needed about 2.6 hours.
 - D. Result on unseen people: **49% right** (42 to 56%), and guessing gets 21%. Better than guessing for 10 of 10 people. All numbers are in [RESULTS.md](RESULTS.md#thermal-emotion-is-it-right).
 - E. The page: a picture from the device or one of two samples, colours, head box, grey picture, five scores, "Not sure", and the whole study. The model runs in its own worker.
 - F. Tests: the browser against Python (pixels and scores), privacy, accessibility, and errors. The browser tests found two bugs, both fixed: a failed download could lock the button, and a fast click could show the answer of the picture before.
@@ -69,7 +69,7 @@ Not tested: a real lesson of 40 minutes or more, a real phone, Firefox and Safar
 - A. Data: one part of SCB-Dataset, kept outside the repo. 25 videos and the pictures without a video number for training, 6 videos for validation, 12 for the test. Seven pictures that show a test room were left out.
 - B. Claude, an AI, marked 1,200 training heads and 402 validation heads. The dataset's "turned" marks also needed a check, because some of those heads are turned and down.
 - C. Anshuman marked 444 test heads and 40 repeats on a page that runs only on this computer. The whole pictures were marked a second time, because the first time they were saved without being looked at.
-- D. Training: MobileNetV3-small, chosen on the validation videos ([runs](../training/looking-down/RUNS.md)). The model, its threshold and the test script were pushed in commit `353487e` before the marks were opened.
+- D. Training: MobileNetV3-small, chosen on the validation videos ([runs](../training/looking-down/RUNS.md)). The model, its threshold and the test script were pushed in commit `d3aad13` before the marks were opened.
 - E. The test ran once. **The rule was not passed:** the model finds 57% of the lowered heads, and the rule asked for 65%. All numbers are in [RESULTS.md](RESULTS.md).
 - F. Not on the page, because of that rule. A finished draft of the page change is kept outside the repo.
 - G. [Model card](MODEL-CARD.md), licence notes and decisions 21 to 24.

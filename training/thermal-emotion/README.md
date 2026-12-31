@@ -50,7 +50,7 @@ Two networks were timed on one part of the test before this plan was written. Th
 
 ## What came out of the first plan
 
-All numbers are in [`model/results.json`](model/results.json), now under `other`. They were written by `4_results.py` on 30 December 2026. The plan above was not changed. The code that made that model's file is in commit `ae03f5b`.
+All numbers are in [`model/results.json`](model/results.json), now under `other`. They were written by `4_results.py` on 30 December 2026. The plan above was not changed. The code that made that model's file is in commit `71e14df`.
 
 | | Right on unseen people | 95% range | Guessing |
 | --- | --- | --- | --- |

@@ -43,7 +43,7 @@ The download covers the model, ONNX Runtime and the worker.
 
 ## Class view: is it right?
 
-Measured on **30 December 2026** with [9_test.py](../training/looking-down/9_test.py), on commit `353487e`. The test ran once. The model, its threshold and the script were in that commit before anyone compared them with the marks.
+Measured on **30 December 2026** with [9_test.py](../training/looking-down/9_test.py), on commit `d3aad13`. The test ran once. The model, its threshold and the script were in that commit before anyone compared them with the marks.
 
 **In short:** most heads that face the front are counted right. Turned heads often are not. Our own "looking down" model did not pass the rule we had set before the test, so it is not on the page.
 
@@ -164,7 +164,7 @@ For FP16, the answers in Chrome and in Python differ by 0.011 at most.
 
 ## Thermal emotion: is it right?
 
-Measured on **31 December 2026** with [10_three_test.py and 11_three_results.py](../training/thermal-emotion). The [plan and the rule](../training/thermal-emotion/README.md#the-third-recipe-three-emotions-and-many-more-people) were pushed in commit `ecbb33b`, before the run. Every number is under `three` in [results.json](../training/thermal-emotion/model/results.json), and the site reads that file.
+Measured on **31 December 2026** with [10_three_test.py and 11_three_results.py](../training/thermal-emotion). The [plan and the rule](../training/thermal-emotion/README.md#the-third-recipe-three-emotions-and-many-more-people) were pushed in commit `aeade37`, before the run. Every number is under `three` in [results.json](../training/thermal-emotion/model/results.json), and the site reads that file.
 
 **In short:** with **3 emotions** (neutral, happy, surprised), the model was right for **76%** on people it had never seen. Always giving the same answer gets **34%**. Three emotions are easier than five, so this can't be compared directly with the 53% of the model before it.
 
@@ -214,7 +214,7 @@ Measured on **31 December 2026** with [10_three_test.py and 11_three_results.py]
 
 ### Our model with five emotions
 
-Measured on **30 December 2026** with [8_photo_test.py and 4_results.py](../training/thermal-emotion). The [recipe and the rule](../training/thermal-emotion/README.md#the-second-recipe) were pushed in commit `8a1e130`, before the full run. Every number is in [results.json](../training/thermal-emotion/model/results.json), and the site reads that file.
+Measured on **30 December 2026** with [8_photo_test.py and 4_results.py](../training/thermal-emotion). The [recipe and the rule](../training/thermal-emotion/README.md#the-second-recipe) were pushed in commit `842015a`, before the full run. Every number is in [results.json](../training/thermal-emotion/model/results.json), and the site reads that file.
 
 **In short:** on people it had never seen, the model was right for **53%** of the pictures. Always guessing the most common emotion gets **21%**. Our first model got 49%.
 
@@ -288,7 +288,7 @@ The first answer downloads the model and ONNX Runtime: about 19 MB, compressed. 
 
 No longer on the site. Its numbers are kept here, and under `other` in the results file.
 
-Measured on **30 December 2026** with [3_test.py and 4_results.py](../training/thermal-emotion). The [plan](../training/thermal-emotion/README.md#the-plan) was pushed in commit `b5ae6f9`, before the first full run. 
+Measured on **30 December 2026** with [3_test.py and 4_results.py](../training/thermal-emotion). The [plan](../training/thermal-emotion/README.md#the-plan) was pushed in commit `5ad2514`, before the first full run. 
 
 **In short:** on people it had never seen, the model was right for **49%** of the pictures. Always guessing the most common emotion gets **21%**. It is better than guessing, but often wrong.
 
