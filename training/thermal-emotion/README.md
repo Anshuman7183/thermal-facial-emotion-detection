@@ -75,7 +75,7 @@ All numbers are in [`model/results.json`](model/results.json), now under `other`
 
 Written and pushed before its full run, on 30 December 2026. It does not change after a score is known, and no other seed is tried.
 
-The first model does not carry over well to new people: 94% with a random split, and 49% on people that it had never seen. Five changes were tried in a rough test outside this repo, always leaving one person out. **The code of those rough tests is not here, so their scores can't be checked.**
+The first model does not carry over well to new people: 94% with a random split, and 49% on people that it had never seen. Five changes were tried in a rough test outside this repo, always leaving one person out. **The code of those rough tests is not here, so their scores can't be checked.** That is why they are not on the site or in the results file.
 
 | Change | Rough score on unseen people |
 | --- | --- |

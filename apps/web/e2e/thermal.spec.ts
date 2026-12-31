@@ -19,7 +19,6 @@ const results = read('results') as {
   main: { accuracy: number; guess: number; people: { accuracy: number }[] }
   other: { main: { accuracy: number; people: { accuracy: number }[] } }
   step: { people_better: number }
-  rough_tests: { change: string; accuracy: number }[]
   checks: Record<'strip' | 'outside' | 'random', { accuracy: number }>
   not_sure: { limit: number }
 }
@@ -205,11 +204,6 @@ test('the scores on the page are the ones in the results file', async ({ page })
     await expect(steps.getByRole('row', { name: row })).toBeVisible()
   }
   await expect(steps).toContainText(`Better for ${String(results.step.people_better)} of the 10`)
-  await expect(steps).toContainText('These are rough tests.')
-  for (const { change, accuracy } of results.rough_tests)
-    await expect(steps.getByRole('listitem').filter({ hasText: change })).toContainText(
-      percent(accuracy),
-    )
   await expect(steps).toContainText('A clean check needs new people.')
 
   const cheating = page.getByRole('region', { name: 'Three ways to get a false score' })

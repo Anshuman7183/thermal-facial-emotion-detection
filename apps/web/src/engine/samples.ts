@@ -5,6 +5,8 @@ import { PLACES } from './room'
 
 /** The name of each file holds the start of its SHA-256. files.test.ts checks it. */
 export interface Sample extends BigFile {
+  /** For links: /class-view?sample=lecture-hall */
+  id: string
   name: string
   /** Where the camera stands in this clip. */
   place: (typeof PLACES)[number]
@@ -20,6 +22,7 @@ export interface Sample extends BigFile {
 
 export const SAMPLES: Sample[] = [
   {
+    id: 'lecture-hall',
     name: 'Full lecture hall',
     url: '/samples/lecture-hall-9c41a803.mp4',
     bytes: 3_461_149,
@@ -33,6 +36,7 @@ export const SAMPLES: Sample[] = [
     note: 'Heads that are behind someone, cut off at the edge or very close to the camera can be missed.',
   },
   {
+    id: 'small-class',
     name: 'Small class',
     url: '/samples/small-class-8a162665.mp4',
     bytes: 1_901_290,

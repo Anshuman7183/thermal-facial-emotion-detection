@@ -965,27 +965,5 @@
     "people_needed": 7,
     "people_better": 8,
     "passed": true
-  },
-  "rough_tests": [
-    {
-      "change": "Train only the last layers of the first network",
-      "accuracy": 0.45
-    },
-    {
-      "change": "Teach the network to ignore who the person is",
-      "accuracy": 0.48
-    },
-    {
-      "change": "Stronger random changes and erased blocks",
-      "accuracy": 0.48
-    },
-    {
-      "change": "A network that knows emotions from normal photos, not retrained",
-      "accuracy": 0.47
-    },
-    {
-      "change": "The same network, with its last blocks retrained",
-      "accuracy": 0.56
-    }
-  ]
+  }
 }

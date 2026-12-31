@@ -1,6 +1,6 @@
 # Results
 
-Every number here was measured, and the code that measured it is in this repo. One small table of rough tests is the exception, and it says so.
+Every number here was measured. The code that measured it is in this repo, except where a section says that something was checked by eye.
 
 ## Class view: speed and download
 
@@ -145,6 +145,10 @@ One picture from each of the 12 test videos, counted with [11_heads_found.py](..
 - **Don't read "Found" as the share of all heads in the room.** It is too high. Some heads that no class size finds were not clicked, such as a few large ones at the bottom edge. And the 8 heads that were clicked as missed are all on reflections. So the table compares the three sizes with each other, and not more.
 - These pictures were marked after the test had run, because the first time they were saved without being looked at. The model, its threshold and the test script did not change.
 
+### The lecture hall sample
+
+A check by eye, not a score. In a few frames of the [Full lecture hall](DATA.md#sample-clips-on-the-site) clip, about 45 people can be seen, and the page counted 38 to 43, with no false head. On the live site, 12 frames one after another gave 38 to 42. One very close head at the bottom edge, seen from behind, was missed in all 12. The counts by direction were not checked.
+
 ### The size of the model file
 
 The scores are from [8_export.py](../training/looking-down/8_export.py) on the 344 validation heads. The times are for 40 heads together in Chrome, from [try-model.ts](../apps/web/scripts/try-model.ts):
@@ -216,16 +220,6 @@ Natural got better, from 25% to 39%. Sad stayed at 29%, and angry got a little w
 **Where it looks.** Averages of Grad-CAM on unseen people: the lower half of the picture for surprise and happy, and the middle for angry. For natural most of it is in the middle and below. **For sad, a fifth is in the top left corner, which is not the face.**
 
 **Read with care:** this recipe was chosen from several attempts on the same 10 people, so 53% may be slightly too kind. A clean check needs new people. The file on the site is trained on all 10 people, so it has no score of its own.
-
-**What was tried before,** in rough tests outside this repo, so nobody can check them here:
-
-| Change | Rough score |
-| --- | --- |
-| Train only the last layers of the first network | 45% |
-| Teach the network to ignore who the person is | 48% |
-| Stronger random changes and erased blocks | 48% |
-| A network that knows emotions from normal photos, not retrained | 47% |
-| The same network, with its last blocks retrained | 56%. The proper test above gives 53% |
 
 ### The file and its speed
 

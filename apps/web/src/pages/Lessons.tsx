@@ -9,10 +9,10 @@ import { useCurrentLesson } from '../lesson/current'
 import { dateAndTime, lengthInWords, SOURCE_NAME, type LessonHead } from '../lesson/lesson'
 import { listLessons } from '../lesson/saved'
 import { whoIsSignedIn } from '../lib/account'
-import { usePageTitle } from '../lib/hooks'
+import { usePage } from '../lib/hooks'
 
 export function Lessons() {
-  usePageTitle('Lessons')
+  usePage('/lessons')
   const unsaved = useCurrentLesson()
   const task = useTask({ startsBusy: true })
   /** Undefined until the API has answered. */

@@ -11,7 +11,7 @@ const PAGES = [
 ] as const
 
 export function Layout() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   const main = useRef<HTMLElement>(null)
   const shown = useRef(pathname)
 
@@ -19,9 +19,11 @@ export function Layout() {
   useEffect(() => {
     if (shown.current === pathname) return
     shown.current = pathname
-    window.scrollTo(0, 0)
     main.current?.focus({ preventScroll: true })
-  }, [pathname])
+    const part = hash ? document.getElementById(hash.slice(1)) : null
+    if (part) part.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
 
   return (
     <div className="flex min-h-dvh flex-col">

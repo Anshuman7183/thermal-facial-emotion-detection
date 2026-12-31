@@ -106,6 +106,8 @@ export function moveEdge(box: Box, edge: keyof Box, to: number): Box {
 }
 
 export interface ThermalSample {
+  /** For links: /thermal-close-up?sample=glasses */
+  id: string
   name: string
   url: string
   bytes: number
@@ -122,6 +124,7 @@ export interface ThermalSample {
 /** Two self-portraits from Wikimedia Commons, not changed. See docs/DATA.md. */
 export const THERMAL_SAMPLES: ThermalSample[] = [
   {
+    id: 'glasses',
     name: 'Face with glasses',
     url: '/samples/thermal-face-4470ac7f.jpg',
     bytes: 27_979,
@@ -134,6 +137,7 @@ export const THERMAL_SAMPLES: ThermalSample[] = [
     page: 'https://commons.wikimedia.org/wiki/File:Thermal_image_-_face_-_3.jpg',
   },
   {
+    id: 'sunglasses',
     name: 'Face with sunglasses',
     url: '/samples/thermal-self-portrait-9c2b0ed4.jpg',
     bytes: 157_461,

@@ -1,12 +1,12 @@
 import { Steps } from '../components/thermal/Steps'
 import { Cheating, HowGood } from '../components/thermal/Study'
 import { TryIt } from '../components/thermal/TryIt'
-import { usePageTitle } from '../lib/hooks'
+import { usePage } from '../lib/hooks'
 import results from '../thermal/results.json'
 import { THERMAL_SAMPLES } from '../thermal/thermal'
 
 export function ThermalCloseUp() {
-  usePageTitle('Thermal close-up')
+  usePage('/thermal-close-up')
   return (
     <article className="space-y-14 pt-10 lg:pt-16">
       <header>

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { answerForApi, API_STATUS, expectAccessible } from './helpers'
 
 const PAGES = [
-  ['/', 'How far away can a camera still see a face?', 'Home'],
+  ['/', /^Count who faces the front of a class/, 'Home'],
   ['/class-view', 'Class view', 'Class view'],
   ['/thermal-close-up', 'Thermal close-up', 'Thermal close-up'],
   ['/lessons', 'Lessons', 'Lessons'],
@@ -64,6 +64,43 @@ test('the menu reaches every page', async ({ page }) => {
     await expect(page).toHaveURL(path)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
   }
+})
+
+test('each address has its own title, description and preview picture', async ({ request }) => {
+  const seen = new Set<string>()
+  const paths = [...PAGES.map(([path]) => path), '/lessons/example']
+  for (const path of paths) {
+    const html = await (await request.get(path)).text()
+    const [, title = ''] = /<title>(.*?)<\/title>/.exec(html) ?? []
+    const [, description = ''] = /name="description" content="(.*?)"/.exec(html) ?? []
+    expect(html).toContain(`<meta property="og:title" content="${title}"`)
+    expect(html).toContain(`vercel.app${path}"`)
+    expect(html).not.toMatch(/%[A-Z]+%/)
+    expect(description.length).toBeGreaterThan(60)
+    seen.add(title + description)
+  }
+  expect(seen.size).toBe(paths.length)
+  const picture = await request.get('/preview.png')
+  expect(picture.headers()['content-type']).toBe('image/png')
+})
+
+test('the home page leads to both samples, already chosen', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Count a sample class' }).click()
+  await expect(page.getByRole('radio', { name: 'Back wall' })).toBeChecked()
+  await expect(page.getByRole('button', { name: 'Start counting' })).toBeVisible()
+  await page.goBack()
+  await page.getByRole('link', { name: 'Try a thermal face' }).click()
+  await expect(page.getByRole('img', { name: 'Face with glasses', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Read the picture' })).toBeEnabled()
+})
+
+test('the facts on the home page come with their proof', async ({ page }) => {
+  await page.goto('/')
+  const facts = page.getByRole('region', { name: 'Three facts' })
+  await expect(facts.getByRole('link')).toHaveCount(3)
+  await facts.getByRole('link', { name: 'See the whole test' }).click()
+  await expect(page.getByRole('heading', { name: 'How good is it?' })).toBeInViewport()
 })
 
 test('an unknown address shows a helpful page', async ({ page }) => {
@@ -145,6 +182,8 @@ test('the picture has one block for each camera pixel', async ({ page }) => {
 
 test('the face moves slightly, and can be held still', async ({ page }) => {
   await page.goto('/')
+  // It only moves while it is on the screen.
+  await page.locator('canvas').scrollIntoViewIfNeeded()
   const first = await snapshot(page)
   await expect.poll(() => snapshot(page)).not.toBe(first)
   await page.getByLabel('Hold the face still').check()
