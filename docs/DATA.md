@@ -8,9 +8,9 @@ Each dataset and model must be listed here, with its licence and link, before it
 | --- | --- | --- | --- |
 | DEIMv2-Wholebody34, size N | Class view: finds heads, faces and the direction of each head | Apache 2.0 and Meta's DINOv3 License | [Made by PINTO0309](https://github.com/PINTO0309/PINTO_model_zoo/tree/main/472_DEIMv2-Wholebody34), [packaged by paulingalls](https://huggingface.co/paulingalls/deimv2-wholebody34-n-onnx) |
 | MobileNetV3-small, `mobilenetv3_small_100.lamb_in1k` | Starting point for our "looking down" model and our first thermal model | Apache 2.0 | [timm on Hugging Face](https://huggingface.co/timm/mobilenetv3_small_100.lamb_in1k) |
-| EfficientNet-B0 for emotions, `enet_b0_8_best_afew`, by Andrey Savchenko | Starting point for our second thermal emotion model. The file itself is not in this repo | Apache 2.0 for the code. Learned from AffectNet, which is for non-commercial research. See below | [EmotiEffLib](https://github.com/HSE-asavchenko/face-emotion-recognition) |
+| EfficientNet-B0 for emotions, `enet_b0_8_best_afew`, by Andrey Savchenko | Starting point for our thermal emotion models with five and with three emotions. The file itself is not in this repo | Apache 2.0 for the code. Learned from AffectNet, which is for non-commercial research. See below | [EmotiEffLib](https://github.com/HSE-asavchenko/face-emotion-recognition) |
 | MobileNetV4-conv-small, `mobilenetv4_conv_small.e2400_r224_in1k` | A second small network, only to compare with. Not kept | Apache 2.0 | [timm on Hugging Face](https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k) |
-| **Our own thermal emotion model** (the second one) | Thermal close-up page | **Non-commercial research only**, because its starting network learned from AffectNet. The MIT License of the code does not cover it. Trained on a CC BY 4.0 dataset | [Model card](MODEL-CARD.md#model-card-thermal-emotion), [file](../training/thermal-emotion/model) |
+| **Our own thermal emotion model** (three emotions) | Thermal close-up page | **Non-commercial research only**, because its starting network learned from AffectNet, and it learned from the Tufts Face Database. Their terms do not mention trained models, so this is unclear. The MIT License of the code does not cover it | [Model card](MODEL-CARD.md#model-card-thermal-emotion), [file](../training/thermal-emotion/model) |
 | **Our own "looking down" model** | Research only. It did not pass its test, so the site does not use it | **Non-commercial research only**, because it was trained on SCB-Dataset. The MIT License of the code does not cover it | [Model card](MODEL-CARD.md#model-card-looking-down), [file and licence note](../training/looking-down/model) |
 
 About the head model, DEIMv2-Wholebody34:
@@ -36,6 +36,7 @@ About the emotion network, `enet_b0_8_best_afew`:
 | --- | --- | --- | --- |
 | SCB-Dataset, BowTurnHead part (`SCB_BowTurnHead_20250509.zip`), by Fan Yang | Training and testing our own "looking down" model | [Its README](https://github.com/Whiffe/SCB-dataset): "intended for academic research, personal learning, and non-commercial use only" | [Hugging Face, commit `0fdc46f`](https://huggingface.co/datasets/wintonYF/SCB-Dataset/tree/0fdc46fe393d251320def8c6d10cbc95d89f7da6/SCB_BowTurnHead_20250509) |
 | Comprehensive Facial Thermal Dataset, version 1, by Mohamed Fawzi Abdelshafie Abuhussein, Ashraf Darwish and Aboul Ella Hassanien | Training and testing our own thermal emotion model | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Mendeley Data, 10.17632/8885sc9p4z.1](https://data.mendeley.com/datasets/8885sc9p4z/1) |
+| Tufts Face Database, folder `TD_IR_EMOTIONS_CROPPED`, by the Panetta Vision and Sensing Lab, Tufts University | Training and testing our own thermal model with 3 emotions | [Its README](https://github.com/kpvisionlab/Tufts-Face-Database), read on 31 December 2026: "only for non-commercial research and educational purposes", and "No permission is granted to reproduce the database or post into any webpage or any other storage means." The terms do not mention trained models, so it is **unclear** if one may be published. No picture is in this repo or on the site | http://tdface.ece.tufts.edu/ |
 
 About SCB-Dataset:
 
@@ -50,6 +51,8 @@ About the Comprehensive Facial Thermal Dataset:
 - What we changed: cut off the printed parts, turned the colours into grey, and cropped to the head. Only for training, on Anshuman's computer.
 - **The pictures show real people.** The licence would allow showing them, but this project never does. Neither page says how the people gave their consent.
 - The makers do not endorse this project.
+
+Tufts asks for this reference: Panetta, Karen, Qianwen Wan, Sos Agaian, Srijith Rajeev, Shreyas Kamath, Rahul Rajendran, Shishir Rao et al. "A comprehensive database for benchmarking imaging systems." IEEE Transactions on Pattern Analysis and Machine Intelligence (2018).
 
 ## Test picture
 
@@ -92,7 +95,7 @@ Both are self-portraits by adults, from Wikimedia Commons, read on 30 December 2
 | --- | --- | --- | --- |
 | ONNX Runtime Web 1.31.1 | Runs the model in the browser | MIT | https://github.com/microsoft/onnxruntime |
 
-The face in the home page demo is drawn from simple maths shapes. It is not a person, a photo or an AI-made portrait.
+The face in the home page demo and in the preview picture for shared links is drawn from simple maths shapes. It is not a person, a photo or an AI-made portrait.
 
 ## Fonts
 

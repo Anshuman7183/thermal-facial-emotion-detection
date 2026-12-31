@@ -1,29 +1,37 @@
 # Thermal Facial Emotion Detection
 
-**Live site:** https://thermal-facial-emotion-detection.vercel.app
+It counts how many students in a video face the front of a class, and it tries to read an acted emotion from a thermal picture of one face. Both run inside your browser, and no picture ever leaves it.
 
-**Status: in progress.** The class view, the lesson report, saved lessons and the thermal close-up work. Final testing is next.
+**[Try it](https://thermal-facial-emotion-detection.vercel.app)**: sample clips and sample pictures are ready. It is a free, non-commercial research demo and portfolio project.
 
-This is a free, non-commercial research demo and portfolio project. It is made to show a teacher how a class of up to 50 students is following a lesson.
+![The class view counting a full lecture hall, with every head it found blurred: 42 heads, 30 facing the front, 11 turned away and 1 can't tell.](docs/class-view.png)
 
-![The class view counting a full lecture hall. Every head that was found has the same plain outline, all heads are blurred, and the page shows 42 heads: 30 facing the front, 11 turned away and 1 can't tell.](docs/class-view.png)
+_Class view, on a [stock clip from Pexels](docs/DATA.md#sample-clips-on-the-site). Nobody has checked the counts in this picture. The page missed two heads at the bottom edge, so we blurred those ourselves._
 
-*A [stock clip from Pexels](docs/DATA.md#sample-clips-on-the-site). The people in it have nothing to do with this project. The counts in this picture have not been checked by hand. The page blurs only the heads it finds. It missed two at the bottom edge, so we blurred those in this picture ourselves.*
+| Thermal close-up | Lesson report |
+| --- | --- |
+| ![A thermal picture with a box around the head, and the scores that the model gives to each emotion.](docs/thermal-close-up.png) | ![A report with the averages of one lesson, marked as sample data.](docs/lesson-report.png) |
 
-## What works today
+_The thermal picture is by [Jarek Tuszyński, CC BY-SA 3.0](https://commons.wikimedia.org/wiki/File:Thermal_image_-_face_-_3.jpg). Nobody knows which emotion is right. The numbers in the report are made up._
 
-- **Class view.** From a video or a webcam, it counts how many heads are facing the front, turned away, or can't be told, now and for each minute. It runs inside the browser, and shows class totals only. Two sample clips are ready to try.
-- A website with an interactive demo. It shows how many camera pixels land on a face between 1 and 8 metres, and why the project needs two cameras.
-- **Thermal close-up.** Choose a thermal picture of one face, and our own small model scores five acted emotions, inside the browser. **On people it had never seen it was right for 53% of the pictures, and always guessing gets 21%.** It is our second model; the first one got 49%. The page shows the whole test, also what went wrong. Two sample pictures are ready to try.
-- **Lesson report.** After a run, "See the lesson" shows the averages, a timeline by minute and up to three minutes to look at. You can add a note, download it as CSV and print it, without an account. There is an [example lesson](https://thermal-facial-emotion-detection.vercel.app/lessons/example) with made-up numbers.
-- **Saved lessons.** With a username and a password, you can save the class totals of a lesson, open them later, change them and delete them. No email address is needed.
-- An API with two public addresses for checks: [`/health`](https://thermal-emotion-api.onrender.com/health) and [`/ready`](https://thermal-emotion-api.onrender.com/ready). It sleeps when nobody uses it, so the first answer can take about a minute.
+## How good is it?
 
-## What is planned
+| | Right | Always guessing | Tested on |
+| --- | --- | --- | --- |
+| **Thermal model, 3 emotions** (acted: neutral, happy, surprised) | **76%** (95% range 72 to 80%) | 34% | 122 people from two datasets, each one left out of the training once |
+| **"Looking down" model, not on the site** | 78% (72 to 84%) | 70% | 423 heads from 12 new classroom videos |
 
-Confusion, but only if a model beats guessing on unseen people, and then full testing and the launch.
+The class view uses a head model that we did not train. Against marks made by hand on the same 423 heads, it got 93% of the heads that face the front, but only 33% of the turned ones. So it counts too many heads as facing the front.
 
-[docs/PLAN.md](docs/PLAN.md) has all the stages, and [docs/PROGRESS.md](docs/PROGRESS.md) shows where the project is now.
+The model before this one named 5 emotions and got 53%, with 21% for guessing. Three emotions are easier than five, so the two scores can't be compared directly.
+
+An [automatic test](apps/web/src/thermal/scores.test.ts) compares these numbers with the results files. All tables are in [RESULTS.md](docs/RESULTS.md).
+
+## What the project taught us
+
+- **A model can be right without looking at the face.** The camera prints the date and time on each picture, and most emotions were recorded on their own dates. A model that saw only this strip was right for 62% of the pictures. So we cut the strip off.
+- **A random split flatters.** With the same people in training and test, our model with 5 emotions got 91%. With people it had never seen, it got 53%. Only the second number says something about a new person.
+- **Set the rule first, then keep to it.** Our "looking down" model had to find 65% of the lowered heads. In new classrooms it found 57%, so it is not on the site.
 
 ## How it fits together
 
@@ -36,19 +44,22 @@ flowchart LR
   api --> db[("Database<br/>Postgres on Neon")]
 ```
 
-The models run in Web Workers with ONNX Runtime. The class view runs on the graphics card (WebGPU) when there is one and with WebAssembly when there isn't. On the laptop we measured, plugged in, a frame of a large class took a median of 0.36 seconds with WebGPU and 0.60 seconds with WebAssembly ([how it was measured](docs/RESULTS.md)). Everything except sign-in and saving keeps working while the API is asleep.
+- **Website:** React, TypeScript, Vite and Tailwind. The models run in Web Workers with ONNX Runtime, on the graphics card (WebGPU) or the processor (WebAssembly).
+- **API:** Python, FastAPI and Postgres, only for accounts and saved class totals. It sleeps when nobody uses it. Everything else keeps working meanwhile.
+- **Training:** PyTorch, on the processor of a laptop. The [thermal model](training/thermal-emotion) and the ["looking down" model](training/looking-down) each have their plan, code and results.
+- **Checks:** Vitest, Playwright, pytest and GitHub Actions.
 
-## Known limits
+It was built with [Claude Code](https://claude.com/claude-code). Anshuman set the goals and the rules, chose the data, and marked the test heads by hand. Claude wrote most of the code. The [decisions](docs/DECISIONS.md) say what was chosen and why.
 
-- **The page counts too many heads as facing the front.** We compared it with marks made by hand on 423 heads from 12 classroom videos. It got 93% of the heads that face the front, but only 33% of the turned ones. Those were still pictures from one set of school classrooms in China, so other rooms can be different ([results](docs/RESULTS.md)).
-- **It can't recognise looking down.** We trained a small model for it, but in new classrooms it found only 57% of the lowered heads. Our rule asked for 65%, so it is not on the page ([model card](docs/MODEL-CARD.md)).
-- The model can miss heads that are small, hidden or in the dark, and it can take something else for a head, such as a reflection in a mirror or a window. The Large room setting finds more of the small ones, but it is slower.
-- A student who looks down at a notebook is mostly counted as facing the front, and sometimes as turned away or can't tell.
-- **The thermal model is often wrong.** It learned from only 10 people, who all seem to be men, with acted emotions, one camera and mostly side views. The score may be slightly too kind, because this recipe was chosen from several attempts on the same people. A clean check needs new people ([results](docs/RESULTS.md#thermal-emotion-is-it-right)).
-- **Its dataset gives the answer away.** A model that only read the printed date and time was right for 62% of the pictures, so we cut the print off.
-- Facing the front does not prove that a student understands, and turned away does not prove that they don't.
+## Limits
 
-## Privacy rules
+- **A face does not prove what someone feels.** The thermal model learned from acted emotions of 122 people in front of two cameras: 74 women and 38 men in one dataset, and 10 people who all seem to be men in the other. It only knows three emotions.
+- **Its score may be slightly too kind,** because we chose the recipe after several attempts on 10 of these people.
+- **Facing the front does not prove that a student understands.** The page also can't recognise looking down. It counts most of those heads as facing the front.
+- The class view can miss heads that are small, hidden or in the dark, and it can take a reflection for a head.
+- **Not for use in a real classroom.** EU law bans AI that infers emotions in schools, except for medical or safety reasons ([AI Act, Article 5](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-5)).
+
+## Privacy
 
 - **Class totals only.** The site never stores, shows or exports a label, score, name or ID for one student.
 - **Nothing about a lesson is sent until you press Save.** Then only these are sent: the name, note, start time, length and source of the lesson, and for each minute the number of frames and the sum of each group. The API refuses any other field.
@@ -56,8 +67,6 @@ The models run in Web Workers with ONNX Runtime. The class view runs on the grap
 - **No images leave the browser.** Video frames, face crops and face measurements are never saved or uploaded.
 - **The thermal page keeps nothing.** The picture is not sent, saved or joined to a lesson.
 - **No dataset pictures.** They show real people, so they are never in this repo or on the site. The browser tests use one official NASA portrait.
-
-A face does not prove what someone feels. EU law also bans AI that infers emotions in schools, except for medical or safety reasons ([AI Act, Article 5](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-5)). This project is for research, not for use in a classroom.
 
 ## Run it on your computer
 
@@ -102,12 +111,15 @@ One browser test makes an account and saves a lesson with a real API and databas
 
 ## More documents
 
-- [Decisions](docs/DECISIONS.md): what was chosen and why
-- [Free limits](docs/LIMITS.md): what the free plans allow
-- [Results](docs/RESULTS.md): how often both models are right, their speed and their download size
-- [Model cards](docs/MODEL-CARD.md): our own thermal emotion model, and our "looking down" model that is not on the page
-- [Datasets and models](docs/DATA.md): what is used, with licences and links
+[Results](docs/RESULTS.md) · [Model cards](docs/MODEL-CARD.md) · [Datasets and models](docs/DATA.md) · [Decisions](docs/DECISIONS.md) · [Plan](docs/PLAN.md) · [Progress](docs/PROGRESS.md) · [Free limits](docs/LIMITS.md)
 
-## Author
+## Licences and credits
 
-Anshuman Anand Nayak. The code is under the [MIT License](LICENSE). The licence covers the code only. The sample clips are from Pexels and the two sample pictures from Wikimedia Commons, and they are not covered. Our two own models are not covered either. They learned, directly or through another network, from non-commercial data, so they are for non-commercial research only. The class view model has its own licences, Apache 2.0 and Meta's DINOv3 License. **Made with DINOv3.** See [DATA.md](docs/DATA.md).
+Made by Anshuman Anand Nayak. The code is under the [MIT License](LICENSE), which covers the code only.
+
+- **Our two models** are for non-commercial research only, because they learned, directly or through another network, from non-commercial data.
+- **The class view model** is DEIMv2-Wholebody34 by PINTO0309, under Apache 2.0 and Meta's DINOv3 License. **Made with DINOv3.**
+- **The thermal model** learned from the [Comprehensive Facial Thermal Dataset](https://data.mendeley.com/datasets/8885sc9p4z/1) (CC BY 4.0) and the [Tufts Face Database](http://tdface.ece.tufts.edu/) (non-commercial research), and started from a network of [EmotiEffLib](https://github.com/HSE-asavchenko/face-emotion-recognition).
+- **The sample clips and pictures** are from Pexels and Wikimedia Commons, under their own licences.
+
+None of these makers endorse this project. [DATA.md](docs/DATA.md) has every source, link and licence.

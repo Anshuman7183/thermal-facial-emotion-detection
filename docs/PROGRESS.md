@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 30 December 2026
+Last updated: 31 December 2026
 
 **Stage 2 is done and live.** [Pull request 1](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/1) was merged into `main` on 30 December 2026.
 
@@ -12,6 +12,19 @@ Last updated: 30 December 2026
 
 **Stage 5B, a better thermal model, is done,** in [pull request 5](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/5). It passed the rule and replaced the first model.
 
+**Stage 8, the launch of version 1.0,** is in [pull request 6](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/6). The checks made after its merge (the live site, Lighthouse and a second 10-minute lesson) are in the notes of [release v1.0.0](https://github.com/Anshuman7183/thermal-facial-emotion-detection/releases/tag/v1.0.0).
+
+## Stage 8: the launch
+
+- A. Home page with one sentence, two buttons that open a sample, three facts with their proof, and the distance demo. Each page has its own title and description, and shared links show a picture of our drawn face.
+- B. The rough tests are off the site and out of the results file. They stay in the training README, marked as rough.
+- C. The README is new, and a test compares its scores with the results files. The class view scores now come from a file too.
+- D. `VITE_API_URL` is deleted in Vercel. Nothing used it any more.
+- E. Packages checked on 31 December 2026: none of the website or the API has a known problem. Pillow 13.0.0, used only for training, has one in ImageMath (GHSA-rr9w-vmjp-9cg9) without a fix. We never use that part.
+- F. A thermal model with **3 emotions**, trained with 112 people of the Tufts Face Database and the 10 of before. The plan was pushed in commit `ecbb33b`, before the run. On people it had never seen: **76% right** (72 to 80%), and guessing gets 34%. Mendeley alone 70%, Tufts alone 76%. Without the face 34%, the same as guessing. The rule was passed, so this model replaced the one with 5 emotions. The unchanged "Not sure" rule gives a limit that three scores never go under, so the page always names an emotion.
+- G. Firefox and WebKit, the engine of Safari, run a short set in CI: every page, two class clips and one thermal sample. This found a real bug: in WebKit the class view showed 0 heads, because WebKit gives no picture of a video outside the page. It is fixed, and a browser that gives no picture now gets a clear message.
+- H. A lesson of a little over 10 real minutes, on the laptop in Chrome with `scripts/long-lesson.ts`: 135 MB of memory at the start and at the end, 330 frames, every minute in the report, and no error. The sample clip of the lecture hall played again and again, so this is not a real lesson.
+
 ## Stage 5B: a better thermal model
 
 - A. The starting network is `enet_b0_8_best_afew` from EmotiEffLib. Only numbers are read from its file, and it gives the same answers as the maker's ONNX file. Its licence is not clear, so our model is for non-commercial research only ([DATA.md](DATA.md#models)).
@@ -20,6 +33,8 @@ Last updated: 30 December 2026
 - D. The page has the new model, a new "Not sure" limit, and a part about the step from the first model to this one, with the rough tests that led to it.
 
 The recipe was chosen from several attempts on the same 10 people, so a clean check needs new people. Not tested: the same things as in stages 5 and 6.
+
+Checked on the live site, 30 December 2026, after the merge: 110 of the 112 browser tests passed at the first try. In two class view tests the 15 MB class view model did not download in time, with four tests at once. Run again three times at both sizes, they all passed. That code did not change. On the laptop, the first thermal answer took 3.1 seconds with a download of 18.5 MB, and the next ones a median of 0.21 seconds.
 
 ## Stages 5 and 6: the thermal model and its page
 
@@ -30,7 +45,7 @@ The recipe was chosen from several attempts on the same 10 people, so a clean ch
 - E. The page: a picture from the device or one of two samples, colours, head box, grey picture, five scores, "Not sure", and the whole study. The model runs in its own worker.
 - F. Tests: the browser against Python (pixels and scores), privacy, accessibility, and errors. The browser tests found two bugs, both fixed: a failed download could lock the button, and a fast click could show the answer of the picture before.
 
-Not tested: thermal pictures from other cameras with a known emotion, women and children, a real phone, Firefox and Safari.
+Not tested: thermal pictures from other cameras with a known emotion, women and children, and a real phone.
 
 ## Stages 3 and 4: the lesson report and saved lessons
 
@@ -113,7 +128,7 @@ Not tested:
 
 ## Next
 
-- Stage 7 (confusion) or stage 8 (full testing and launch), when Anshuman chooses. See [PLAN.md](PLAN.md).
+- Nothing planned. Later ideas are in [PLAN.md](PLAN.md).
 
 ## Blocked
 

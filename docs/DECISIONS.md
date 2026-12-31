@@ -205,7 +205,7 @@ Nobody knows which emotion is right, and they come from other cameras, so they o
 ## 39. A network that already knew emotions (30 Dec 2026)
 
 The first thermal model got 94% with a random split and 49% on new people. Of five ideas tried roughly outside this repo, only one helped: start from an EfficientNet-B0 that learned emotions from normal photos, and retrain its last blocks.
-The recipe and the rule for replacing the model were pushed before the full test. It got 53%, 4 points more (95% range 2 to 6), and was better for 8 of 10 people. The rough test had said 56%.
+The recipe and the rule for replacing the model were pushed before the full test. It got 53%, 4 points more (95% range 2 to 6), and was better for 8 of 10 people.
 
 ## 40. The thermal model is for non-commercial research only (30 Dec 2026)
 
@@ -216,3 +216,26 @@ The first model had no such limit. That is the price of 4 points.
 
 A `.pt` file can run code when it is opened. Our reader allows five harmless classes, turns every other one into an empty shell, and checks the hash of the file first.
 The same answers as the maker's ONNX file show that nothing was lost.
+
+## 42. One HTML file for each page (31 Dec 2026)
+
+Search engines and chat apps read the HTML and don't run the site. So `pages-plugin.ts` writes one file for each page after the build, with its own title and description, and `vercel.json` sends each address to its file.
+A framework that renders on a server would do the same, with much more to explain.
+
+## 43. Rough tests are not on the site (31 Dec 2026)
+
+Their code is not in this repo, so rule 4 does not allow their scores on the site or in the results file. They stay in the training README, marked as rough.
+
+## 44. The README's scores are tested (31 Dec 2026)
+
+The class view numbers were typed by hand before. `12_results.py` now writes them to a file, the site reads it, and a unit test compares the README with the results files.
+
+## 45. The video is in the page, 2 pixels small (31 Dec 2026)
+
+WebKit draws an empty picture from a video that is not part of the page, so Safari would have shown 0 heads for a full class. The video is now in the page while it is open, too small to see.
+Before each count we also check that something was drawn. If not, the page says so and does not show a false 0.
+
+## 46. Three emotions, and many more people (31 Dec 2026)
+
+The model with 5 emotions learned from 10 people and knew them far better than new ones. The new one names only neutral, happy and surprised, and also learns from 112 people of the Tufts Face Database. It got 76% on new people, with 34% for guessing.
+Three emotions are easier than five, so this is not simply "23 points better" than 53%. The Tufts terms allow only non-commercial research and don't mention trained models, so publishing the model is unclear, not forbidden. We say so in the model card.

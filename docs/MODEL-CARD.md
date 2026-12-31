@@ -7,17 +7,17 @@ We trained two models. The site uses the first one. The second did not pass its 
 
 ## Model card: thermal emotion
 
-A small model that sees one head from a thermal picture and gives a score to five **acted** emotions: natural, happy, sad, angry and surprise. **On people it had never seen, it was right for 53% of the pictures. Always guessing the most common emotion gets 21%.**
+A small model that sees one head from a thermal picture and gives a score to three **acted** emotions: neutral, happy and surprised. **On people it had never seen, it was right for 76%. Always giving the same answer gets 34%.**
 
-It is our second model. The first one got 49%, and is no longer on the site.
+It is our third model. The one before it named five emotions, and got 53% with 21% for guessing. Three emotions are easier than five, so the two scores can't be compared directly.
 
 | | |
 | --- | --- |
-| File | [`thermal-emotion-85a8c834.onnx`](../training/thermal-emotion/model/thermal-emotion-85a8c834.onnx), 16,590,275 bytes, ONNX, FP32 |
+| File | [`thermal-emotion-6c751c4f.onnx`](../training/thermal-emotion/model/thermal-emotion-6c751c4f.onnx), 16,580,025 bytes, ONNX, FP32 |
 | Network | EfficientNet-B0, about 4 million weights. Everything after `blocks[4]` was retrained here |
 | Input | A grey square of 160 by 160 pixels with one head, where brighter is warmer. The file itself evens the contrast and resizes to 192 by 192 |
-| Output | Five scores that add up to 1. Under 0.53, the page says "Not sure" |
-| Made by | Anshuman Anand Nayak, with Claude (an AI), 30 December 2026 |
+| Output | Three scores that add up to 1. The page names the highest one |
+| Made by | Anshuman Anand Nayak, with Claude (an AI), 31 December 2026 |
 | Licence | **Non-commercial research only.** The MIT License of the code does not cover it. See below |
 
 ### What it is for
@@ -33,37 +33,37 @@ Research and learning: to show what a model can and can't read from a thermal pi
 
 ### The data
 
-2,274 of the 2,485 emotion pictures in the [Comprehensive Facial Thermal Dataset](DATA.md#datasets), of 10 people. The other 211 were left out, because we could not tell for certain who is in them.
+- **[Comprehensive Facial Thermal Dataset](DATA.md#datasets):** 1,356 pictures of natural, happy and surprise, of 10 people. All seem to be men, and most heads are seen from the side.
+- **[Tufts Face Database](DATA.md#datasets):** 334 pictures of neutral, smile and shocked, of 112 people: 74 women and 38 men, from 4 to 70 years old. The heads were cropped by hand by the lab.
 
 The starting network, `enet_b0_8_best_afew` from [EmotiEffLib](https://github.com/HSE-asavchenko/face-emotion-recognition), learned before from VGGFace2 (faces) and AffectNet (photos of emotions). We never had those photos.
 
 ### Results
 
-Tested by leaving one person out, 10 times. The [recipe and the rule](../training/thermal-emotion/README.md#the-second-recipe) were pushed before the full run. All tables are in [RESULTS.md](RESULTS.md#thermal-emotion-is-it-right).
+All 122 people were put in 10 groups, and each group was left out of the training once. Every person counts the same. The [plan and the rule](../training/thermal-emotion/README.md#the-third-recipe-three-emotions-and-many-more-people) were pushed before the full run. All tables are in [RESULTS.md](RESULTS.md#thermal-emotion-is-it-right).
 
-| | This model | First model |
-| --- | --- | --- |
-| Right on unseen people | **53%**, 95% range 46 to 60% | 49%, 42 to 56% |
-| Macro F1 | 0.53 | 0.48 |
-| Always guessing | 21% | 21% |
-| Worst and best person | 33% and 67% | 33% and 66% |
+| | People | Pictures | Right | 95% range | Guessing | Macro F1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Both together** | 122 | 1690 | 76% | 72 to 80% | 34% | 0.71 |
+| Mendeley (Egypt) | 10 | 1356 | 70% | 63 to 77% | 35% | 0.70 |
+| Tufts (USA) | 112 | 334 | 76% | 72 to 81% | 34% | 0.76 |
+| Warning: without the face, both | 122 | 1690 | 34% | 32 to 35% | 34% | 0.32 |
+| Warning: without the face, Mendeley | 10 | 1356 | 32% | 28 to 36% | 35% | 0.32 |
+| Warning: without the face, Tufts | 112 | 334 | 34% | 32 to 36% | 34% | 0.33 |
 
-It is better than the first model for 8 of the 10 people, by 4 points on average (95% range 2 to 6).
-
-**This exact file has no score of its own.** It was trained on all 10 people, so nobody is left to test it on. The score belongs to the recipe.
+It beats guessing for 10 of the 10 Mendeley people. **This exact file has no score of its own.** It was trained on everybody, so nobody is left to test it on.
 
 ### Weak points
 
-- **The score may be slightly too kind.** This recipe was chosen from several attempts on the same 10 people, and so was the head crop. **A clean check needs new people.**
-- **Only 10 people, one camera (UNI-T UTi165A).** All seem to be men, and most heads are seen from the side. Women, children and other cameras were not tested.
-- **It still depends on the person:** 91% with people it already knew, and 53% with new ones.
-- **A sad face is called natural almost as often as sad.** Only 29% of the sad pictures are right.
-- For sad, a fifth of the Grad-CAM map is in the top left corner, which is not the face.
-- It always gives five scores, also for a picture without a face.
+- **It only knows three emotions.** A sad or angry face still gets one of the three. The "Not sure" rule gave a limit of 0.20, which the highest of three scores is never under, so the page always names an emotion.
+- **The score may be slightly too kind.** This recipe was chosen from several attempts on the 10 Mendeley people, and so was the head crop.
+- **Two cameras.** Other thermal cameras were not tested. The Tufts heads were cropped by hand, and on the page the visitor draws the box.
+- **112 of the people have only about 3 pictures each,** so the score of one person says little.
+- All emotions were acted. It always gives three scores, also for a picture without a face.
 
 ### Licence
 
-The code of EmotiEffLib is Apache 2.0, but its page names no licence for the trained files. AffectNet's agreement allows only non-commercial research and education, and says nothing about models trained on it. So the terms are **not clear**, and we take the careful side: **this model file is for non-commercial research only.** Keep the credit for the dataset (CC BY 4.0) and for EmotiEffLib. Details are in [DATA.md](DATA.md#models).
+The code of EmotiEffLib is Apache 2.0, but its page names no licence for the trained files. AffectNet and Tufts allow only non-commercial research and education, and neither says anything about models trained on their pictures. So the terms are **not clear**, and we take the careful side: **this model file is for non-commercial research only.** Keep the credit for both datasets and for EmotiEffLib. Details are in [DATA.md](DATA.md#models).
 
 ## Model card: looking down
 

@@ -4,6 +4,9 @@ import type { Answer, FromReader, Picture, Question } from './messages'
 import { clearPart, type Box, type Style } from './prepare'
 import results from './results.json'
 
+/** The model on the page: three emotions, tested on people from two datasets. */
+export const { emotions: EMOTIONS, not_sure: NOT_SURE, rule: RULE } = results.three
+
 export class ThermalReader {
   private worker: Worker | null = null
 
@@ -39,8 +42,8 @@ export class ThermalReader {
 /** The most likely emotion, or null when its score is too low to name it. */
 export function mostLikely(scores: number[]): string | null {
   const top = Math.max(...scores)
-  if (!results.rule.passed || top < results.not_sure.limit) return null
-  return results.emotions[scores.indexOf(top)] ?? null
+  if (!RULE.passed || top < NOT_SURE.limit) return null
+  return EMOTIONS[scores.indexOf(top)] ?? null
 }
 
 /** Larger pictures would only make the page slow. Thermal cameras make small ones. */
@@ -106,6 +109,8 @@ export function moveEdge(box: Box, edge: keyof Box, to: number): Box {
 }
 
 export interface ThermalSample {
+  /** For links: /thermal-close-up?sample=glasses */
+  id: string
   name: string
   url: string
   bytes: number
@@ -122,6 +127,7 @@ export interface ThermalSample {
 /** Two self-portraits from Wikimedia Commons, not changed. See docs/DATA.md. */
 export const THERMAL_SAMPLES: ThermalSample[] = [
   {
+    id: 'glasses',
     name: 'Face with glasses',
     url: '/samples/thermal-face-4470ac7f.jpg',
     bytes: 27_979,
@@ -134,6 +140,7 @@ export const THERMAL_SAMPLES: ThermalSample[] = [
     page: 'https://commons.wikimedia.org/wiki/File:Thermal_image_-_face_-_3.jpg',
   },
   {
+    id: 'sunglasses',
     name: 'Face with sunglasses',
     url: '/samples/thermal-self-portrait-9c2b0ed4.jpg',
     bytes: 157_461,

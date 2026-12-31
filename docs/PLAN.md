@@ -11,8 +11,12 @@ Each stage ends with passing tests, a short report and a stop. Only one stage is
 | 4 | Sign-in and saved lessons |
 | 5 | A thermal emotion model that we train ourselves, tested on people it has never seen. It passed its rule. Stage 5B made it better: 53% right, and guessing gets 21% |
 | 6 | Thermal close-up page. Built together with stage 5 |
-| 7 | Confusion, only if it beats guessing on unseen people |
-| 8 | Full testing, README and launch |
+| 8 | Full testing, README and launch of version 1.0 |
+
+## Later
+
+- **Confusion** (it was stage 7), only if a model beats guessing on unseen people.
+- **"Looking down" in the class view.** Our first model found 57% of the lowered heads in new classrooms, and the rule asked for 65%. It needs training pictures from more rooms.
 
 ## The two parts
 

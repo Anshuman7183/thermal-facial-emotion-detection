@@ -75,7 +75,7 @@ All numbers are in [`model/results.json`](model/results.json), now under `other`
 
 Written and pushed before its full run, on 30 December 2026. It does not change after a score is known, and no other seed is tried.
 
-The first model does not carry over well to new people: 94% with a random split, and 49% on people that it had never seen. Five changes were tried in a rough test outside this repo, always leaving one person out. **The code of those rough tests is not here, so their scores can't be checked.**
+The first model does not carry over well to new people: 94% with a random split, and 49% on people that it had never seen. Five changes were tried in a rough test outside this repo, always leaving one person out. **The code of those rough tests is not here, so their scores can't be checked.** That is why they are not on the site or in the results file.
 
 | Change | Rough score on unseen people |
 | --- | --- |
@@ -118,6 +118,33 @@ The recipe above was not changed, and it ran once, with one seed. The scores wer
 
 **Licence:** the model file is for non-commercial research only ([why](../../docs/MODEL-CARD.md#licence)).
 
+## The third recipe: three emotions and many more people
+
+Written on 31 December 2026, before the dataset was here and before any score. It does not change after a score is known, and no other seed is tried.
+
+**Tufts is back** (31 December 2026, still before any score). The lab's site did not open for a while, and now it does. The set has 112 people and 334 pictures of these three emotions. There is no neutral picture of person 1 and no smile of person 31. Every picture is a grey head of 161 by 161 pixels, and in all of them the face is brighter than the background. Because the size is always the same, the check for Tufts really shows only average and contrast.
+
+The second model knows its 10 people far better than new ones. So this one names only **neutral, happy and surprised**, and also learns from the [Tufts Face Database](https://github.com/kpvisionlab/Tufts-Face-Database): about 112 people in front of another thermal camera.
+
+1. **Pictures.** From Mendeley: natural, happy and surprise, of the same 10 people. From Tufts: 1 neutral, 2 smile and 4 shocked, from its own folder of heads cropped by hand (`TD_IR_EMOTIONS_CROPPED`). Eyes closed and sunglasses are not used. The person and the expression come from the file names.
+2. **What it sees:** the same as before, a grey head of 160 by 160 pixels where warmer is brighter. Tufts gets its own first step, because its camera and picture size are different. The Tufts heads are already cropped, so they are not cropped again.
+3. **Recipe:** the second one, with 3 answers: 8 epochs, seed 0. Half of each batch comes from each dataset, and inside each half every person is drawn equally often. An epoch has as many batches as the training pictures fill.
+4. **Main test:** all people in 10 parts, each with 1 Mendeley person and about 11 Tufts people. Nobody is on both sides.
+5. **Main score:** the share of right answers for each person, averaged over all people. Beside it: the guess score (always the same answer, counted in the same way), a 95% range made by drawing people, macro F1, the confusion matrix, and the score for each dataset alone.
+6. **One check for cheating:** the same recipe with only the area outside the head. The cropped Tufts pictures have no such area, so for them the model sees only four plain bands: width, height, average and contrast.
+7. **The rule for the page:** the low end of the range is above the guess score, and the model beats guessing for at least 8 of the 10 Mendeley people and for the Tufts people together. If not, the second model stays on the page and this is published as a finding.
+8. **"Not sure"** is chosen with the same rule as before. The final model is trained on all people.
+
+Three emotions are easier than five, so this score can't be compared directly with the 53% above.
+
+**An earlier rough test:** Anshuman reports about 76% from a rough test made before this one, outside this repo. Its code and its details are not here, so that number can't be checked and is not a result.
+
+The batches, the scores and the rule are in [`lib/three.py`](lib/three.py), with tests on made-up people.
+
+### What came out of the third recipe
+
+**76% with 3 emotions** (95% range 72 to 80%), and guessing gets 34%. Mendeley alone: 70%, guessing 35%. Tufts alone: 76%, guessing 34%. Without the face: 34%. The rule was passed, so this model is on the page. All tables are in [RESULTS.md](../../docs/RESULTS.md#thermal-emotion-is-it-right).
+
 ## The steps
 
 You need [uv](https://docs.astral.sh/uv/). Run these in PowerShell, in this folder:
@@ -131,6 +158,10 @@ uv run python 7_check_photos.py    # Compares our copy of the photo network with
 uv run python 8_photo_test.py    # The second recipe and its two checks, about an hour
 uv run python 4_results.py         # Writes model/results.json
 uv run python 5_export.py          # Trains the final model and writes the ONNX file
+uv run python 9_three_prepare.py   # Puts Mendeley and Tufts together
+uv run python 10_three_test.py     # The third recipe and its check
+uv run python 11_three_results.py  # Adds its scores to model/results.json
+uv run python 5_export.py three      # Trains the final model with three emotions
 uv run python 6_browser_numbers.py # Copies the results to the site, with numbers for its tests
 ```
 

@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { fullTitle, PAGES, type PagePath } from './pages'
 import { watchStatus, type Status } from './status'
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -18,8 +19,17 @@ export function useReducedMotion(): boolean {
 
 export function usePageTitle(page: string) {
   useEffect(() => {
-    document.title = `${page} | Thermal Facial Emotion Detection`
+    document.title = fullTitle(page)
   }, [page])
+}
+
+/** The title and description of a page with a fixed address. */
+export function usePage(path: PagePath) {
+  const { title, description } = PAGES[path]
+  usePageTitle(title)
+  useEffect(() => {
+    document.querySelector('meta[name=description]')?.setAttribute('content', description)
+  }, [description])
 }
 
 export function useStatus(): Status {
