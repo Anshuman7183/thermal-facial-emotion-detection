@@ -216,3 +216,16 @@ The first model had no such limit. That is the price of 4 points.
 
 A `.pt` file can run code when it is opened. Our reader allows five harmless classes, turns every other one into an empty shell, and checks the hash of the file first.
 The same answers as the maker's ONNX file show that nothing was lost.
+
+## 42. One HTML file for each page (31 Dec 2026)
+
+Search engines and chat apps read the HTML and don't run the site. So `pages-plugin.ts` writes one file for each page after the build, with its own title and description, and `vercel.json` sends each address to its file.
+A framework that renders on a server would do the same, with much more to explain.
+
+## 43. Rough tests are not on the site (31 Dec 2026)
+
+Their code is not in this repo, so rule 4 does not allow their scores on the site or in the results file. They stay in the training README, marked as rough.
+
+## 44. The README's scores are tested (31 Dec 2026)
+
+The class view numbers were typed by hand before. `12_results.py` now writes them to a file, the site reads it, and a unit test compares the README with the results files.

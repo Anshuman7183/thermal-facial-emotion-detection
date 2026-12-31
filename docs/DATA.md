@@ -92,7 +92,7 @@ Both are self-portraits by adults, from Wikimedia Commons, read on 30 December 2
 | --- | --- | --- | --- |
 | ONNX Runtime Web 1.31.1 | Runs the model in the browser | MIT | https://github.com/microsoft/onnxruntime |
 
-The face in the home page demo is drawn from simple maths shapes. It is not a person, a photo or an AI-made portrait.
+The face in the home page demo and in the preview picture for shared links is drawn from simple maths shapes. It is not a person, a photo or an AI-made portrait.
 
 ## Fonts
 

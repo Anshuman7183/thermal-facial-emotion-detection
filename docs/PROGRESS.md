@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 30 December 2026
+Last updated: 31 December 2026
 
 **Stage 2 is done and live.** [Pull request 1](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/1) was merged into `main` on 30 December 2026.
 
@@ -11,6 +11,17 @@ Last updated: 30 December 2026
 **Stages 5 and 6, the thermal emotion model and its page, are done,** in [pull request 4](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/4). The model passed its rule.
 
 **Stage 5B, a better thermal model, is done,** in [pull request 5](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/5). It passed the rule and replaced the first model.
+
+**Stage 8, the launch of version 1.0, is in progress,** in [pull request 6](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/6).
+
+## Stage 8: the launch
+
+- A. Home page with one sentence, two buttons that open a sample, three facts with their proof, and the distance demo. Each page has its own title and description, and shared links show a picture of our drawn face.
+- B. The rough tests are off the site and out of the results file. They stay in the training README, marked as rough.
+- C. The README is new, and a test compares its scores with the results files. The class view scores now come from a file too.
+- D. `VITE_API_URL` is deleted in Vercel. Nothing used it any more.
+- E. Packages checked on 31 December 2026: none of the website or the API has a known problem. Pillow 13.0.0, used only for training, has one in ImageMath (GHSA-rr9w-vmjp-9cg9) without a fix. We never use that part.
+- F. A thermal model with 3 emotions, trained with the Tufts Face Database too: the batches, the scores and the rule are written and tested in `lib/three.py`. The training waits for the dataset.
 
 ## Stage 5B: a better thermal model
 
@@ -115,7 +126,7 @@ Not tested:
 
 ## Next
 
-- Stage 7 (confusion) or stage 8 (full testing and launch), when Anshuman chooses. See [PLAN.md](PLAN.md).
+- The thermal model with 3 emotions, as version 1.1 if it is not in 1.0. Later ideas are in [PLAN.md](PLAN.md).
 
 ## Blocked
 
