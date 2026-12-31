@@ -229,3 +229,8 @@ Their code is not in this repo, so rule 4 does not allow their scores on the sit
 ## 44. The README's scores are tested (31 Dec 2026)
 
 The class view numbers were typed by hand before. `12_results.py` now writes them to a file, the site reads it, and a unit test compares the README with the results files.
+
+## 45. The video is in the page, 2 pixels small (31 Dec 2026)
+
+WebKit draws an empty picture from a video that is not part of the page, so Safari would have shown 0 heads for a full class. The video is now in the page while it is open, too small to see.
+Before each count we also check that something was drawn. If not, the page says so and does not show a false 0.
