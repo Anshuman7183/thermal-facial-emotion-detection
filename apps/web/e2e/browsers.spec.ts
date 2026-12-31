@@ -52,3 +52,55 @@ test('a thermal sample gets an answer', async ({ page }) => {
     timeout: 60_000,
   })
 })
+
+test('TEMPORARY: where WebKit loses the picture', async ({ page }) => {
+  test.skip(test.info().project.name !== 'webkit')
+  const { readdirSync } = await import('node:fs')
+  const worker = readdirSync('dist/assets').find((name) => /^worker-.*\.js$/.test(name)) ?? ''
+  await page.route('**/crew.jpg', (route) =>
+    route.fulfill({ path: 'e2e/pictures/nasa-sts125-crew.jpg', contentType: 'image/jpeg' }),
+  )
+  await openClip(page, CREW_CLIP)
+  await page.waitForTimeout(3000)
+  const found = await page.evaluate(async (name) => {
+    /* eslint-disable */
+    const out: Record<string, unknown> = {}
+    const mean = (canvas: any) => {
+      const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height)
+      let sum = 0
+      for (let i = 0; i < data.length; i += 4) sum += data[i]
+      return sum / (data.length / 4)
+    }
+    const small = (source: any) => {
+      const canvas = new OffscreenCanvas(100, 100)
+      canvas.getContext('2d')!.drawImage(source, 0, 0, source.width, source.height, 0, 0, 100, 100)
+      return mean(canvas)
+    }
+    const shown = document.querySelector('main canvas') as HTMLCanvasElement
+    out.shown = [shown.width, shown.height, mean(shown)]
+    const picture = await createImageBitmap(await (await fetch('/crew.jpg')).blob())
+    out.picture = [picture.width, picture.height, small(picture)]
+    const canvas = document.createElement('canvas')
+    canvas.width = picture.width
+    canvas.height = picture.height
+    canvas.getContext('2d')!.drawImage(picture, 0, 0)
+    const fromCanvas = await createImageBitmap(canvas)
+    out.fromCanvas = small(fromCanvas)
+    const pixels = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
+    const fromPixels = await createImageBitmap(pixels)
+    const engine = new Worker('/assets/' + name, { type: 'module' })
+    const ask = (message: any, move: any[] = []) =>
+      new Promise<any>((resolve) => {
+        engine.onmessage = ({ data }) => data.type !== 'progress' && resolve(data)
+        engine.postMessage(message, move)
+      })
+    out.load = await ask({ type: 'load' })
+    const options = { type: 'read', size: 'small', board: 0, area: null }
+    for (const [key, frame] of Object.entries({ picture, fromCanvas, fromPixels })) {
+      const { reading, problem } = await ask({ ...options, frame }, [frame])
+      out['read ' + key] = problem ?? [reading.totals, reading.maybeHeads.length]
+    }
+    return out
+  }, worker)
+  console.log('FOUND ' + JSON.stringify(found))
+})
