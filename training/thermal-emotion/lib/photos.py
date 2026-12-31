@@ -7,6 +7,7 @@ and every other class becomes an empty shell.
 import collections
 import hashlib
 import pickle
+from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -112,8 +113,8 @@ class PhotoReader(Reader):
         return self.back(self.front(x))
 
 
-def make_photo_reader() -> PhotoReader:
-    return PhotoReader(photo_network(len(EMOTIONS), drop=0.3))
+def make_photo_reader(classes: int = len(EMOTIONS)) -> PhotoReader:
+    return PhotoReader(photo_network(classes, drop=0.3))
 
 
 @torch.no_grad()
@@ -136,11 +137,21 @@ def save_fronts(x: np.ndarray, file: Path) -> None:
     half_done.replace(file)
 
 
-def train_photos(fronts: np.ndarray, use: np.ndarray, y: np.ndarray, seed: int = 0) -> PhotoReader:
-    """Retrains the last blocks. `use` holds the places of the pictures to learn from."""
+def train_photos(
+    fronts: np.ndarray,
+    use: np.ndarray,
+    y: np.ndarray,
+    seed: int = 0,
+    classes: int = len(EMOTIONS),
+    draw: Callable[[int], np.ndarray] | None = None,
+) -> PhotoReader:
+    """Retrains the last blocks. `use` holds the places of the pictures to learn from.
+
+    `draw` gives the places for the batches of one epoch. Without it, each picture comes once.
+    """
     torch.manual_seed(seed)
     chance = torch.Generator().manual_seed(seed)
-    model = make_photo_reader().to(memory_format=torch.channels_last)
+    model = make_photo_reader(classes).to(memory_format=torch.channels_last)
     net = model.net
     model.requires_grad_(False)
     retrained = nn.ModuleList([net.blocks[FROZEN:], net.conv_head, net.bn2, net.classifier])
@@ -158,7 +169,10 @@ def train_photos(fronts: np.ndarray, use: np.ndarray, y: np.ndarray, seed: int =
     net.training = True  # Only this switches on the dropout before the last layer.
     answers = torch.from_numpy(y)
     for _ in range(EPOCHS):
-        order = use[torch.randperm(len(use), generator=chance).numpy()]
+        if draw:
+            order = draw(steps * BATCH)
+        else:
+            order = use[torch.randperm(len(use), generator=chance).numpy()]
         for step in range(steps):
             at = order[step * BATCH : (step + 1) * BATCH]
             copy = torch.randint(1, COPIES + 1, (BATCH,), generator=chance).numpy()

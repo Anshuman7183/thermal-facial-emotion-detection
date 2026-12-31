@@ -1,25 +1,24 @@
-import { Steps } from '../components/thermal/Steps'
-import { Cheating, HowGood } from '../components/thermal/Study'
+import { Before, Cheating, HowGood } from '../components/thermal/Study'
 import { TryIt } from '../components/thermal/TryIt'
-import { usePageTitle } from '../lib/hooks'
-import results from '../thermal/results.json'
-import { THERMAL_SAMPLES } from '../thermal/thermal'
+import { usePage } from '../lib/hooks'
+import { RULE, THERMAL_SAMPLES } from '../thermal/thermal'
 
 export function ThermalCloseUp() {
-  usePageTitle('Thermal close-up')
+  usePage('/thermal-close-up')
   return (
     <article className="space-y-14 pt-10 lg:pt-16">
       <header>
         <h1>Thermal close-up</h1>
         <p className="mt-6 text-xl">
-          Can a computer read an emotion from the heat of a face? We trained a small model to try.
-          It is better than guessing, but often wrong.
+          Can a computer read an emotion from the heat of a face? We trained a small model to try,
+          with three acted emotions: neutral, happy and surprised. It is better than guessing, but
+          it is still wrong at times.
         </p>
       </header>
       {/* The rule was fixed before training. Without it, the page only shows the study. */}
-      {results.rule.passed && <TryIt />}
+      {RULE.passed && <TryIt />}
       <HowGood />
-      <Steps />
+      <Before />
       <Cheating />
       <Limits />
       <Credits />
@@ -41,16 +40,17 @@ function Limits() {
           reading emotions in schools and at work, except for medical or safety reasons.
         </li>
         <li>
-          <strong>It learned from only 10 people,</strong> and all of them seem to be men. We don’t
-          know how it does with anyone else.
+          <strong>It learned from 122 people.</strong> In the Tufts dataset there are 74 women and
+          38 men. The 10 people of the other one all seem to be men. We don’t know how it does with
+          other people.
         </li>
         <li>
-          <strong>One camera, mostly side views.</strong> Pictures from other cameras, faces from
-          the front, glasses and other colours can all give wrong answers.
+          <strong>Two cameras.</strong> Pictures from other cameras, glasses and other colours can
+          all give wrong answers. So can any other emotion: the model only knows these three.
         </li>
         <li>
           <strong>The score may be slightly too kind.</strong> We chose how to cut out the head, and
-          this recipe, after several attempts on the same 10 people. A clean check needs new people.
+          this recipe, after several attempts on 10 of the 122 people.
         </li>
       </ul>
     </section>
@@ -65,19 +65,22 @@ function Credits() {
     >
       <h2 id="credits">Credits</h2>
       <p>
-        The model was trained on the{' '}
+        The model was trained on two datasets. The first is the{' '}
         <a href="https://doi.org/10.17632/8885sc9p4z.1">Comprehensive Facial Thermal Dataset</a> by
         Mohamed Fawzi Abdelshafie Abuhussein, Ashraf Darwish and Aboul Ella Hassanien (
         <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>,{' '}
-        <a href="https://arxiv.org/abs/2407.09494">paper</a>). Its pictures show real people, so
-        none of them is on this site.
+        <a href="https://arxiv.org/abs/2407.09494">paper</a>). The second is the{' '}
+        <a href="http://tdface.ece.tufts.edu/">Tufts Face Database</a>, for non-commercial research
+        only: K. Panetta, Q. Wan, S. Agaian and others, “A comprehensive database for benchmarking
+        imaging systems”, IEEE TPAMI, 2018. The pictures show real people, so none of them is on
+        this site.
       </p>
       <p>
         It started from <code>enet_b0_8_best_afew</code>, a network by Andrey Savchenko from{' '}
         <a href="https://github.com/HSE-asavchenko/face-emotion-recognition">EmotiEffLib</a> (
         <a href="/models/LICENSE-APACHE-2.0.txt">Apache 2.0</a>), which learned emotions from the
         photos of <a href="https://doi.org/10.1109/TAFFC.2017.2740923">AffectNet</a>. We retrained
-        its last part. AffectNet is for non-commercial research, so{' '}
+        its last part. AffectNet and Tufts are for non-commercial research, so{' '}
         <strong>our model is for non-commercial research only</strong>. The makers have nothing to
         do with this project and do not endorse it.
       </p>

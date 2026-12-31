@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { HandCheck } from '../components/HandCheck'
 import { percent } from '../components/thermal/Bar'
-import { usePageTitle } from '../lib/hooks'
+import { usePage } from '../lib/hooks'
 import results from '../thermal/results.json'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -15,7 +15,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function HowItWorks() {
-  usePageTitle('How it works')
+  usePage('/how-it-works')
   return (
     <article className="space-y-14 pt-10 lg:pt-16">
       <header>
@@ -68,29 +68,28 @@ export function HowItWorks() {
             The page turns the colours into grey, where brighter is warmer, and cuts out the head.
           </li>
           <li>
-            Our own small model gives a score to five emotions: natural, happy, sad, angry and
-            surprise. When the highest score is too low, the page says “Not sure”.
+            Our own small model gives a score to three emotions: neutral, happy and surprised. The
+            page names the highest one, also when the scores are close.
           </li>
           <li>All of this happens inside your browser. The picture is not sent or saved.</li>
         </ol>
         <p>
-          <strong>How we tested it.</strong> We trained the model 10 times, each time without one of
-          the 10 people, and tested it on that person. It was right for{' '}
-          {percent(results.main.accuracy)} of the pictures, and always guessing the most common
-          emotion gets {percent(results.main.guess)}. The rule for naming an emotion was fixed
-          before the test.
+          <strong>How we tested it.</strong> We put {results.three.main.people} people in 10 groups.
+          Each time we trained the model without one group, and tested it on that group. It was
+          right for {percent(results.three.main.accuracy)}, and always giving the same answer gets{' '}
+          {percent(results.three.main.guess)}. The rule for naming an emotion was fixed before the
+          test.
         </p>
         <p>
-          <strong>It is our second model.</strong> The first one was right for{' '}
-          {percent(results.other.main.accuracy)}. This one started from a network that already knew
-          emotions from normal photos. We chose that recipe from several attempts on the same 10
-          people, so its score may be slightly too kind.
+          <strong>It is our third model.</strong> The one before it named five emotions, learned
+          from only 10 people, and was right for {percent(results.main.accuracy)}. Three emotions
+          are easier than five, so the two scores can’t be compared directly.
         </p>
         <p>
           <strong>What we cut off.</strong> The camera prints the date and time on each picture. A
-          model that only read that strip was right for {percent(results.checks.strip.accuracy)},
-          without seeing a face. The <Link to="/thermal-close-up">Thermal close-up page</Link> has
-          all the scores.
+          model with five emotions that only read that strip was right for{' '}
+          {percent(results.checks.strip.accuracy)}, without seeing a face. The{' '}
+          <Link to="/thermal-close-up">Thermal close-up page</Link> has all the scores.
         </p>
       </Section>
 
@@ -144,8 +143,9 @@ export function HowItWorks() {
         </p>
         <HandCheck />
         <p>
-          <strong>The thermal model learned from 10 people.</strong> They acted the emotions in
-          front of one camera, mostly seen from the side, and all of them seem to be men.
+          <strong>The thermal model learned from 122 people.</strong> They acted the emotions in
+          front of two cameras. Of the 112 people in the Tufts dataset, 74 are women. The other 10
+          all seem to be men.
         </p>
         <p>
           <strong>The total can be too low or too high.</strong> The class view can miss small heads
@@ -189,8 +189,9 @@ export function HowItWorks() {
         </p>
         <p>
           The thermal model was trained on the{' '}
-          <a href="https://doi.org/10.17632/8885sc9p4z.1">Comprehensive Facial Thermal Dataset</a>.
-          It started from a network of{' '}
+          <a href="https://doi.org/10.17632/8885sc9p4z.1">Comprehensive Facial Thermal Dataset</a>{' '}
+          and the <a href="http://tdface.ece.tufts.edu/">Tufts Face Database</a>. It started from a
+          network of{' '}
           <a href="https://github.com/HSE-asavchenko/face-emotion-recognition">EmotiEffLib</a>, and
           it is for non-commercial research only. The{' '}
           <Link to="/thermal-close-up">Thermal close-up page</Link> has all its credits, and those

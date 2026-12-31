@@ -17,8 +17,8 @@ export const MODEL: BigFile = {
 
 /** Our own model for the thermal page. See docs/MODEL-CARD.md. */
 export const THERMAL_MODEL: BigFile = {
-  url: '/models/thermal-emotion-85a8c834.onnx',
-  bytes: 16_590_275,
+  url: '/models/thermal-emotion-6c751c4f.onnx',
+  bytes: 16_580_025,
 }
 
 export type Runner = 'webgpu' | 'wasm'

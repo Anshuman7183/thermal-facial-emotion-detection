@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test'
 
 // Not Vite's usual 4173, so the tests can run while another preview is open.
 const port = 4273
@@ -6,6 +6,9 @@ const port = 4273
 const site = process.env.SITE_URL
 /** Lets the tests into a Vercel preview, which otherwise asks for a login. */
 const secret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
+
+/** The short set for the other browsers. */
+const SHORT = 'browsers.spec.ts'
 
 export default defineConfig({
   testDir: 'e2e',
@@ -26,6 +29,13 @@ export default defineConfig({
   projects: [
     { name: 'phone', use: { viewport: { width: 360, height: 740 }, hasTouch: true } },
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
+    // Only on request, because they need their own browsers: `pnpm e2e --project=firefox`.
+    ...(process.argv.some((word) => /firefox|webkit/.test(word)) || process.env.OTHER_BROWSERS
+      ? [
+          { name: 'firefox', testMatch: SHORT, use: devices['Desktop Firefox'] },
+          { name: 'webkit', testMatch: SHORT, use: devices['Desktop Safari'] },
+        ]
+      : []),
   ],
   webServer: site
     ? undefined

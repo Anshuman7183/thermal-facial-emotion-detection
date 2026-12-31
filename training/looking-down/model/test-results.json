@@ -1,0 +1,20 @@
+{
+  "about": "From 12_results.py. The test itself is 9_test.py. See docs/RESULTS.md.",
+  "heads": 423,
+  "videos": 12,
+  "class_view": {
+    "front_counted_as_front": 0.9348,
+    "turned_counted_as_turned": 0.3274
+  },
+  "looking_down": {
+    "right": 0.7849,
+    "range": [
+      0.7199,
+      0.8372
+    ],
+    "guess": 0.7021,
+    "found": 0.5714,
+    "found_needed": 0.65,
+    "correct": 0.6606
+  }
+}

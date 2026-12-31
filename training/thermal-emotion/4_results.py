@@ -11,14 +11,6 @@ from lib.dataset import DATA, EMOTIONS
 from lib.scoring import compare, not_sure_limit, replace_rule, rule, score
 
 FILE = Path(__file__).parent / "model" / "results.json"
-# Tried outside this repo before the second recipe was chosen, each time leaving one person out.
-ROUGH_TESTS = {
-    "Train only the last layers of the first network": 0.45,
-    "Teach the network to ignore who the person is": 0.48,
-    "Stronger random changes and erased blocks": 0.48,
-    "A network that knows emotions from normal photos, not retrained": 0.47,
-    "The same network, with its last blocks retrained": 0.56,
-}
 
 data = np.load(DATA / "prepared.npz")
 truth, person = data["emotion"], data["person"]
@@ -66,10 +58,6 @@ summary = {
     "other": {key: value for key, value in other.items() if key != "heat_maps"},
     "step": step,
     "replace": replace,
-    # Not made by code in this repo. See "The second recipe" in README.md.
-    "rough_tests": [
-        {"change": change, "accuracy": accuracy} for change, accuracy in ROUGH_TESTS.items()
-    ],
 }
 FILE.write_text(json.dumps(summary, indent=1) + "\n", newline="\n")
 
