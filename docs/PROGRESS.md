@@ -23,6 +23,7 @@ Last updated: 31 December 2026
 - E. Packages checked on 31 December 2026: none of the website or the API has a known problem. Pillow 13.0.0, used only for training, has one in ImageMath (GHSA-rr9w-vmjp-9cg9) without a fix. We never use that part.
 - F. A thermal model with 3 emotions, trained with the Tufts Face Database too: the batches, the scores and the rule are written and tested in `lib/three.py`. The training waits for the dataset.
 - G. Firefox and WebKit, the engine of Safari, run a short set in CI: every page, two class clips and one thermal sample. This found a real bug: in WebKit the class view showed 0 heads, because WebKit gives no picture of a video outside the page. It is fixed, and a browser that gives no picture now gets a clear message.
+- H. A lesson of a little over 10 real minutes, on the laptop in Chrome with `scripts/long-lesson.ts`: 135 MB of memory at the start and at the end, 330 frames, every minute in the report, and no error. The sample clip of the lecture hall played again and again, so this is not a real lesson.
 
 ## Stage 5B: a better thermal model
 
