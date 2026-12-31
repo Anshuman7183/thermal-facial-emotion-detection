@@ -122,6 +122,8 @@ The recipe above was not changed, and it ran once, with one seed. The scores wer
 
 Written on 31 December 2026, before the dataset was here and before any score. It does not change after a score is known, and no other seed is tried.
 
+**Tufts is back** (31 December 2026, still before any score). The lab's site did not open for a while, and now it does. The set has 112 people and 334 pictures of these three emotions. There is no neutral picture of person 1 and no smile of person 31. Every picture is a grey head of 161 by 161 pixels, and in all of them the face is brighter than the background. Because the size is always the same, the check for Tufts really shows only average and contrast.
+
 The second model knows its 10 people far better than new ones. So this one names only **neutral, happy and surprised**, and also learns from the [Tufts Face Database](https://github.com/kpvisionlab/Tufts-Face-Database): about 112 people in front of another thermal camera.
 
 1. **Pictures.** From Mendeley: natural, happy and surprise, of the same 10 people. From Tufts: 1 neutral, 2 smile and 4 shocked, from its own folder of heads cropped by hand (`TD_IR_EMOTIONS_CROPPED`). Eyes closed and sunglasses are not used. The person and the expression come from the file names.
