@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Button, MAIN, OTHER } from '../components/Button'
 import { MinuteChart } from '../components/class/MinuteChart'
 import { Now } from '../components/class/Now'
@@ -12,7 +12,7 @@ import { SAMPLES } from '../engine/samples'
 import { ClassSession, type Problem, type State } from '../engine/session'
 import { setCurrentLesson } from '../lesson/current'
 import { lessonOf } from '../lesson/lesson'
-import { usePageTitle } from '../lib/hooks'
+import { usePage } from '../lib/hooks'
 
 const PROBLEMS: Record<Problem, [title: string, help: string]> = {
   'no-camera': [
@@ -74,19 +74,22 @@ function engineName({ runner, threads }: EngineInfo): string {
 }
 
 export function ClassView() {
-  usePageTitle('Class view')
+  usePage('/class-view')
   const [session] = useState(() => new ClassSession())
   const state = useSyncExternalStore(session.subscribe, session.getState)
   const { phase, problem } = state
   const navigate = useNavigate()
   const lesson = phase === 'choose' ? lessonOf(state) : null
 
-  useEffect(
-    () => () => {
+  // A link can choose a sample, such as the one on the home page.
+  const wanted = useSearchParams()[0].get('sample')
+  useEffect(() => {
+    const sample = SAMPLES.find(({ id }) => id === wanted)
+    if (sample) void session.openSample(sample)
+    return () => {
       session.dispose()
-    },
-    [session],
-  )
+    }
+  }, [session, wanted])
 
   const counting = phase === 'running' || phase === 'paused'
   const settingUp = phase === 'setup' || phase === 'loading'

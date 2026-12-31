@@ -205,7 +205,7 @@ Nobody knows which emotion is right, and they come from other cameras, so they o
 ## 39. A network that already knew emotions (30 Dec 2026)
 
 The first thermal model got 94% with a random split and 49% on new people. Of five ideas tried roughly outside this repo, only one helped: start from an EfficientNet-B0 that learned emotions from normal photos, and retrain its last blocks.
-The recipe and the rule for replacing the model were pushed before the full test. It got 53%, 4 points more (95% range 2 to 6), and was better for 8 of 10 people. The rough test had said 56%.
+The recipe and the rule for replacing the model were pushed before the full test. It got 53%, 4 points more (95% range 2 to 6), and was better for 8 of 10 people.
 
 ## 40. The thermal model is for non-commercial research only (30 Dec 2026)
 

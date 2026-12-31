@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type PointerEvent } from 'react'
+import { useSearchParams } from 'react-router'
 import { EngineError } from '../../engine/engine'
 import type { EngineProblem } from '../../engine/problems'
 import type { Answer, Picture } from '../../thermal/messages'
@@ -118,6 +119,19 @@ export function TryIt() {
       setProblem('no-sample')
     }
   }
+
+  // A link can choose a sample, such as the one on the home page.
+  const wanted = useSearchParams()[0].get('sample')
+  const openWanted = useEffectEvent(() => {
+    const from = THERMAL_SAMPLES.find(({ id }) => id === wanted)
+    if (from) void openSample(from)
+  })
+  useEffect(() => {
+    const soon = setTimeout(openWanted)
+    return () => {
+      clearTimeout(soon)
+    }
+  }, [wanted])
 
   const read = async () => {
     if (!picture || !style || !box) return

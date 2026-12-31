@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { HandCheck } from '../components/HandCheck'
 import { percent } from '../components/thermal/Bar'
-import { usePageTitle } from '../lib/hooks'
+import { usePage } from '../lib/hooks'
 import results from '../thermal/results.json'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -15,7 +15,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function HowItWorks() {
-  usePageTitle('How it works')
+  usePage('/how-it-works')
   return (
     <article className="space-y-14 pt-10 lg:pt-16">
       <header>

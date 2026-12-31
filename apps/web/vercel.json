@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/api/(.*)", "destination": "https://thermal-emotion-api.onrender.com/$1" },
+    {
+      "source": "/(class-view|thermal-close-up|lessons|lessons/example|how-it-works)",
+      "destination": "/$1.html"
+    },
     { "source": "/((?!api/|assets/|models/|samples/).*)", "destination": "/index.html" }
   ],
   "headers": [
