@@ -12,7 +12,7 @@ Last updated: 31 December 2026
 
 **Stage 5B, a better thermal model, is done,** in [pull request 5](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/5). It passed the rule and replaced the first model.
 
-**Stage 8, the launch of version 1.0, is in progress,** in [pull request 6](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/6).
+**Stage 8, the launch of version 1.0,** is in [pull request 6](https://github.com/Anshuman7183/thermal-facial-emotion-detection/pull/6). The checks made after its merge (the live site, Lighthouse and a second 10-minute lesson) are in the notes of [release v1.0.0](https://github.com/Anshuman7183/thermal-facial-emotion-detection/releases/tag/v1.0.0).
 
 ## Stage 8: the launch
 
