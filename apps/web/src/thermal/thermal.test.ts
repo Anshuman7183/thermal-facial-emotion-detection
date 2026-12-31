@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import original from '../../../../training/thermal-emotion/model/results.json'
 import results from './results.json'
-import { boxBetween, firstBox, mostLikely, moveEdge, SMALLEST_BOX } from './thermal'
+import { boxBetween, firstBox, mostLikely, moveEdge, NOT_SURE, SMALLEST_BOX } from './thermal'
 
 const camera = { width: 240, height: 320 }
 
@@ -11,15 +11,17 @@ it('shows the results that the training wrote', () => {
 
 describe('naming an emotion', () => {
   it('names the highest score', () => {
-    expect(mostLikely([0.1, 0.7, 0.1, 0.05, 0.05])).toBe('happy')
-    expect(mostLikely([0, 0, 0, 0, 1])).toBe('surprise')
+    expect(mostLikely([0.1, 0.8, 0.1])).toBe('happy')
+    expect(mostLikely([0, 0, 1])).toBe('surprised')
+  })
+
+  it('has a limit so low that it always names one of the three', () => {
+    expect(NOT_SURE.limit).toBeLessThan(1 / 3)
+    expect(mostLikely([0.34, 0.33, 0.33])).toBe('neutral')
   })
 
   it('is not sure under the limit', () => {
-    const { limit } = results.not_sure
-    const rest = (1 - limit) / 4
-    expect(mostLikely([limit, rest, rest, rest, rest])).toBe('natural')
-    expect(mostLikely([limit - 0.01, rest, rest, rest, rest])).toBeNull()
+    expect(mostLikely([NOT_SURE.limit - 0.01, 0, 0])).toBeNull()
   })
 })
 

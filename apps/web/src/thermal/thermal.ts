@@ -4,6 +4,9 @@ import type { Answer, FromReader, Picture, Question } from './messages'
 import { clearPart, type Box, type Style } from './prepare'
 import results from './results.json'
 
+/** The model on the page: three emotions, tested on people from two datasets. */
+export const { emotions: EMOTIONS, not_sure: NOT_SURE, rule: RULE } = results.three
+
 export class ThermalReader {
   private worker: Worker | null = null
 
@@ -39,8 +42,8 @@ export class ThermalReader {
 /** The most likely emotion, or null when its score is too low to name it. */
 export function mostLikely(scores: number[]): string | null {
   const top = Math.max(...scores)
-  if (!results.rule.passed || top < results.not_sure.limit) return null
-  return results.emotions[scores.indexOf(top)] ?? null
+  if (!RULE.passed || top < NOT_SURE.limit) return null
+  return EMOTIONS[scores.indexOf(top)] ?? null
 }
 
 /** Larger pictures would only make the page slow. Thermal cameras make small ones. */

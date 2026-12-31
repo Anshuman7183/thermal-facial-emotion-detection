@@ -141,6 +141,10 @@ Three emotions are easier than five, so this score can't be compared directly wi
 
 The batches, the scores and the rule are in [`lib/three.py`](lib/three.py), with tests on made-up people.
 
+### What came out of the third recipe
+
+**76% with 3 emotions** (95% range 72 to 80%), and guessing gets 34%. Mendeley alone: 70%, guessing 35%. Tufts alone: 76%, guessing 34%. Without the face: 34%. The rule was passed, so this model is on the page. All tables are in [RESULTS.md](../../docs/RESULTS.md#thermal-emotion-is-it-right).
+
 ## The steps
 
 You need [uv](https://docs.astral.sh/uv/). Run these in PowerShell, in this folder:
@@ -157,6 +161,7 @@ uv run python 5_export.py          # Trains the final model and writes the ONNX 
 uv run python 9_three_prepare.py   # Puts Mendeley and Tufts together
 uv run python 10_three_test.py     # The third recipe and its check
 uv run python 11_three_results.py  # Adds its scores to model/results.json
+uv run python 5_export.py three      # Trains the final model with three emotions
 uv run python 6_browser_numbers.py # Copies the results to the site, with numbers for its tests
 ```
 
