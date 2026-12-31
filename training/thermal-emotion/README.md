@@ -124,12 +124,12 @@ Written on 31 December 2026, before the dataset was here and before any score. I
 
 The second model knows its 10 people far better than new ones. So this one names only **neutral, happy and surprised**, and also learns from the [Tufts Face Database](https://github.com/kpvisionlab/Tufts-Face-Database): about 112 people in front of another thermal camera.
 
-1. **Pictures.** From Mendeley: natural, happy and surprise, of the same 10 people. From Tufts (`TD_IR_E`): 1 neutral, 2 smile and 4 shocked. Eyes closed and sunglasses are not used. The person and the expression come from the file names.
-2. **What it sees:** the same as before, a grey head of 160 by 160 pixels where warmer is brighter. Tufts gets its own first step, because its camera and picture size are different. A picture that is already cropped to the head is not cropped again.
+1. **Pictures.** From Mendeley: natural, happy and surprise, of the same 10 people. From Tufts: 1 neutral, 2 smile and 4 shocked, from its own folder of heads cropped by hand (`TD_IR_EMOTIONS_CROPPED`). Eyes closed and sunglasses are not used. The person and the expression come from the file names.
+2. **What it sees:** the same as before, a grey head of 160 by 160 pixels where warmer is brighter. Tufts gets its own first step, because its camera and picture size are different. The Tufts heads are already cropped, so they are not cropped again.
 3. **Recipe:** the second one, with 3 answers: 8 epochs, seed 0. Half of each batch comes from each dataset, and inside each half every person is drawn equally often. An epoch has as many batches as the training pictures fill.
 4. **Main test:** all people in 10 parts, each with 1 Mendeley person and about 11 Tufts people. Nobody is on both sides.
 5. **Main score:** the share of right answers for each person, averaged over all people. Beside it: the guess score (always the same answer, counted in the same way), a 95% range made by drawing people, macro F1, the confusion matrix, and the score for each dataset alone.
-6. **One check for cheating:** the same recipe with only the area outside the head. If the Tufts pictures are already cropped, there is no such area, so the check for them uses only the size, the average and the contrast of the picture.
+6. **One check for cheating:** the same recipe with only the area outside the head. The cropped Tufts pictures have no such area, so for them the model sees only four plain bands: width, height, average and contrast.
 7. **The rule for the page:** the low end of the range is above the guess score, and the model beats guessing for at least 8 of the 10 Mendeley people and for the Tufts people together. If not, the second model stays on the page and this is published as a finding.
 8. **"Not sure"** is chosen with the same rule as before. The final model is trained on all people.
 
@@ -150,6 +150,7 @@ uv run python 7_check_photos.py    # Compares our copy of the photo network with
 uv run python 8_photo_test.py    # The second recipe and its two checks, about an hour
 uv run python 4_results.py         # Writes model/results.json
 uv run python 5_export.py          # Trains the final model and writes the ONNX file
+uv run python 9_three_prepare.py   # Puts Mendeley and Tufts together
 uv run python 10_three_test.py     # The third recipe and its check
 uv run python 11_three_results.py  # Adds its scores to model/results.json
 uv run python 6_browser_numbers.py # Copies the results to the site, with numbers for its tests

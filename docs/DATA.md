@@ -36,6 +36,7 @@ About the emotion network, `enet_b0_8_best_afew`:
 | --- | --- | --- | --- |
 | SCB-Dataset, BowTurnHead part (`SCB_BowTurnHead_20250509.zip`), by Fan Yang | Training and testing our own "looking down" model | [Its README](https://github.com/Whiffe/SCB-dataset): "intended for academic research, personal learning, and non-commercial use only" | [Hugging Face, commit `0fdc46f`](https://huggingface.co/datasets/wintonYF/SCB-Dataset/tree/0fdc46fe393d251320def8c6d10cbc95d89f7da6/SCB_BowTurnHead_20250509) |
 | Comprehensive Facial Thermal Dataset, version 1, by Mohamed Fawzi Abdelshafie Abuhussein, Ashraf Darwish and Aboul Ella Hassanien | Training and testing our own thermal emotion model | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Mendeley Data, 10.17632/8885sc9p4z.1](https://data.mendeley.com/datasets/8885sc9p4z/1) |
+| Tufts Face Database, folder `TD_IR_EMOTIONS_CROPPED`, by the Panetta Vision and Sensing Lab, Tufts University | Planned: training and testing a thermal model with 3 emotions. **No model on the site uses it yet** | [Its README](https://github.com/kpvisionlab/Tufts-Face-Database), read on 31 December 2026: "only for non-commercial research and educational purposes", and "No permission is granted to reproduce the database or post into any webpage or any other storage means." The terms do not mention trained models, so it is **unclear** if one may be published. No picture is in this repo or on the site | http://tdface.ece.tufts.edu/ |
 
 About SCB-Dataset:
 
@@ -50,6 +51,8 @@ About the Comprehensive Facial Thermal Dataset:
 - What we changed: cut off the printed parts, turned the colours into grey, and cropped to the head. Only for training, on Anshuman's computer.
 - **The pictures show real people.** The licence would allow showing them, but this project never does. Neither page says how the people gave their consent.
 - The makers do not endorse this project.
+
+Tufts asks for this reference: Panetta, Karen, Qianwen Wan, Sos Agaian, Srijith Rajeev, Shreyas Kamath, Rahul Rajendran, Shishir Rao et al. "A comprehensive database for benchmarking imaging systems." IEEE Transactions on Pattern Analysis and Machine Intelligence (2018).
 
 ## Test picture
 
