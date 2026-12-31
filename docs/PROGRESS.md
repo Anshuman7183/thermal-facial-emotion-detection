@@ -22,6 +22,7 @@ Last updated: 31 December 2026
 - D. `VITE_API_URL` is deleted in Vercel. Nothing used it any more.
 - E. Packages checked on 31 December 2026: none of the website or the API has a known problem. Pillow 13.0.0, used only for training, has one in ImageMath (GHSA-rr9w-vmjp-9cg9) without a fix. We never use that part.
 - F. A thermal model with 3 emotions, trained with the Tufts Face Database too: the batches, the scores and the rule are written and tested in `lib/three.py`. The training waits for the dataset.
+- G. Firefox and WebKit, the engine of Safari, run a short set in CI: every page, two class clips and one thermal sample. This found a real bug: in WebKit the class view showed 0 heads, because WebKit gives no picture of a video outside the page. It is fixed, and a browser that gives no picture now gets a clear message.
 
 ## Stage 5B: a better thermal model
 
@@ -43,7 +44,7 @@ Checked on the live site, 30 December 2026, after the merge: 110 of the 112 brow
 - E. The page: a picture from the device or one of two samples, colours, head box, grey picture, five scores, "Not sure", and the whole study. The model runs in its own worker.
 - F. Tests: the browser against Python (pixels and scores), privacy, accessibility, and errors. The browser tests found two bugs, both fixed: a failed download could lock the button, and a fast click could show the answer of the picture before.
 
-Not tested: thermal pictures from other cameras with a known emotion, women and children, a real phone, Firefox and Safari.
+Not tested: thermal pictures from other cameras with a known emotion, women and children, and a real phone.
 
 ## Stages 3 and 4: the lesson report and saved lessons
 

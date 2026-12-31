@@ -57,8 +57,9 @@ test('a video that gives no picture is explained, and not counted as 0 heads', a
   await openClip(page, CREW_CLIP)
   await expect(page.getByRole('button', { name: 'Start counting' })).toBeVisible()
   await page.evaluate(() => {
-    const { drawImage } = CanvasRenderingContext2D.prototype
-    CanvasRenderingContext2D.prototype.drawImage = function (...all: unknown[]) {
+    const pen = CanvasRenderingContext2D.prototype
+    const drawImage = Reflect.get(pen, 'drawImage') as (...all: unknown[]) => void
+    pen.drawImage = function (...all: unknown[]) {
       if (!(all[0] instanceof HTMLVideoElement)) Reflect.apply(drawImage, this, all)
     }
   })
